@@ -93,6 +93,8 @@ export type TextSection = {
   id: string;
   badge: string | null;
   title: string | null;
+  /** Short intro under the title. */
+  lead: ShortText | null;
   body: RichBlocks;
   /** The badge, title and buttons; the text keeps the editor's alignment. */
   align: "start" | "center";
@@ -586,9 +588,10 @@ function parseBackground(raw: SectionBackgroundFragment | null | undefined): Sec
 function parseTextSection(raw: TextSectionFragment, lang: Lang, routes: readonly PageRoute[]): TextSection | null {
   const body = parseRichBlocks(raw.body ?? "");
   const title = raw.textTitle || null;
+  const lead = parseShortText(raw.textLead);
   const ctas = parseCtas(raw.ctas ?? [], lang, routes).slice(0, 2);
-  // Nothing to show: no text, title or button.
-  if (body.length === 0 && !title && ctas.length === 0) {
+  // Nothing to show: no text, title, intro or button.
+  if (body.length === 0 && !title && !lead && ctas.length === 0) {
     return null;
   }
   return {
@@ -596,6 +599,7 @@ function parseTextSection(raw: TextSectionFragment, lang: Lang, routes: readonly
     id: raw.id,
     badge: raw.badge || null,
     title,
+    lead,
     body,
     align: raw.textAlign === "center" ? "center" : "start",
     textWidth: raw.textWidth === "wide" ? "wide" : "narrow",

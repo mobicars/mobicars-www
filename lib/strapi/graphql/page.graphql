@@ -123,7 +123,8 @@ fragment HeroSection on ComponentSectionsHero {
   id
   badge
   title
-  subtitle
+  # `lead` is the intro under the title in every section; the hero called it `subtitle`.
+  subtitle: lead
   ctas {
     ...PartCta
   }
@@ -165,7 +166,7 @@ fragment FeaturesSection on ComponentSectionsFeatures {
   id
   badge
   featuresTitle: title
-  text
+  text: lead
   headerAlign
   items {
     icon
@@ -189,6 +190,7 @@ fragment TextSection on ComponentSectionsText {
   id
   badge
   textTitle: title
+  textLead: lead
   body
   textAlign: align
   textWidth
@@ -209,7 +211,7 @@ fragment FaqSection on ComponentSectionsFaq {
   id
   badge
   faqTitle: title
-  faqText: text
+  faqText: lead
   faqHeaderAlign: headerAlign
   groups {
     title
@@ -237,7 +239,7 @@ fragment CardsSection on ComponentSectionsCards {
   id
   badge
   cardsTitle: title
-  cardsText: text
+  cardsText: lead
   cardsHeaderAlign: headerAlign
   cards {
     ...PartCard
@@ -259,7 +261,7 @@ fragment BlogSection on ComponentSectionsBlog {
   id
   badge
   blogTitle: title
-  blogText: text
+  blogText: lead
   blogHeaderAlign: headerAlign
   blogSource: source
   posts {
@@ -281,7 +283,7 @@ fragment SocialSection on ComponentSectionsSocial {
   id
   badge
   socialTitle: title
-  socialText: text
+  socialText: lead
   socialLayout: layout
   showContact
   background {
@@ -296,7 +298,7 @@ fragment CarsSection on ComponentSectionsCars {
   id
   badge
   carsTitle: title
-  carsText: text
+  carsText: lead
   carsHeaderAlign: headerAlign
   carsSource: source
   carsCategory: category
@@ -340,7 +342,7 @@ fragment CarClassesSection on ComponentSectionsCarClasses {
   id
   badge
   carClassesTitle: title
-  carClassesText: text
+  carClassesText: lead
   carClassesHeaderAlign: headerAlign
   carClassesSource: source
   carClassesCategories: categories
@@ -371,7 +373,7 @@ fragment ExtrasSection on ComponentSectionsExtras {
   id
   badge
   extrasTitle: title
-  extrasText: text
+  extrasText: lead
   extrasHeaderAlign: headerAlign
   extrasGroup: group
   ctas {
@@ -389,7 +391,7 @@ fragment PromotionsSection on ComponentSectionsPromotions {
   id
   badge
   promotionsTitle: title
-  promotionsText: text
+  promotionsText: lead
   promotionsHeaderAlign: headerAlign
   emptyTitle
   emptyText
@@ -409,7 +411,7 @@ fragment MapSection on ComponentSectionsMap {
   id
   badge
   mapTitle: title
-  mapText: text
+  mapText: lead
   mapHeaderAlign: headerAlign
   showList
   fullBleed
@@ -431,7 +433,7 @@ fragment ReviewsSection on ComponentSectionsReviews {
   id
   badge
   reviewsTitle: title
-  reviewsText: text
+  reviewsText: lead
   reviewsHeaderAlign: headerAlign
   reviewsSource: source
   reviewsLimit: limit
@@ -502,7 +504,7 @@ fragment SplitSection on ComponentSectionsSplit {
   statLabel
   badge
   splitTitle: title
-  splitText: text
+  splitText: lead
   content
   splitBody: body
   features {
@@ -531,7 +533,7 @@ fragment FormSection on ComponentSectionsForm {
   id
   badge
   formTitle: title
-  formText: text
+  formText: lead
   formHeaderAlign: headerAlign
   formKind
   formWidth
@@ -565,7 +567,7 @@ fragment SalesSection on ComponentSectionsSales {
   id
   badge
   salesTitle: title
-  salesText: text
+  salesText: lead
   salesHeaderAlign: headerAlign
   ctas {
     ...PartCta

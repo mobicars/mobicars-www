@@ -12,7 +12,7 @@ type Blocks = TextSection["body"];
 
 /**
  * Text (`sections.text`): rich text from CKEditor under an optional badge,
- * title and buttons, in one centred column, narrow (about 720 px, for
+ * title, intro (`lead`) and buttons, in one centred column, narrow (about 720 px, for
  * reading) or wide (the content width, for tables). The heading and buttons
  * follow `align`; each paragraph keeps the alignment set in the editor.
  *
@@ -37,7 +37,7 @@ export function Text({ section, lang }: { section: TextSection; lang: Lang }) {
           id={headingId}
           badge={section.badge}
           title={section.title}
-          text={null}
+          text={section.lead}
           align={section.align}
           background={section.background}
         />

@@ -523,11 +523,11 @@ type ComponentSectionsBlog {
   headerAlign: ENUM_COMPONENTSECTIONSBLOG_HEADERALIGN!
   id: ID!
   layout: ENUM_COMPONENTSECTIONSBLOG_LAYOUT!
+  lead: String
   posts(filters: BlogFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [Blog]!
   posts_connection(filters: BlogFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): BlogRelationResponseCollection
   source: ENUM_COMPONENTSECTIONSBLOG_SOURCE!
   spacing: ENUM_COMPONENTSECTIONSBLOG_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSBLOG_WIDTH!
 }
@@ -541,10 +541,10 @@ type ComponentSectionsCarClasses {
   headerAlign: ENUM_COMPONENTSECTIONSCARCLASSES_HEADERALIGN!
   id: ID!
   layout: ENUM_COMPONENTSECTIONSCARCLASSES_LAYOUT!
+  lead: String
   moreCard: ComponentPartsCard
   source: ENUM_COMPONENTSECTIONSCARCLASSES_SOURCE!
   spacing: ENUM_COMPONENTSECTIONSCARCLASSES_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSCARCLASSES_WIDTH!
 }
@@ -557,8 +557,8 @@ type ComponentSectionsCards {
   display: ENUM_COMPONENTSECTIONSCARDS_DISPLAY!
   headerAlign: ENUM_COMPONENTSECTIONSCARDS_HEADERALIGN!
   id: ID!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSCARDS_SPACING!
-  text: String
   title: String
   visibleCards: Int
   width: ENUM_COMPONENTSECTIONSCARDS_WIDTH!
@@ -574,12 +574,12 @@ type ComponentSectionsCars {
   headerAlign: ENUM_COMPONENTSECTIONSCARS_HEADERALIGN!
   id: ID!
   layout: ENUM_COMPONENTSECTIONSCARS_LAYOUT!
+  lead: String
   limit: Int
   moreCard: ComponentPartsCard
   segmentIds: JSON
   source: ENUM_COMPONENTSECTIONSCARS_SOURCE!
   spacing: ENUM_COMPONENTSECTIONSCARS_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSCARS_WIDTH!
 }
@@ -599,8 +599,8 @@ type ComponentSectionsExtras {
   group: ENUM_COMPONENTSECTIONSEXTRAS_GROUP!
   headerAlign: ENUM_COMPONENTSECTIONSEXTRAS_HEADERALIGN!
   id: ID!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSEXTRAS_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSEXTRAS_WIDTH!
 }
@@ -612,10 +612,10 @@ type ComponentSectionsFaq {
   groups(filters: ComponentPartsFaqGroupFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsFaqGroup]!
   headerAlign: ENUM_COMPONENTSECTIONSFAQ_HEADERALIGN!
   id: ID!
+  lead: String
   search: Boolean
   spacing: ENUM_COMPONENTSECTIONSFAQ_SPACING!
   structuredData: Boolean
-  text: String
   textWidth: ENUM_COMPONENTSECTIONSFAQ_TEXTWIDTH!
   title: String
   width: ENUM_COMPONENTSECTIONSFAQ_WIDTH!
@@ -629,8 +629,8 @@ type ComponentSectionsFeatures {
   headerAlign: ENUM_COMPONENTSECTIONSFEATURES_HEADERALIGN!
   id: ID!
   items(filters: ComponentPartsFeatureItemFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsFeatureItem]!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSFEATURES_SPACING!
-  text: String
   title: String
   variant: ENUM_COMPONENTSECTIONSFEATURES_VARIANT!
   width: ENUM_COMPONENTSECTIONSFEATURES_WIDTH!
@@ -643,8 +643,8 @@ type ComponentSectionsForm {
   formWidth: ENUM_COMPONENTSECTIONSFORM_FORMWIDTH!
   headerAlign: ENUM_COMPONENTSECTIONSFORM_HEADERALIGN!
   id: ID!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSFORM_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSFORM_WIDTH!
 }
@@ -656,12 +656,12 @@ type ComponentSectionsHero {
   id: ID!
   image: UploadFile
   imageMobile: UploadFile
+  lead: String
   overlay: ENUM_COMPONENTSECTIONSHERO_OVERLAY!
   search: ENUM_COMPONENTSECTIONSHERO_SEARCH!
   searchSide: ENUM_COMPONENTSECTIONSHERO_SEARCHSIDE
   searchTerm: ENUM_COMPONENTSECTIONSHERO_SEARCHTERM
   spacing: ENUM_COMPONENTSECTIONSHERO_SPACING!
-  subtitle: String
   title: String!
   video: UploadFile
   videoMobile: UploadFile
@@ -685,10 +685,10 @@ type ComponentSectionsMap {
   fullBleed: Boolean
   headerAlign: ENUM_COMPONENTSECTIONSMAP_HEADERALIGN!
   id: ID!
+  lead: String
   showLegend: Boolean
   showList: Boolean
   spacing: ENUM_COMPONENTSECTIONSMAP_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSMAP_WIDTH!
 }
@@ -701,8 +701,8 @@ type ComponentSectionsPromotions {
   emptyTitle: String
   headerAlign: ENUM_COMPONENTSECTIONSPROMOTIONS_HEADERALIGN!
   id: ID!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSPROMOTIONS_SPACING!
-  text: String
   title: String
   unavailableText: String
   width: ENUM_COMPONENTSECTIONSPROMOTIONS_WIDTH!
@@ -715,6 +715,7 @@ type ComponentSectionsReviews {
   headerAlign: ENUM_COMPONENTSECTIONSREVIEWS_HEADERALIGN!
   id: ID!
   layout: ENUM_COMPONENTSECTIONSREVIEWS_LAYOUT!
+  lead: String
   limit: Int
   ratings(filters: RatingFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [Rating]!
   ratings_connection(filters: RatingFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): RatingRelationResponseCollection
@@ -723,7 +724,6 @@ type ComponentSectionsReviews {
   showScore: Boolean
   source: ENUM_COMPONENTSECTIONSREVIEWS_SOURCE!
   spacing: ENUM_COMPONENTSECTIONSREVIEWS_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSREVIEWS_WIDTH!
 }
@@ -734,8 +734,8 @@ type ComponentSectionsSales {
   ctas(filters: ComponentPartsCtaFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsCta]
   headerAlign: ENUM_COMPONENTSECTIONSSALES_HEADERALIGN!
   id: ID!
+  lead: String
   spacing: ENUM_COMPONENTSECTIONSSALES_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSSALES_WIDTH!
 }
@@ -745,9 +745,9 @@ type ComponentSectionsSocial {
   badge: String
   id: ID!
   layout: ENUM_COMPONENTSECTIONSSOCIAL_LAYOUT!
+  lead: String
   showContact: Boolean
   spacing: ENUM_COMPONENTSECTIONSSOCIAL_SPACING!
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSSOCIAL_WIDTH!
 }
@@ -765,6 +765,7 @@ type ComponentSectionsSplit {
   imageFit: ENUM_COMPONENTSECTIONSSPLIT_IMAGEFIT!
   imageSecond: UploadFile
   imageStyle: ENUM_COMPONENTSECTIONSSPLIT_IMAGESTYLE!
+  lead: String
   media: ENUM_COMPONENTSECTIONSSPLIT_MEDIA!
   mediaSide: ENUM_COMPONENTSECTIONSSPLIT_MEDIASIDE!
   showLegend: Boolean
@@ -772,7 +773,6 @@ type ComponentSectionsSplit {
   statLabel: String
   statValue: String
   structuredData: Boolean
-  text: String
   title: String
   width: ENUM_COMPONENTSECTIONSSPLIT_WIDTH!
 }
@@ -785,6 +785,7 @@ type ComponentSectionsText {
   collapsible: Boolean
   ctas(filters: ComponentPartsCtaFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsCta]
   id: ID!
+  lead: String
   previewParagraphs: Int
   spacing: ENUM_COMPONENTSECTIONSTEXT_SPACING!
   textWidth: ENUM_COMPONENTSECTIONSTEXT_TEXTWIDTH!
