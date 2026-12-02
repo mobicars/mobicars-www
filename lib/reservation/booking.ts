@@ -14,7 +14,7 @@ import {
 } from "@/lib/reservation/extras";
 import { extensionCandidate, type ExtensionHint } from "@/lib/reservation/extend";
 import { toOfferCards, type OfferCard, type PlaceFees } from "@/lib/reservation/offers";
-import { toProtectionOptions, type ProtectionOption } from "@/lib/reservation/protection";
+import { INSURANCE_TYPE, toProtectionOptions, type ProtectionOption } from "@/lib/reservation/protection";
 import { toQuoteView, type QuoteAccessory, type QuoteLineView, type QuoteView } from "@/lib/reservation/quote";
 import {
   QUERY_KEYS,
@@ -131,8 +131,8 @@ export async function quoteFor(
   promoCode: string | null = null,
 ): Promise<QuoteView> {
   const { start, end } = rentalPeriod(search);
-  const view = toQuoteView(
-    await calculateReservation({
+  const [quote, protectionIds] = await Promise.all([
+    calculateReservation({
       offerId,
       pickUpPointId: search.pickup.id,
       returnPointId: (search.dropoff ?? search.pickup).id,
@@ -145,10 +145,23 @@ export async function quoteFor(
       // Monthly rental: the calculate call needs the month count and the km limit.
       longTerm: search.term === "long" ? { months: search.months, monthlyKmLimit: search.km } : undefined,
     }),
-    search.term === "long" ? search.months : null,
-    lang,
-  );
+    addonIds.length > 0 ? protectionAddonIds(lang) : new Set<number>(),
+  ]);
+  const view = toQuoteView(quote, search.term === "long" ? search.months : null, lang, { protectionIds, accessories });
   return markAddressFees(view, search);
+}
+
+/**
+ * Ids of the protection packages, so the summary can list them apart from the extras: calculate's lines carry no
+ * type. The undated catalogue is cached for hours. Without it the summary still adds up; protection is then
+ * listed among the extras.
+ */
+async function protectionAddonIds(lang: string): Promise<ReadonlySet<number>> {
+  try {
+    return new Set((await listAddons({ lang })).filter((addon) => addon.type === INSURANCE_TYPE).map((addon) => addon.id));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Names the place fees by where the car goes: the customer's address or a point (airport, station, office). */

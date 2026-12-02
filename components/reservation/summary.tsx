@@ -10,6 +10,7 @@ import { DialogHeader, WidgetModal } from "@/components/reservation/dialog-parts
 import { formatDayCount, formatMonths } from "@/components/reservation/format";
 import { PromoCode } from "@/components/reservation/promo-code";
 import { QuoteLines, Spinner } from "@/components/reservation/quote-lines";
+import { useSearchUpdating } from "@/components/reservation/search-updating";
 import { ShareBooking } from "@/components/reservation/share-booking";
 import type { QuoteState } from "@/components/reservation/use-quote";
 import { BOTTOM_BAR, BOTTOM_BAR_LABEL, BOTTOM_BAR_ROW, BOTTOM_BAR_VALUE } from "@/components/ui/bottom-bar";
@@ -93,7 +94,9 @@ export function quotePrices(state: QuoteState): SummaryPrices {
 
 export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQuery }: SummaryProps) {
   const t = useMessages().summary;
-  const loading = prices?.loading ?? false;
+  // A new quote on its way, or the search itself reloading after a change of dates or place.
+  const searchUpdating = useSearchUpdating();
+  const loading = (prices?.loading ?? false) || searchUpdating;
   const [details, setDetails] = useState(false);
   const disabled = !car || !action || !actionable(action) || loading;
   return (
@@ -121,7 +124,7 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQue
         ) : null}
         {car && prices ? <PriceSummary car={car} prices={prices} onDetails={() => setDetails(true)} /> : null}
 
-        {action ? <ActionButton action={action} disabled={disabled} className="w-full" /> : null}
+        {action ? <ActionButton action={action} disabled={disabled} busy={loading} className="w-full" /> : null}
       </div>
       {car && prices ? (
         <PriceDetails
@@ -138,10 +141,16 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQue
   );
 }
 
+/** The photo on the left, the name, class and "Zmień" beside it; in the panel and in "Szczegóły ceny". */
 function CarBlock({ car, onChangeCar }: { car: OfferCard; onChangeCar?: () => void }) {
   const t = useMessages().summary;
   return (
     <div className="flex items-center gap-3">
+      {car.image ? (
+        <span className="relative block h-16 w-28 shrink-0">
+          <Image src={car.image.src} alt="" fill sizes="112px" className="object-contain" />
+        </span>
+      ) : null}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-blue-dark">{car.name}</p>
         <p className="text-xs text-muted-dark">{fill(t.orSimilar, { segment: car.segment })}</p>
@@ -155,11 +164,6 @@ function CarBlock({ car, onChangeCar }: { car: OfferCard; onChangeCar?: () => vo
           </button>
         ) : null}
       </div>
-      {car.image ? (
-        <span className="relative block h-16 w-28 shrink-0">
-          <Image src={car.image.src} alt="" fill sizes="112px" className="object-contain" />
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -207,7 +211,7 @@ function PriceSummary({ car, prices, onDetails }: { car: OfferCard; prices: Summ
   }
   const period = periodLabel(lang, car, prices, t.forPeriod);
   return (
-    <div className="flex items-end justify-between gap-3 border-t border-muted-light pt-4">
+    <div className="flex items-center justify-between gap-3 border-t border-muted-light pt-4">
       <Button
         onPress={onDetails}
         className="shrink-0 cursor-pointer rounded text-sm font-semibold whitespace-nowrap text-blue-medium underline underline-offset-4 outline-none hover:text-blue-dark data-focus-visible:ring-2 data-focus-visible:ring-blue-medium"
@@ -249,6 +253,7 @@ function PriceDetails({
   action?: SummaryAction;
   actionDisabled: boolean;
 }) {
+  const searchUpdating = useSearchUpdating();
   const t = useMessages().summary;
   const titleId = useId();
   return (
@@ -276,6 +281,7 @@ function PriceDetails({
             <ActionButton
               action={{ ...action, onClick: action.onClick ? () => { onOpenChange(false); action.onClick?.(); } : undefined }}
               disabled={actionDisabled}
+              busy={prices.loading || searchUpdating}
               className="w-full"
             />
           </div>
@@ -351,13 +357,14 @@ export function MobileSummaryBar({
   const lang = useLang();
   const [details, setDetails] = useState(false);
   const hintId = useId();
+  const searchUpdating = useSearchUpdating();
   if (!car || !action) {
     return null;
   }
-  const loading = prices?.loading ?? false;
+  const loading = (prices?.loading ?? false) || searchUpdating;
   const canShowDetails = prices && !prices.failed && prices.lines.length > 0;
   const disabled = !actionable(action) || loading;
-  const hint = disabled && action.hint ? action.hint : null;
+  const hint = disabled && !loading && action.hint ? action.hint : null;
   return (
     <div
       aria-busy={loading}
@@ -400,7 +407,7 @@ export function MobileSummaryBar({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <ShareBooking car={car.name} variant="icon" />
-          <ActionButton action={action} disabled={disabled} hintId={hint ? hintId : undefined} />
+          <ActionButton action={action} disabled={disabled} busy={loading} hintId={hint ? hintId : undefined} />
         </div>
       </div>
       {/* Why the button is grey, under the whole bar: beside the button it squeezed the price into a narrow column. */}
@@ -427,17 +434,23 @@ export function MobileSummaryBar({
 function ActionButton({
   action,
   disabled,
+  busy = false,
   className = "",
   hintId: outsideHintId,
 }: {
   action: SummaryAction;
   disabled: boolean;
+  /**
+   * The price is being worked out again (dates, protection, extras changed): the button is grey, as `disabled`,
+   * and spins, so nobody goes on with a price that is about to change.
+   */
+  busy?: boolean;
   className?: string;
   /** The hint is shown by the caller (the bottom bar, under the whole bar): only point the button at it. */
   hintId?: string;
 }) {
   const ownHintId = useId();
-  const hint = disabled && action.hint && !outsideHintId ? action.hint : null;
+  const hint = disabled && !busy && action.hint && !outsideHintId ? action.hint : null;
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
       <button
@@ -446,10 +459,11 @@ function ActionButton({
         disabled={disabled}
         onClick={action.onClick}
         aria-describedby={outsideHintId ?? (hint ? ownHintId : undefined)}
+        aria-busy={busy || action.busy || undefined}
         className={buttonClass("success", "md", "w-full")}
       >
         {action.label}
-        {action.busy ? (
+        {busy || action.busy ? (
           <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
         ) : (
           <ChevronRight className="size-4" aria-hidden />

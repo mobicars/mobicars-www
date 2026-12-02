@@ -539,7 +539,7 @@
       "other": "klasy"
     },
     "perMonth": "/ mies.",
-    "next": "Dalej: ochrona",
+    "next": "Dalej",
     "orSimilar": "lub podobny",
     "carsInClass": "Samochody w klasie {name}",
     "popular": "Popularny",
@@ -581,7 +581,7 @@
     "none": "Dla tego auta nie ma pakietów ochrony do wyboru. Podstawowe ubezpieczenie jest w cenie.",
     "packages": "Pakiety ochrony",
     "recommended": "Najczęściej wybierany",
-    "next": "Dalej: dodatki",
+    "next": "Dalej",
     "hint": "Wybierz pakiet ochrony, aby przejść dalej.",
     "included": "W cenie",
     "gross": "brutto",
@@ -609,7 +609,7 @@
     "droppedOne": "Jeden z wybranych wcześniej dodatków nie jest dostępny dla tego auta lub terminu i został usunięty.",
     "droppedMany": "Część wybranych wcześniej dodatków nie jest dostępna dla tego auta lub terminu i została usunięta.",
     "none": "Do tego auta i terminu nie ma dodatków do wyboru.",
-    "next": "Dalej: Twoje dane",
+    "next": "Dalej",
     "groups": {
       "kids": "Dla dzieci",
       "multimedia": "W trasie i wypoczynek",

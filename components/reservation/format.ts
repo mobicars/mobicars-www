@@ -11,14 +11,6 @@ const MONTHS = {
   uk: { one: "місяць", few: "місяці", many: "місяців", other: "місяця" },
 };
 
-/** Rental days of 24 hours ("doba" in Polish). */
-const DAYS = {
-  pl: { one: "doba", few: "doby", many: "dób", other: "doby" },
-  en: { one: "day", other: "days" },
-  de: { one: "Tag", other: "Tage" },
-  uk: { one: "доба", few: "доби", many: "діб", other: "доби" },
-};
-
 /** Calendar days, after a price ("/ 2 dni"). */
 const DAY_COUNT = {
   pl: { one: "dzień", other: "dni" },
@@ -33,11 +25,6 @@ export function formatMonths(lang: Lang, count: number): string {
 
 export function formatKilometers(lang: Lang, count: number): string {
   return `${new Intl.NumberFormat(intlLocales[lang], { useGrouping: "always" }).format(count)} km`;
-}
-
-/** "1 doba", "3 doby", "6 dób"; "1 day", "3 days". */
-export function formatDays(lang: Lang, count: number): string {
-  return `${count} ${plural(lang, count, DAYS[lang])}`;
 }
 
 /** "1 dzień", "2 dni", "14 dni": the rental length after a price ("/ 2 dni"). */

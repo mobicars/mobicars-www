@@ -49,11 +49,29 @@ describe("quote view", () => {
       lines: [
         { kind: "rent", days: 6, amount: 715.2, regular: 894 },
         { kind: "pickup", amount: 50, regular: null },
-        { kind: "item", name: "Ochrona Premium", amount: 414, regular: null },
+        { kind: "item", name: "Ochrona Premium", group: "extra", amount: 414, regular: null },
       ],
       total: 1179.2,
       deposit: 0,
     });
+  });
+
+  // Live API, 2 December 2026: vest 154 × 2 for 3 days → line `price` 30, `itemPrice` 5, no count in the line.
+  it("lists protection before extras and shows the count of an accessory taken more than once", () => {
+    const quote: ReservationQuote = {
+      ...base,
+      addons: [
+        { id: 2754, price: 15, suggested: 5, itemPrice: 5, isOneTime: false, name: "CarPlay", nameEn: null },
+        { id: 1006, price: 414, suggested: 69, itemPrice: 69, isOneTime: false, name: "Ochrona Premium", nameEn: null },
+      ],
+      accessories: [{ id: 154, price: 30, suggested: 5, itemPrice: 5, isOneTime: false, name: "Kamizelka odblaskowa", nameEn: "Reflective Vest" }],
+    };
+    const view = toQuoteView(quote, null, "pl", { protectionIds: new Set([1006]), accessories: [{ id: 154, quantity: 2 }] });
+    assert.deepEqual(view.lines.slice(2), [
+      { kind: "item", name: "Ochrona Premium", group: "protection", amount: 414, regular: null },
+      { kind: "item", name: "CarPlay", group: "extra", amount: 15, regular: null },
+      { kind: "item", name: "Kamizelka odblaskowa", group: "extra", amount: 30, regular: null, quantity: 2, unitAmount: 15 },
+    ]);
   });
 
   it("rejects a quote without a total", () => {
@@ -111,7 +129,7 @@ describe("monthly quote", () => {
     assert.deepEqual(view.monthly, {
       months: 3,
       perMonth: 2950,
-      oneTimeLines: [{ kind: "item", name: "Gwarancja", amount: 100, regular: null }],
+      oneTimeLines: [{ kind: "item", name: "Gwarancja", group: "extra", amount: 100, regular: null }],
       oneTimeTotal: 100,
       kmPerMonth: 2000,
       kmTotal: 6000,

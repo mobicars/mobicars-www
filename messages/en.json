@@ -539,7 +539,7 @@
       "other": "classes"
     },
     "perMonth": "/ month",
-    "next": "Next: protection",
+    "next": "Next",
     "orSimilar": "or similar",
     "carsInClass": "Cars in class {name}",
     "popular": "Popular",
@@ -581,7 +581,7 @@
     "none": "There are no protection packages to choose for this car. Basic insurance is included in the price.",
     "packages": "Protection packages",
     "recommended": "Most popular",
-    "next": "Next: extras",
+    "next": "Next",
     "hint": "Choose a protection package to continue.",
     "included": "Included",
     "gross": "incl. VAT",
@@ -609,7 +609,7 @@
     "droppedOne": "One of the extras you chose earlier is not available for this car or these dates and has been removed.",
     "droppedMany": "Some of the extras you chose earlier are not available for this car or these dates and have been removed.",
     "none": "There are no extras to choose for this car and these dates.",
-    "next": "Next: your details",
+    "next": "Next",
     "groups": {
       "kids": "For children",
       "multimedia": "On the road and leisure",

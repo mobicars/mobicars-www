@@ -7,6 +7,7 @@ import { LoaderCircle } from "lucide-react";
 import type { ZonedDateTime } from "@internationalized/date";
 
 import type { TermBarProps } from "@/components/reservation/bar-field";
+import { useReportSearchUpdating } from "@/components/reservation/search-updating";
 import { DialogActions, DialogHeader, WidgetModal } from "@/components/reservation/dialog-parts";
 import { LongTermBar } from "@/components/reservation/long-term-bar";
 import {
@@ -114,6 +115,7 @@ export function ReservationPicker({
   const messages = useMessages();
   const texts = messages.search;
   const [updating, startUpdate] = useTransition();
+  useReportSearchUpdating(updating);
   const [restartOpen, setRestartOpen] = useState(false);
   const [edits, setEdits] = useState<Partial<SearchDraft>>({});
   const [invalid, setInvalid] = useState<ReadonlySet<SearchField>>(() => new Set());
@@ -333,7 +335,7 @@ function SearchErrors({ id, messages, issues }: { id: string; messages: Messages
   }
   const lines = [...new Set(issues.map((issue) => issueMessage(messages, issue)))];
   return (
-    <div id={id} role="alert" className="mt-3 rounded-control bg-red-50 px-4 py-3 text-sm text-red-700 shadow-card">
+    <div id={id} role="alert" className="mt-3 rounded-control bg-red-50 px-4 py-2.5 text-xs leading-relaxed text-red-700 shadow-card">
       {lines.length === 1 ? (
         <p>{lines[0]}</p>
       ) : (

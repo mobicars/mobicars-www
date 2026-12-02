@@ -539,7 +539,7 @@
       "other": "Klassen"
     },
     "perMonth": "/ Monat",
-    "next": "Weiter: Schutz",
+    "next": "Weiter",
     "orSimilar": "oder ähnlich",
     "carsInClass": "Fahrzeuge der Klasse {name}",
     "popular": "Beliebt",
@@ -581,7 +581,7 @@
     "none": "Für dieses Fahrzeug stehen keine Schutzpakete zur Auswahl. Die Basisversicherung ist im Preis enthalten.",
     "packages": "Schutzpakete",
     "recommended": "Am häufigsten gewählt",
-    "next": "Weiter: Extras",
+    "next": "Weiter",
     "hint": "Wählen Sie ein Schutzpaket, um fortzufahren.",
     "included": "Inklusive",
     "gross": "brutto",
@@ -609,7 +609,7 @@
     "droppedOne": "Eines der zuvor gewählten Extras ist für dieses Fahrzeug oder diesen Zeitraum nicht verfügbar und wurde entfernt.",
     "droppedMany": "Einige der zuvor gewählten Extras sind für dieses Fahrzeug oder diesen Zeitraum nicht verfügbar und wurden entfernt.",
     "none": "Für dieses Fahrzeug und diesen Zeitraum gibt es keine Extras zur Auswahl.",
-    "next": "Weiter: Ihre Daten",
+    "next": "Weiter",
     "groups": {
       "kids": "Für Kinder",
       "multimedia": "Unterwegs und Freizeit",

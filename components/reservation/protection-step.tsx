@@ -3,8 +3,8 @@
 import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Dialog, GridList, GridListItem, type Selection } from "react-aria-components";
-import { ChevronLeft, Check, ShieldCheck } from "lucide-react";
+import { Button, Dialog, Disclosure, DisclosureGroup, DisclosurePanel, GridList, GridListItem, Heading, type Selection } from "react-aria-components";
+import { ChevronDown, ChevronLeft, Check, ShieldCheck } from "lucide-react";
 
 import { DescriptionButton } from "@/components/reservation/description-button";
 import { DialogActions, DialogHeader, WidgetModal } from "@/components/reservation/dialog-parts";
@@ -13,10 +13,10 @@ import { ExtendHintSlot } from "@/components/reservation/nudges";
 import { Upsell } from "@/components/reservation/upsell";
 import { ChooseFace, chooseClass } from "@/components/reservation/offer-parts";
 import { MobileSummaryBar, SummaryPanel, periodLabel, quotePrices, type TripSummary } from "@/components/reservation/summary";
-import { Slider } from "@/components/reservation/slider";
 import { useQuote } from "@/components/reservation/use-quote";
 import { currentHrefWith, replaceParam, restartCarChoice } from "@/components/reservation/url";
 import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
+import { roundIconClass } from "@/components/ui/surface";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 import { termOfSearchQuery, track, useBookingStep } from "@/lib/reservation/analytics";
@@ -153,34 +153,8 @@ export function ProtectionStep({
         ) : (
           <>
             <ProtectionTable options={options} period={period} selectedId={selectedId} onChoose={choose} />
-            {/* Phones: one package per swipe, in the same order, opening on the chosen or recommended one. */}
-            <div className="md:hidden">
-              <Slider
-                label={t.packages}
-                startIndex={Math.max(
-                  0,
-                  options.findIndex((option) => option.id === selectedId) >= 0
-                    ? options.findIndex((option) => option.id === selectedId)
-                    : options.findIndex((option) => option.recommended),
-                )}
-                frameClassName="-mx-3 scroll-px-3 px-3 pt-5 pb-2"
-                itemClassName="w-[82%]"
-                count={options.length}
-                list={({ ref, className, itemClassName }) => (
-                  <GridList
-                    ref={ref}
-                    aria-labelledby="protection-title"
-                    layout="grid"
-                    {...packageSelection(selectedId, choose)}
-                    className={`${className} outline-none`}
-                  >
-                    {options.map((option) => (
-                      <ProtectionCard key={option.id} option={option} period={period} className={itemClassName} />
-                    ))}
-                  </GridList>
-                )}
-              />
-            </div>
+            {/* Phones: the packages one under another, the chosen (or recommended) one open. */}
+            <ProtectionAccordion options={options} period={period} selectedId={selectedId} onChoose={choose} />
           </>
         )}
         {/* A bigger car last, under the packages. */}
@@ -393,8 +367,9 @@ function ChooseLook({ selected, className }: { selected: boolean; className: str
 
 /**
  * A package's price, the same in the table head and on the phone cards. The
- * whole rental leads ("+297 zł", "brutto za 3 doby"), as the car list, the
- * summary and the phone bar count it, so the total never jumps unexpectedly;
+ * whole rental leads ("297 zł", "brutto za 3 dni"), with no plus: it is the
+ * package's price, not the difference to the one chosen. The car list, the
+ * summary and the phone bar count it the same way, so the total never jumps;
  * the regular total is struck through during a promotion, and the per-day (or
  * per-month) price sits small below. A one-time fee shows once; a free package
  * reads "W cenie", over two empty lines.
@@ -417,7 +392,7 @@ function PackagePrice({ option, period }: { option: ProtectionOption; period: st
   if (total === null) {
     return (
       <div className="flex flex-col items-center text-center">
-        <p className="text-2xl font-bold text-blue-medium">+{formatMoney(lang, option.price)}</p>
+        <p className="text-2xl font-bold text-blue-medium">{formatMoney(lang, option.price)}</p>
         <p className="text-xs font-semibold text-muted-dark">
           {t.gross} {option.unit === "month" ? t.perMonth : t.perDay}
         </p>
@@ -428,7 +403,7 @@ function PackagePrice({ option, period }: { option: ProtectionOption; period: st
     <div className="flex flex-col items-center text-center">
       <p className="flex flex-wrap items-baseline justify-center gap-x-1.5">
         {option.regularTotalPrice ? <s className="text-sm text-muted-dark">{formatMoney(lang, option.regularTotalPrice)}</s> : null}
-        <span className="text-2xl font-bold text-blue-medium">+{formatMoney(lang, total)}</span>
+        <span className="text-2xl font-bold text-blue-medium">{formatMoney(lang, total)}</span>
       </p>
       <p className="text-xs font-semibold text-muted-dark">
         {t.gross} {option.oneTime ? t.oneTime : whole}
@@ -442,59 +417,129 @@ function PackagePrice({ option, period }: { option: ProtectionOption; period: st
   );
 }
 
-function ProtectionCard({ option, period, className }: { option: ProtectionOption; period: string | null; className: string }) {
+/**
+ * Phones: the packages as a list that opens one at a time (React Aria Disclosure), in the table's colours:
+ * the chosen package framed green, the recommended one blue with its tab on top. The closed row shows the
+ * shield, the name with its "i" and the price; open, the covers and "Wybierz", which chooses and goes on
+ * like the table.
+ * It opens on the chosen package, else the recommended one.
+ */
+function ProtectionAccordion({
+  options,
+  period,
+  selectedId,
+  onChoose,
+}: {
+  options: ProtectionOption[];
+  period: string | null;
+  selectedId: number | null;
+  onChoose: (id: number) => void;
+}) {
   const t = useMessages().protection;
   const lang = useLang();
+  const opened = options.find((option) => option.id === selectedId) ?? options.find((option) => option.recommended) ?? options[0];
   return (
-    <GridListItem
-      id={option.id}
-      textValue={option.name}
-      className={({ isSelected }) =>
-        `${className} relative cursor-pointer flex-col rounded-card border bg-white outline-none transition-[border-color,box-shadow] duration-200 ease-out data-focus-visible:ring-2 data-focus-visible:ring-blue-medium data-focus-visible:ring-offset-2 motion-reduce:transition-none ${
-          isSelected ? "border-green-medium ring-1 ring-green-medium" : option.recommended ? "border-blue-medium ring-1 ring-blue-medium" : "border-line"
-        }`
-      }
-    >
-      {({ isSelected }) => (
-        <>
-          {option.recommended ? (
-            <span
-              className={`absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xxs font-bold whitespace-nowrap text-white ${
-                isSelected ? "bg-go-strong" : "bg-blue-medium"
-              }`}
-            >
-              {t.recommended}
-            </span>
-          ) : null}
-          <header className="flex items-center justify-center gap-2 rounded-t-[14px] bg-blue-medium px-4 py-3 text-white">
-            <ShieldCheck className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-            <h3 className="text-base font-bold">{option.name}</h3>
-            {option.description ? <DescriptionButton title={option.name} description={option.description} /> : null}
-          </header>
+    <DisclosureGroup defaultExpandedKeys={[String(opened.id)]} className="flex flex-col gap-3 md:hidden" aria-labelledby="protection-title">
+      {options.map((option) => {
+        const selected = option.id === selectedId;
+        const headingId = `protection-${option.id}`;
+        return (
+          <Disclosure
+            key={option.id}
+            id={String(option.id)}
+            className={`relative rounded-card bg-white transition-shadow duration-200 ease-out motion-reduce:transition-none ${
+              selected ? "ring-2 ring-green-medium" : option.recommended ? "ring-2 ring-blue-medium" : "ring-1 ring-line"
+            } ${option.recommended ? "mt-7" : ""}`}
+          >
+            {({ isExpanded }) => (
+              <>
+                {option.recommended ? (
+                  // As in the table: a tab on the frame's top edge, in the frame's colour.
+                  <span
+                    className={`absolute inset-x-6 bottom-[calc(100%+1px)] flex min-h-7 items-center justify-center rounded-t-xl px-2 py-1 text-center text-xxs leading-tight font-bold text-white ${
+                      selected ? "bg-go-strong" : "bg-blue-medium"
+                    }`}
+                  >
+                    {t.recommended}
+                  </span>
+                ) : null}
+                {/* The whole row opens the package (the trigger's ::after covers it); the "i" sits above, as its own button. */}
+                <div className="group relative flex min-h-18 items-center gap-3 px-4 py-3">
+                  <Shield option={option} size="row" />
+                  <Heading level={3} className="m-0 flex min-w-0 flex-1 items-center gap-1 text-sm font-semibold text-blue-dark">
+                    <Button
+                      slot="trigger"
+                      id={headingId}
+                      className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-card data-focus-visible:after:ring-2 data-focus-visible:after:ring-blue-medium data-focus-visible:after:ring-inset"
+                    >
+                      {option.name}
+                    </Button>
+                    {option.description ? (
+                      <span className="relative z-10">
+                        <DescriptionButton title={option.name} description={option.description} tone="light" />
+                      </span>
+                    ) : null}
+                  </Heading>
+                  <RowPrice option={option} period={period} />
+                  <span aria-hidden className={roundIconClass(isExpanded)}>
+                    <ChevronDown
+                      className={`size-4 transition-transform duration-150 ease-out-soft motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}
+                    />
+                  </span>
+                </div>
+                <DisclosurePanel>
+                  <div className="flex flex-col gap-4 px-4 pb-4">
+                    <dl className="flex flex-col border-t border-muted-light text-sm">
+                      {option.rows.map((row) => (
+                        <div key={row.key} className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-muted-light py-2.5">
+                          <dt className="text-blue-dark/80">{t.rows[row.key]}</dt>
+                          <dd className={`flex items-center gap-1 text-right font-semibold ${row.covered ? "text-green-medium" : "text-blue-dark"}`}>
+                            {row.covered ? (
+                              <>
+                                <Check className="size-5" aria-hidden />
+                                <span className="sr-only">{rowValue(row, lang, t.included)}</span>
+                              </>
+                            ) : (
+                              rowValue(row, lang, t.included)
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <Button
+                      onPress={() => onChoose(option.id)}
+                      aria-describedby={headingId}
+                      className={`${chooseClass(selected)} w-full outline-none data-focus-visible:ring-2 data-focus-visible:ring-blue-medium data-focus-visible:ring-offset-2`}
+                    >
+                      <ChooseFace selected={selected} />
+                    </Button>
+                  </div>
+                </DisclosurePanel>
+              </>
+            )}
+          </Disclosure>
+        );
+      })}
+    </DisclosureGroup>
+  );
+}
 
-          <div className="flex justify-center bg-white py-3">
-            <Shield option={option} size="small" />
-          </div>
-
-          <dl className="flex flex-col px-4 text-sm">
-            {option.rows.map((row) => (
-              <div key={row.key} className="grid grid-cols-[1fr_auto] items-baseline gap-3 border-b border-muted-light py-2">
-                <dt className="text-xs text-muted-dark">{t.rows[row.key]}</dt>
-                <dd className={`flex items-center gap-1 text-right font-semibold ${row.covered ? "text-green-dark" : "text-blue-dark"}`}>
-                  {row.covered ? <Check className="size-4 shrink-0" aria-hidden /> : null}
-                  {rowValue(row, lang, t.included)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-auto flex flex-col gap-3 p-4">
-            <PackagePrice option={option} period={period} />
-            <ChooseLook selected={isSelected} className="w-full" />
-          </div>
-        </>
-      )}
-    </GridListItem>
+/** The closed row's price: the whole rental (or "W cenie"), and what it is for, right-aligned. */
+function RowPrice({ option, period }: { option: ProtectionOption; period: string | null }) {
+  const t = useMessages().protection;
+  const lang = useLang();
+  if (!option.price) {
+    return <span className="shrink-0 text-base font-bold text-green-medium">{t.included}</span>;
+  }
+  const total = option.oneTime ? option.price : option.totalPrice;
+  return (
+    <span className="flex shrink-0 flex-col items-end text-right">
+      <span className="text-base font-bold text-blue-medium">{formatMoney(lang, total ?? option.price)}</span>
+      <span className="text-xxs text-muted-dark">
+        {t.gross}{" "}
+        {total === null ? (option.unit === "month" ? t.perMonth : t.perDay) : option.oneTime ? t.oneTime : (period ?? t.wholeRental)}
+      </span>
+    </span>
   );
 }
 
@@ -505,18 +550,18 @@ const TIER_COLORS: Record<ProtectionTier, string> = {
 };
 
 /** The shield picture from RentCarSoft; a coloured lucide shield when there is none. */
-function Shield({ option, size = "large" }: { option: ProtectionOption; size?: "large" | "small" }) {
-  const box = size === "large" ? "size-36" : "size-20";
+function Shield({ option, size = "large" }: { option: ProtectionOption; size?: "large" | "small" | "row" }) {
+  const box = size === "large" ? "size-36" : size === "small" ? "size-20" : "size-11";
   if (option.image) {
     return (
       <span className={`relative block shrink-0 ${box}`}>
-        <Image src={option.image} alt="" fill sizes={size === "large" ? "144px" : "80px"} className="object-contain" />
+        <Image src={option.image} alt="" fill sizes={size === "large" ? "144px" : size === "small" ? "80px" : "44px"} className="object-contain" />
       </span>
     );
   }
   return (
     <ShieldCheck
-      className={`${size === "large" ? "size-28" : "size-16"} shrink-0 ${TIER_COLORS[option.tier]}`}
+      className={`${size === "large" ? "size-28" : size === "small" ? "size-16" : "size-10"} shrink-0 ${TIER_COLORS[option.tier]}`}
       strokeWidth={1.25}
       aria-hidden
     />

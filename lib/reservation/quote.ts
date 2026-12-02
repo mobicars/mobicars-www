@@ -16,7 +16,12 @@ export type QuoteLineView = {
   kind: QuoteLineKind;
   /** `item`: the addon or accessory name from RentCarSoft. */
   name?: string | null;
-  /** `rent`: rental days, for "Wynajem (2 doby)". */
+  /** `item`: protection or an extra. The summary lists rent and fees, then protection, then extras, with a gap between. */
+  group?: QuoteItemGroup;
+  /** `item` taken more than once: how many, and the price of one (`amount / quantity`), for "2 × 15,00 zł". */
+  quantity?: number;
+  unitAmount?: number;
+  /** `rent`: rental days, for "Wynajem (2 dni)". */
   days?: number | null;
   /**
    * `pickup` / `return`: the customer's own address ("Podstawienie pod adres")
@@ -27,6 +32,14 @@ export type QuoteLineView = {
   amount: number;
   /** Price before a promotion, struck through. */
   regular: number | null;
+};
+
+export type QuoteItemGroup = "protection" | "extra";
+
+/** What calculate does not say about its lines: which addons are protection, and the accessory counts sent. */
+export type QuoteItems = {
+  protectionIds?: ReadonlySet<number>;
+  accessories?: readonly QuoteAccessory[];
 };
 
 export type QuoteView = {
@@ -102,13 +115,35 @@ function itemName(line: QuoteLine, lang: string): string | null {
   return lang === "pl" ? line.name : (line.nameEn ?? line.name);
 }
 
-export function toQuoteView(quote: ReservationQuote, months: number | null = null, lang = "pl"): QuoteView {
+/**
+ * Protection and extras lines, protection first. `amount` is the line as the summary shows it (the whole period,
+ * or one month). Calculate prices an accessory for its quantity and sends no count back (live API, 2 December
+ * 2026: vest 154 × 2 for 3 days → `price` 30, `itemPrice` 5), so the count is the one we sent.
+ */
+function itemLines(lines: QuoteLine[], lang: string, items: QuoteItems, amount: (line: QuoteLine) => number, accessoryLines: ReadonlySet<QuoteLine>): QuoteLineView[] {
+  const views = lines.map((line): QuoteLineView => {
+    const value = amount(line);
+    const group: QuoteItemGroup = line.id !== null && !accessoryLines.has(line) && items.protectionIds?.has(line.id) ? "protection" : "extra";
+    const quantity = accessoryLines.has(line) ? (items.accessories?.find((item) => item.id === line.id)?.quantity ?? 1) : 1;
+    return {
+      kind: "item",
+      name: itemName(line, lang),
+      group,
+      amount: value,
+      regular: null,
+      ...(quantity > 1 ? { quantity, unitAmount: Math.round((value / quantity) * 100) / 100 } : {}),
+    };
+  });
+  return [...views.filter((line) => line.group === "protection"), ...views.filter((line) => line.group !== "protection")];
+}
+
+export function toQuoteView(quote: ReservationQuote, months: number | null = null, lang = "pl", items: QuoteItems = {}): QuoteView {
   if (quote.total === null) {
     throw new Error("Quote without a total.");
   }
   const monthCount = months ?? (quote.term === "long" ? quote.months : null);
   if (monthCount) {
-    return toMonthlyView(quote, quote.total, monthCount, lang);
+    return toMonthlyView(quote, quote.total, monthCount, lang, items);
   }
   const rent = quote.rent ?? quote.priceDiscounted ?? quote.price ?? 0;
   const regular = quote.priceWithoutDiscount;
@@ -130,9 +165,7 @@ export function toQuoteView(quote: ReservationQuote, months: number | null = nul
       lines.push({ kind, amount, regular: null });
     }
   }
-  for (const line of [...quote.addons, ...quote.accessories]) {
-    lines.push({ kind: "item", name: itemName(line, lang), amount: line.price ?? 0, regular: null });
-  }
+  lines.push(...itemLines([...quote.addons, ...quote.accessories], lang, items, (line) => line.price ?? 0, new Set(quote.accessories)));
   return { lines, total: quote.total, deposit: quote.deposit };
 }
 
@@ -141,7 +174,7 @@ export function toQuoteView(quote: ReservationQuote, months: number | null = nul
  * and accessory lines carry the whole-period `price` and `isOneTime`;
  * `total` 8950 = `razem_miesiecznie…` 2950 × 3 + `razem_jednorazowo` 100.
  */
-function toMonthlyView(quote: ReservationQuote, total: number, months: number, lang: string): QuoteView {
+function toMonthlyView(quote: ReservationQuote, total: number, months: number, lang: string, items: QuoteItems): QuoteView {
   const monthly: QuoteLineView[] = [{ kind: "monthlyRent", amount: quote.monthlyRent ?? 0, regular: null }];
   const oneTime: QuoteLineView[] = [];
   const fees: [number | null, QuoteLineKind][] = [
@@ -154,14 +187,10 @@ function toMonthlyView(quote: ReservationQuote, total: number, months: number, l
       oneTime.push({ kind, amount, regular: null });
     }
   }
-  for (const line of [...quote.addons, ...quote.accessories]) {
-    const price = line.price ?? 0;
-    if (line.isOneTime) {
-      oneTime.push({ kind: "item", name: itemName(line, lang), amount: price, regular: null });
-    } else {
-      monthly.push({ kind: "item", name: itemName(line, lang), amount: Math.round((price / months) * 100) / 100, regular: null });
-    }
-  }
+  const all = [...quote.addons, ...quote.accessories];
+  const accessories = new Set(quote.accessories);
+  oneTime.push(...itemLines(all.filter((line) => line.isOneTime), lang, items, (line) => line.price ?? 0, accessories));
+  monthly.push(...itemLines(all.filter((line) => !line.isOneTime), lang, items, (line) => Math.round(((line.price ?? 0) / months) * 100) / 100, accessories));
   return {
     lines: monthly,
     total,

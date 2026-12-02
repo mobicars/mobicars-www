@@ -37,14 +37,16 @@ export function QuoteLines({
   className?: string;
 }) {
   const t = messages.quoteLines;
+  // Rent and fees, then protection, then extras: a small gap where the group changes.
   const rows = (items: QuoteLineView[]) =>
-    items.map((line, index) =>
-      loading ? (
-        <Placeholder key={index} />
+    items.map((line, index) => {
+      const gap = index > 0 && groupOf(line) !== groupOf(items[index - 1]) ? "mt-2" : "";
+      return loading ? (
+        <Placeholder key={index} className={gap} />
       ) : (
-        <Line key={index} label={quoteLineLabel(line, t, lang)} line={line} free={t.free} lang={lang} />
-      ),
-    );
+        <Line key={index} label={quoteLineLabel(line, t, lang)} line={line} free={t.free} lang={lang} className={gap} />
+      );
+    });
 
   if (monthly) {
     return (
@@ -103,10 +105,22 @@ export function Spinner({ label }: { label: string }) {
   );
 }
 
-function Line({ label, line, free, lang }: { label: string; line: QuoteLineView; free: string; lang: Lang }) {
+function groupOf(line: QuoteLineView): string {
+  return line.kind === "item" ? (line.group ?? "extra") : "trip";
+}
+
+function Line({ label, line, free, lang, className = "" }: { label: string; line: QuoteLineView; free: string; lang: Lang; className?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-blue-dark/80">{label}</dt>
+    <div className={`flex items-baseline justify-between gap-3 ${className}`}>
+      <dt className="text-blue-dark/80">
+        {label}
+        {/* Taken more than once: how many and the price of one, e.g. "2 × 15,00 zł". */}
+        {line.quantity && line.unitAmount !== undefined ? (
+          <span className="block text-xs text-muted-dark">
+            {line.quantity} × {formatMoney(lang, line.unitAmount)}
+          </span>
+        ) : null}
+      </dt>
       <dd className="shrink-0 text-right font-semibold text-blue-dark">
         {line.regular ? (
           <s className="mr-1.5 text-xs font-normal text-muted-dark">{formatMoney(lang, line.regular)}</s>
@@ -117,10 +131,10 @@ function Line({ label, line, free, lang }: { label: string; line: QuoteLineView;
   );
 }
 
-function Placeholder() {
+function Placeholder({ className = "" }: { className?: string }) {
   // The previous quote's labels may no longer match the choice: placeholders only.
   return (
-    <div aria-hidden className="flex h-5 items-center justify-between gap-3">
+    <div aria-hidden className={`flex h-5 items-center justify-between gap-3 ${className}`}>
       <span className="h-3.5 w-28 animate-pulse rounded bg-muted-light motion-reduce:animate-none" />
       <span className="h-3.5 w-14 animate-pulse rounded bg-muted-light motion-reduce:animate-none" />
     </div>
