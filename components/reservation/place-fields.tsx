@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 
-import { BarField, fieldHover, invalidField } from "@/components/reservation/bar-field";
+import { BarField, FieldIcon, fieldFocus, fieldHover, invalidField } from "@/components/reservation/bar-field";
 import { DialogLoading, useIdlePreload } from "@/components/reservation/lazy-dialog";
 import type { PlaceDialogKind } from "@/components/reservation/place-dialog-body";
 import { WidgetModal } from "@/components/reservation/dialog-parts";
@@ -93,15 +93,11 @@ export function PlaceFields({
                 ref={dropoffRef}
                 type="button"
                 onClick={() => openPlace("dropoff")}
-                className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-medium focus-visible:ring-inset @5xl:px-5"
+                className={`group flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch px-4 py-3 text-left outline-none @5xl:px-5 ${fieldFocus}`}
               >
-                <MapPinMinus
-                  className="size-5 shrink-0 text-blue-medium"
-                  strokeWidth={1.75}
-                  aria-hidden
-                />
+                <FieldIcon icon={MapPinMinus} invalid={invalid.dropoff} />
                 <span className="min-w-0">
-                  <span className="block truncate text-xs text-blue-dark/75">
+                  <span className={`block truncate text-xs ${invalid.dropoff ? "text-red-700" : "text-blue-dark/75"}`}>
                     {returnPlace ? texts.placeTitle.dropoff : texts.dropoffPrompt}
                   </span>
                   <span className="block truncate text-xs font-bold text-blue-dark">
@@ -126,7 +122,7 @@ export function PlaceFields({
                 onChange({ differentReturn: true });
                 openPlace("dropoff");
               }}
-              className={`flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-medium focus-visible:ring-inset @5xl:px-5 ${fieldHover}`}
+              className={`flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none @5xl:px-5 ${fieldFocus} ${fieldHover}`}
             >
               <Square className="size-5 shrink-0 text-blue-medium" strokeWidth={1.75} aria-hidden />
               <span className="text-xs font-bold text-blue-dark">{texts.otherReturn}</span>
