@@ -148,7 +148,8 @@ export function SectionHeading({
           {title}
         </h2>
       ) : null}
-      {text ? <ShortTextView text={text} className={`text-pretty ${dark ? "text-xl font-bold text-white" : "text-lead text-blue-dark/80"}`} /> : null}
+      {/* One lead on every background, as the hero's subtitle: bold is the editor's to set, only the colour follows the background. */}
+      {text ? <ShortTextView text={text} className={`text-lead text-pretty ${dark ? "text-white/90" : "text-blue-dark/80"}`} /> : null}
       {children}
     </div>
   );
