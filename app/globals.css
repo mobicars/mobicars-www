@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 
 /* The header once its top bar has hidden (`TopBarScroll`): the main row turns blue, its links white. Not the menu sheet (a portal). */
 @custom-variant scrolled (html[data-topbar="hidden"] .site-header &);
@@ -270,28 +269,102 @@ body:has([data-preview-banner]) [data-mobile-summary-bar] {
   bottom: 2.75rem;
 }
 
-/* Descriptions from RentCarSoft (addons, zones, protection) in the "i" dialogs: `prose` in the site's colours, tighter. */
-.rich-text {
-  --tw-prose-body: color-mix(in srgb, var(--color-blue-dark) 85%, transparent);
-  --tw-prose-headings: var(--color-blue-dark);
-  --tw-prose-bold: var(--color-blue-dark);
-  --tw-prose-links: var(--color-blue-medium);
-  --tw-prose-bullets: var(--color-green-medium);
-  --tw-prose-counters: var(--color-green-medium);
-  --tw-prose-th-borders: var(--color-muted);
-  --tw-prose-td-borders: var(--color-muted-light);
-  line-height: 1.6;
+/*
+ * Long text (`.rich-text`): CMS rich text (`RichBlocksView`) and HTML from RentCarSoft (car, extra and
+ * insurance descriptions). One rhythm everywhere: 16 px, line height 1.6, and the space between blocks
+ * is the grid's gap (0.75em), never margins, so nothing adds up. Headings take a little more room above.
+ * Sizes are in em: `text-sm` on the same element (the "i" dialogs) scales the whole text down evenly.
+ * The colour comes from the parent (`text-blue-dark/85`, or white on dark sections with `rich-text-dark`); links take it too.
+ * In `@layer components`, so utilities on the same element win.
+ */
+@layer components {
+  .rich-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75em;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .rich-text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6, table, blockquote) {
+    margin: 0;
+  }
+  .rich-text :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 0.5em;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-blue-dark);
+  }
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+  .rich-text :is(h1, h2) {
+    font-size: 1.25em;
+  }
+  .rich-text h3 {
+    font-size: 1.125em;
+  }
+  .rich-text :is(h4, h5, h6) {
+    font-size: 1em;
+  }
+  .rich-text :is(strong, b) {
+    font-weight: 600;
+    color: var(--color-blue-dark);
+  }
+  /* Links in the text's own colour and weight, told apart by the underline (WCAG 1.4.1); thicker on hover. */
+  .rich-text a {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+  .rich-text a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .rich-text :is(ul, ol) {
+    display: grid;
+    gap: 0.25em;
+    padding-left: 1.25em;
+  }
+  .rich-text ul {
+    list-style: disc;
+  }
+  .rich-text ol {
+    list-style: decimal;
+  }
+  .rich-text li::marker {
+    color: var(--color-green-medium);
+  }
+  .rich-text li :is(ul, ol) {
+    margin-top: 0.25em;
+  }
+  .rich-text blockquote {
+    border-left: 4px solid var(--color-blue-light);
+    padding-left: 1em;
+    font-style: italic;
+  }
+  /* Tables from RentCarSoft HTML; the CMS's come in their own scrolling box (`TableView`). */
+  .rich-text > table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.875em;
+  }
+  .rich-text > table :is(th, td) {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.5em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rich-text > table th {
+    font-weight: 600;
+    color: var(--color-blue-dark);
+  }
 }
-/* Rich text on a dark section background (navy, blue, green, photo): all white, links underlined white, tables kept on white. */
-.rich-text-dark :is(h1, h2, h3, h4, h5, h6, strong) {
+
+/* Rich text on a dark section background (navy, blue, green, photo): all white, tables kept on white. */
+.rich-text-dark :is(h1, h2, h3, h4, h5, h6, strong, b) {
   color: #fff;
-}
-.rich-text-dark a {
-  color: #fff;
-  text-decoration-color: rgb(255 255 255 / 0.7);
-}
-.rich-text-dark a:hover {
-  color: var(--color-blue-light);
 }
 .rich-text-dark li::marker {
   color: #fff;
@@ -302,44 +375,6 @@ body:has([data-preview-banner]) [data-mobile-summary-bar] {
 .rich-text-dark table {
   background: #fff;
   color: var(--color-blue-dark);
-}
-
-.rich-text > :first-child {
-  margin-top: 0;
-}
-.rich-text > :last-child {
-  margin-bottom: 0;
-}
-.rich-text h3 {
-  margin-top: 1.25em;
-  margin-bottom: 0.5em;
-  font-size: 1em;
-}
-.rich-text p,
-.rich-text ul,
-.rich-text ol {
-  margin-top: 0.75em;
-  margin-bottom: 0.75em;
-}
-.rich-text li {
-  margin-top: 0.25em;
-  margin-bottom: 0.25em;
-}
-.rich-text li > p {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-.rich-text table {
-  margin-top: 0.75em;
-  margin-bottom: 0.75em;
-}
-.rich-text thead th {
-  padding-top: 0.4em;
-  padding-bottom: 0.4em;
-}
-.rich-text tbody td {
-  padding-top: 0.35em;
-  padding-bottom: 0.35em;
 }
 
 /*

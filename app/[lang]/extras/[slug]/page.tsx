@@ -134,7 +134,7 @@ async function ExtraDetails({ lang, extra }: { lang: Lang; extra: CatalogExtra }
           {extra.description ? (
             <Panel title={t.descriptionTitle} id="description">
               <div
-                className="text-sm leading-relaxed text-ink [&_a]:text-blue-medium [&_a]:underline [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-blue-dark [&_h3]:mt-4 [&_h3]:font-bold [&_h3]:text-blue-dark [&_h4]:mt-3 [&_h4]:font-semibold [&_h4]:text-blue-dark [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mt-2 [&_ul]:list-disc [&>*:first-child]:mt-0"
+                className="rich-text text-blue-dark/85"
                 dangerouslySetInnerHTML={{ __html: extra.description }}
               />
             </Panel>

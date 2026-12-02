@@ -42,7 +42,7 @@ export function Text({ section, lang }: { section: TextSection; lang: Lang }) {
           background={section.background}
         />
         {section.body.length > 0 ? (
-          <div className={`text-base leading-relaxed ${dark ? "rich-text-dark text-white" : "text-blue-dark/85"}`}>
+          <div className={dark ? "rich-text-dark text-white" : "text-blue-dark/85"}>
             <Body blocks={section.body} baseLevel={baseLevel} collapseAfter={section.collapseAfter} label={getMessages(lang).blocks.readMore} dark={dark} />
           </div>
         ) : null}

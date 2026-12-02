@@ -46,7 +46,7 @@ export async function Split({ section, lang }: { section: SplitSection; lang: La
         <div className={`flex min-w-0 flex-col lg:self-center ${aside ? "" : "max-w-3xl"}`}>
           <SectionHeading id={headingId} badge={section.badge} title={section.title} text={section.text} align="start" background={section.background} />
           {content?.kind === "text" ? (
-            <div className={`text-base leading-relaxed ${dark ? "rich-text-dark text-white" : "text-blue-dark/85"}`}>
+            <div className={dark ? "rich-text-dark text-white" : "text-blue-dark/85"}>
               <RichBlocksView blocks={content.body} baseLevel={bodyLevel(content.body, Boolean(section.title))} />
             </div>
           ) : null}

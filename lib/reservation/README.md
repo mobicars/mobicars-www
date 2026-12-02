@@ -257,7 +257,7 @@ Monthly rental shows the list's `monthlyPrice` as sent; it has no quote yet.
 - **From `md`: a comparison table, like carfree.pl** (`ProtectionTable`).
   - A label column, then one rounded column per package. Every row has the same height, so the values line up.
   - The column head has the shield, the name with the description button, and the per-day price as the API sends it ("Darmowy" at 0) plus the period total.
-  - Descriptions (here, on addons and on zones) are the API's HTML cleaned by `richText` in `text.ts`: only paragraphs, emphasis, lists, headings, tables and https links remain, without attributes, and the text is escaped again. The "i" dialog shows them with Tailwind Typography (`prose` plus the `.rich-text` colours in `globals.css`).
+  - Descriptions (here, on addons and on zones) are the API's HTML cleaned by `richText` in `text.ts`: only paragraphs, emphasis, lists, headings, tables and https links remain, without attributes, and the text is escaped again. The "i" dialog shows them as `.rich-text` (`app/globals.css`), the same long-text style as the rest of the site.
   - Covered rows ("0 zł", "bezpłatnie") show a green check. Other rows show the value.
   - The chosen package has a green frame, matching its green "Wybrany" button. The recommended one has a blue frame and a blue "Najczęściej wybierany" tab above the column; once chosen, the tab turns green with the frame.
   - The table is a `radiogroup`; each column's button is a `radio`.

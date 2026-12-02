@@ -132,7 +132,7 @@ async function SaleDetails({ lang, sale }: { lang: Lang; sale: SaleAd }) {
         <div className="flex min-w-0 flex-col gap-6">
           {sale.body.length > 0 ? (
             <Section title={t.descriptionTitle} id="description">
-              <div className="text-base leading-relaxed text-blue-dark/85">
+              <div className="text-blue-dark/85">
                 <RichBlocksView blocks={sale.body} baseLevel={3} />
               </div>
             </Section>

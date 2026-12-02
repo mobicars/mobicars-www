@@ -264,7 +264,7 @@ async function CarDetails({ lang, car }: { lang: Lang; car: FleetCar }) {
           {car.description ? (
             <Section title={t.descriptionTitle} id="description">
               <div
-                className="car-description text-sm leading-relaxed text-ink [&_a]:text-blue-medium [&_a]:underline [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-blue-dark [&_h3]:mt-4 [&_h3]:font-bold [&_h3]:text-blue-dark [&_h4]:mt-3 [&_h4]:font-semibold [&_h4]:text-blue-dark [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mt-2 [&_ul]:list-disc [&>*:first-child]:mt-0"
+                className="rich-text text-blue-dark/85"
                 dangerouslySetInnerHTML={{ __html: car.description }}
               />
             </Section>

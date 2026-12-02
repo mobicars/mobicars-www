@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
-    "@tailwindcss/typography": "^0.5.20",
     "embla-carousel": "^8.6.0",
     "jose": "^6.2.18",
     "libphonenumber-js": "^1.13.17",

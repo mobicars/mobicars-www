@@ -11,7 +11,7 @@ import type { RichBlock, RichBlocks, RichInline, RichList, RichTable, ShortText 
  */
 export function RichBlocksView({ blocks, baseLevel = 3 }: { blocks: RichBlocks; baseLevel?: number }) {
   return (
-    <div className="rich-text flex flex-col gap-3">
+    <div className="rich-text">
       {blocks.map((block, index) => (
         <Block key={index} block={block} baseLevel={baseLevel} />
       ))}
@@ -38,7 +38,8 @@ export function ShortTextView({ text, className }: { text: ShortText; className?
   );
 }
 
-const SHORT_LINK = "font-semibold underline underline-offset-2 hover:no-underline";
+/** As in `.rich-text`: the text's colour and weight, underlined; thicker on hover. */
+const SHORT_LINK = "underline decoration-1 underline-offset-[0.15em] hover:decoration-2";
 
 /** CKEditor's alignment of a paragraph or heading. */
 const ALIGN: Record<NonNullable<Extract<RichBlock, { type: "paragraph" }>["align"]>, string> = {
@@ -131,7 +132,8 @@ function ListView({ list, linkClassName }: { list: RichList; linkClassName?: str
   );
 }
 
-function inlines(children: RichInline[], linkClassName = "font-semibold text-blue-medium underline underline-offset-2 hover:text-blue-dark"): ReactNode[] {
+/** Links take no class inside `.rich-text`: the text's colour, underlined (`app/globals.css`). */
+function inlines(children: RichInline[], linkClassName?: string): ReactNode[] {
   return children.map((child, index) => {
     if (child.type === "link") {
       const content = inlines(child.children);

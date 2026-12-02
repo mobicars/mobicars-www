@@ -54,7 +54,7 @@ export function FaqList({
                 </Button>
               </Heading>
               {/* Padding on the inner box: a closed panel stays in the HTML (`until-found`) and would keep its own padding. */}
-              <DisclosurePanel className="text-sm leading-relaxed text-blue-dark/85 sm:text-base">
+              <DisclosurePanel className="text-blue-dark/85">
                 <div className="px-5 pb-5 sm:px-6">{item.answer}</div>
               </DisclosurePanel>
             </>

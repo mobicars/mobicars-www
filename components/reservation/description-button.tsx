@@ -47,7 +47,7 @@ export function DescriptionButton({
         <Dialog aria-labelledby={titleId} className="flex max-h-[inherit] min-h-0 flex-col outline-none">
           <DialogHeader titleId={titleId} title={title} className="py-4" />
           <div
-            className="rich-text prose prose-sm min-h-0 max-w-none overflow-y-auto px-5 pb-5"
+            className="rich-text min-h-0 overflow-y-auto px-5 pb-5 text-blue-dark/85"
             dangerouslySetInnerHTML={{ __html: description ?? "" }}
           />
         </Dialog>
