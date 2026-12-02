@@ -20,7 +20,7 @@ Do not inspect or edit `mobicars-cms` for this integration.
 
 ## Source of truth
 
-1. The documented RentCarSoft API contract. OpenAPI 1.0.8 was the reviewed baseline. The vendor file is not in this repository. Do not depend on `tmp-spec` or copy the specification in.
+1. The documented RentCarSoft API contract: OpenAPI 1.0.12 is the reviewed baseline. The vendor files are in `lib/rentcarsoft/docs/spec/` (see its `README.md`); add new versions there and never edit them.
 2. Live behavior recorded in `lib/rentcarsoft/docs/quirks.md` when it conflicts with the spec. The recorded live result wins for wire format, and the deviation stays written there.
 3. Current MobiCars product requirements.
 4. `mobicars-pl/lib/rentcarsoft` only as migration reference.

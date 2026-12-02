@@ -1,0 +1,41 @@
+# QA – runda 2 (perspektywa klienta)
+
+**Kiedy:** 13.11.2026, po restarcie komputera · **Środowisko:** http://localhost:3000 (`npm run dev`, `CACHE_ENABLED=false`, podgląd szkiców CMS) + Strapi :1337, oba uruchomione na nowo na potrzeby testu · **Wykonał:** Worker C
+**Zakres:** telefon 375×812 i desktop 1280×800. PL pełna ścieżka; EN/DE/UK: strona główna, Dla firm, flota, pierwszy krok rezerwacji. Klawiatura (Tab, Enter, Spacja, Esc), skrypt kontrolny na każdej stronie (teksty w złym języku, ucięte napisy, przewijanie w poziomie, zastrzeżenia przy kaucji, ceny „od”, kontrast), curl dla statusów i `hreflang`.
+**Bez wysyłania rezerwacji do RCS.** Formularz B2B wysłany raz z fikcyjnymi danymi („TEST QA – proszę zignorować”, qa-test@example.com); bez `LEAD_WEBHOOK_URL` trafił tylko do logu serwera (`sendLead (development, not delivered)`).
+
+> **Środowisko.** Pierwsze wejścia po zimnym starcie: blok klas i lista floty wisiały 20–35 s na szkieletach (RCS + kompilacja dev), raz do przeładowania. Pasek „Tryb podglądu treści” jest po polsku we wszystkich językach – to narzędzie redakcyjne (decyzja DK: zostaje), nie zgłaszam.
+
+Waga: **blocker** / **high** / **medium** / **low**. Właściciele jak w qa-round1.md: DK = dyrektor, A = Worker A, B = Worker B (layout, Strapi), C = Worker C (rezerwacja po wyszukiwaniu, messages), T = tłumacze, K = klient/RCS.
+
+## Znaleziska
+
+| ID | Waga | URL | Krok | Oczekiwane / jest | Plik | Właściciel | Status |
+|---|---|---|---|---|---|---|---|
+| QA2-01 | **high** | /pl/flota/{slug} (każda strona auta, każdy język) | Wejście na stronę auta przy `CACHE_ENABLED=false` (lokalnie, podglądy) | Oczekiwane: strona auta. Było: **500** – „Route /[lang]/fleet/[slug] used `connection()` inside `generateStaticParams`”. `generateStaticParams` wołało `listFleetCars` → `loadFleetCars` → `await connection()`. RCS działał (`getOffer(1218)` wprost OK). Klient widział **białą stronę Next 500 (`/_error`)**, bez naszej strony błędu i bez infolinii. | lib/fleet/cars.ts (loadFleetCars), app/[lang]/fleet/[slug]/page.tsx:41 | DK / A | **Naprawione w trakcie** (A usunął `connection()` z loadFleetCars); powtórka /pl/flota/toyota-aygo-1218 na 375 px – OK. Do sprawdzenia: czy każdy błąd strony auta (np. awaria RCS) pokazuje naszą stronę błędu, a nie `/_error`. |
+| QA2-02 | **high** | /pl (każda strona), desktop 1280 px | Nagłówek | Oczekiwane: cały przycisk „Zarezerwuj”. Jest: przycisk kończy się na **1309 px przy szerokości 1280** – ucięty o 29 px (główne CTA na typowym laptopie). Elementy: telefon 1012–1056, Język 1064–1133, Moje rezerwacje 1141–1185, Zarezerwuj 1197–1309. | components/layout/site-chrome.tsx (header) | B | otwarte |
+| QA2-03 | **high** | /pl, /en, /de, /uk (title) | `<title>` strony głównej | Oczekiwane: ta sama cena „od” co na stronie, z warunkiem. Jest: „…bez kaucji \| **od 79 zł**”, „From PLN 79/day”, „ab 79 PLN/Tag”, „від 79 PLN за добу”. Najtańsza klasa na tej samej stronie i we flocie: **od 89 zł / doba przy najmie od 30 dni** (1 doba 179 zł). 79 zł nie występuje nigdzie poza tytułem. | SEO strony `homepage` w CMS (4 języki) | B / K | **nie poprawiamy – decyzja użytkownika** |
+| QA2-04 | **medium** | /pl, menu „Samochody” (desktop i mobile) | Rozwinięcie menu | Zasada DK: cena „od” nigdy bez warunku. Jest: „Małe od 89 zł / doba”, „Kompaktowe od 129 zł / doba”, „Duże od 169 zł / doba”, „Eko od 129 zł / doba”, „Dostawcze od 199 zł” – bez „przy najmie od 30 dni”. | components/layout/menu-panels.tsx | B | otwarte |
+| QA2-05 | **medium** | /pl/lokalna-wypozyczalnia-samochodow (i inne strony CMS tylko po polsku) | Przełącznik języka → English | Oczekiwane: strona EN albo strona główna EN / język wyłączony. Jest: przejście na **/en/lokalna-wypozyczalnia-samochodow → 404 „Page not found”**. Strona ma tylko `hreflang="pl"`, a przełącznik i tak oferuje 4 języki. | components/layout/language-switcher.tsx | B | otwarte |
+| QA2-06 | **medium** | /pl (hero) | Strona główna PL | EN/DE/UK mają nowy hero („Car rental with no deposit and no mileage limit” itd.). PL nadal: H1 **„Wypożyczalnia Samochodów”** (Title Case) i „Bez kaucji i limitu kilometrów — jedź bez stresu!” (wykrzyknik), plakietka „NA DNI I NA MIESIĄCE” wersalikami w treści. | CMS, strona `homepage` pl (hero) | B / redakcja | **nie poprawiamy – decyzja użytkownika** |
+| QA2-07 | **low** | /pl (pasek atutów pod wyszukiwarką) | Strona główna | „BEZ KAUCJI” wersalikami obok „Bez limitu km” i „Ponad 30 lokalizacji”. Treść bez zmiany sensu, tylko zapis (sentence case jak reszta). | CMS hero (atuty) / components/blocks/hero.tsx | B / A | otwarte |
+| QA2-08 | **low** | /pl/lokalna-wypozyczalnia-samochodow | Tytuł i H1 | `<title>` kończy się „…Legionowo...))” (podwójny nawias). H1 „Lokalna Wypożyczalnia Samochodów” (Title Case). | CMS (SEO i treść strony) | B / redakcja | otwarte |
+| QA2-09 | **low** | /pl (375 px) i /pl (1280 px) | Tab przez nagłówek | Kolejność fokusu nie zgadza się z układem. Telefon: logo → **Menu → Zarezerwuj** (wizualnie Zarezerwuj stoi przed ☰). Desktop: … telefon → **Zarezerwuj → Język → Moje rezerwacje** (wizualnie Zarezerwuj jest ostatni). Pierścień fokusu widoczny wszędzie, link „Przejdź do treści” działa, menu mobilne trzyma fokus. | components/layout/site-chrome.tsx | B | otwarte (WCAG 2.4.3) |
+| QA2-10 | **low** | /en, /de, /uk (opinie), /en/for-business itd. | Blok „What our customers say” | Opinie Google są po polsku (oryginalne wpisy klientów) bez informacji o języku. Propozycja: dopisek „Opinia w języku polskim” albo pokazywanie tylko liczby i oceny w obcych językach. | components/blocks/reviews.tsx | DK / K | **zostaje – decyzja DK: oryginalne brzmienie, bez tłumaczenia** |
+| QA2-11 | **low** | /uk, /uk/avtopark vs /uk/bronyuvannya | Karty aut | Rodzaj gramatyczny różni się: flota „Популярний / або подібний” (автомобіль), rezerwacja „Популярне / або подібне” (авто). | messages/uk.json (fleet.* vs cars.*) | C | **naprawione**: wszędzie rodzaj nijaki (авто): fleet.popular, fleet.orSimilar, booking.resume.orSimilar, details.orSimilar, confirmation.calendar.description |
+| QA2-12 | **info** | /en, /de, /uk (flota, rezerwacja) | Nazwy z RCS | „NOWY Peugeot 308 SW 2024”, „… 7 os.”, DE „A-Klasse / B-Klasse” – dane RCS, już na liście uwag dla klienta (PLAN.md). | RCS | K | znane |
+
+## Sprawdzone bez uwag
+
+- **Kaucja (decyzja nadrzędna):** wszędzie „bez kaucji / no deposit / ohne Kaution / без застави” bez „zwykle” i bez wyjątków. FAQ: PL „Nie. Wynajmujemy auta bez kaucji. Pełne zasady najmu opisuje regulamin.”, B2B „Nie. Wynajmujemy auta bez kaucji – także firmom.” Kwota „Kaucja” z RCS przy aucie – bez zmian (osobny punkt z klientem).
+- **Ceny „od” (poza QA2-03 i QA2-04):** strona główna (blok klas), flota i strona auta spójne we wszystkich językach – „od 89 zł / doba · przy najmie od 30 dni · 1 doba: 179 zł”, „od 1900 zł / mies.”, na stronie auta tabela przedziałów (179/139/119/109/99/89 zł) i „+ ewentualna opłata za podstawienie zależna od miejsca”.
+- **Rezerwacja, krok 1 (PL/EN/DE/UK, 375 px):** cena z opłatą za wydanie i zwrot („533,30 zł / 3 dni, w tym opłaty za wydanie i zwrot 158,00 zł”), promocja z ogólną nazwą poza PL, wszystko w języku strony; kroki 2–4 i walidacja – runda 1 (QA-11/12 zamknięte).
+- **Dla firm (PL/EN/DE/UK):** formularz w języku strony; walidacja konkretna przy polach, fokus na pierwszym błędzie, wymagany e-mail **lub** telefon; pole-pułapka ukryte (poza ekranem, `aria-hidden`, `tabIndex=-1`); czas wypełnienia liczony przy wysyłce; po wysyłce komunikat „Dziękujemy, zapytanie dotarło…” dostaje fokus. Etykiety pól wyboru poprawne.
+- **Menu i linki:** wszystkie linki nagłówka i stopki PL zwracają 200 (dokumenty → 307 na PDF w Strapi). Menu mobilne: fokus w środku, Esc zamyka. Przełącznik języka na flocie i stronach aut prowadzi do istniejących stron (200 we wszystkich językach).
+- **Układ:** brak przewijania w poziomie na żadnej sprawdzonej stronie (375 i 1280 px); nic nie ucięte w treści poza QA2-02. Ukraińskie zakładki „Подобово / Помісячно” mieszczą się na 375 px.
+
+## Nie sprawdzone
+
+- Strony aut w EN/DE/UK w przeglądarce (curl: 200 po poprawce QA2-01) – ograniczałem zapytania do RCS na prośbę DK.
+- Pełna strona „Lokalizacje” w EN/DE/UK – nie istnieje (QA2-05).
+- Zoom 200% i 320 px.

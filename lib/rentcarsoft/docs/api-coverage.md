@@ -1,6 +1,6 @@
 # API coverage
 
-Baseline: RentCarSoft OpenAPI 1.0.12 (reviewed 25 November 2026; previous baselines 1.0.11, 1.0.10 and 1.0.8; copies in `tmp-spec/` next to the repositories). Only operations this bridge implements are listed as implemented. “Later” means the spec has them and the current MobiCars site does not need them yet. “Out of scope” means they stay out of this package.
+Baseline: RentCarSoft OpenAPI 1.0.12 (reviewed 25 November 2026; previous baselines 1.0.11, 1.0.10 and 1.0.8; the files are in `spec/`). Only operations this bridge implements are listed as implemented. “Later” means the spec has them and the current MobiCars site does not need them yet. “Out of scope” means they stay out of this package.
 
 | Method | Path | Status | Bridge |
 | --- | --- | --- | --- |

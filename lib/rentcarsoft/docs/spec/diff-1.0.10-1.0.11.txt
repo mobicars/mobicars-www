@@ -1,0 +1,46 @@
+~ /info/version: "1.0.10" → "1.0.11"
+~ /paths//reservation_calculate.json/get/responses/200/content/application/json/schema/properties/vehicle/properties/isAvailable/description: "Informacja czy auto jest dostępne" → "Luźna informacja, czy w terminie jest jakikolwiek pojazd oferty bez nakładającej się rezerwacji lub blokady grafiku. Nie uwzględnia statusu magazynu ani cennik…
++ /paths//reservation_calculate.json/get/responses/200/content/application/json/schema/properties/available
+~ /paths//reservation.json/post/responses/200/content/application/json/schema/properties/paymentUrl/description: "Adres url płatności online (jeśli wybrano taką metodę płatności)" → "Adres url płatności online zwracany w tej samej odpowiedzi, gdy paymentMethod to Przelewy24, PayU, TPay albo viva.com (nazwa z payment_types, bez wariantu POS)…
++ /paths//reservation.json/post/responses/200/content/application/json/schema/properties/paymentError
+~ /paths//reservation/{reservationId}.json/get/description: "Umożliwia pobranie pojedynczej rezerwacji po id" → "Umożliwia pobranie pojedynczej rezerwacji po id. Odpowiedź zawiera m.in. identifier, pickupWorkerId, returnWorkerId oraz słownik employees (id → imię i nazwisk…
+~ /paths//reservationsall.json/get/description: "Umożliwia pobranie listy rezerwacji wszystkich lub po zakresie dat.\nParametry `data_od`/`data_do` filtrują po okresie wynajmu (nakładanie się przedziału odbio… → "Umożliwia pobranie listy rezerwacji wszystkich lub po zakresie dat.\nParametry `data_od`/`data_do` filtrują po okresie wynajmu (nakładanie się przedziału odbio…
+- /paths//client/password/{clientId}.json/put
++ /paths//client/password/{clientId}.json/post
+~ /paths//client/password/recovery.json/get/summary: "Pobranie tokenu odzyskiwania hasła klienta (odzyskiwanie hasła)" → "Pobranie kodu odzyskiwania hasła"
+~ /paths//client/password/recovery.json/get/description: "Pobranie tokenu odzyskiwania hasła klienta (odzyskiwanie hasła)" → "Zwraca aktualny kod odzyskiwania hasła zapisany przy kliencie. Adres e-mail jest parametrem query string. Dopasowanie jest równością SQL i zwraca jednego klien…
+~ /paths//client/password/recovery.json/get/parameters[query:email]/schema/type: "integer" → "string"
+~ /paths//client/password/recovery.json/put/summary: "Aktualizacja hasła klienta (odzyskiwanie hasła)" → "Ustawienie nowego hasła (odzyskiwanie hasła)"
+~ /paths//client/password/recovery.json/put/description: "Metoda pozwala na aktualizację hasła klienta (odzyskiwanie hasła)" → "Ustawia nowe hasło klienta znalezionego po e-mailu. E-mail i hasło są w treści JSON. Metoda nie sprawdza kodu odzyskiwania. Po udanym zapisie kod jest kasowany…
+- /paths//client/password/recovery.json/put/parameters
++ /paths//client/password/recovery.json/put/requestBody
+~ /paths//client/password/recovery.json/post/summary: "Rozpoczęcie procesu odzyskiwania hasła (odzyskiwanie hasła)" → "Wysłanie kodu odzyskiwania hasła"
+~ /paths//client/password/recovery.json/post/description: "Metoda pozwala na rozpoczęcie procesu odzyskiwania hasła (odzyskiwanie hasła)" → "Wysyła klientowi e-mail z nowym 5-cyfrowym kodem i nadpisuje poprzedni kod. Adres e-mail jest w treści JSON. Kod nie ma daty ważności. Wymagany jest szablon ma…
+- /paths//client/password/recovery.json/post/parameters
++ /paths//client/password/recovery.json/post/requestBody
+~ /paths//client/{clientId}.json/put/description: "Metoda pozwala na aktualizację danych klienta" → "Aktualizuje wartości pól własnych klienta. Lista pól jest w treści JSON.\n"
+- /paths//client/{clientId}.json/put/parameters[query:keys]
++ /paths//client/{clientId}.json/put/requestBody
+- /paths//client/{clientId}.json/get/responses/200/content/application/json/schema/type
+- /paths//client/{clientId}.json/get/responses/200/content/application/json/schema/items
++ /paths//client/{clientId}.json/get/responses/200/content/application/json/schema/$ref
+~ /paths//client/login.json/post/description: "Metoda zezwala na zalogowanie klienta za pomocą adresu email oraz hasła" → "Loguje klienta adresem e-mail i hasłem. Oba pola są w treści JSON. Przy kilku klientach z tym samym adresem zwracany jest pierwszy znaleziony rekord.\n"
+- /paths//client/login.json/post/parameters
++ /paths//client/login.json/post/requestBody
++ /components/schemas/ReservationCreateRequest/properties/pickUpDate/description
++ /components/schemas/ReservationCreateRequest/properties/returnDate/description
++ /components/schemas/ReservationCreateRequest/properties/paymentMethod/description
+~ /components/schemas/ReservationCreateRequest/properties/currencyId/description: "Może być przekazane w POST form-data zamiast JSON" → "Id waluty z GET /currencies.json, odczytywane z JSON. EUR = 9, PLN = 1. Może być też przekazane jako form-data."
+~ /components/schemas/Reservation/properties/createdAt/description: "Data utworzenia rezerwacji (format YYYY-mm-dd H:i:s), odpowiednik „Data stworzenia” w panelu" → "Data utworzenia rezerwacji jako tekst YYYY-mm-dd H:i:s"
+- /components/schemas/Reservation/properties/pickUp/properties/date/type
+- /components/schemas/Reservation/properties/pickUp/properties/date/description
++ /components/schemas/Reservation/properties/pickUp/properties/date/$ref
+- /components/schemas/Reservation/properties/return/properties/date/type
+- /components/schemas/Reservation/properties/return/properties/date/description
++ /components/schemas/Reservation/properties/return/properties/date/$ref
++ /components/schemas/Reservation/properties/identifier
++ /components/schemas/Reservation/properties/pickupWorkerId
++ /components/schemas/Reservation/properties/returnWorkerId
++ /components/schemas/Reservation/properties/employees
++ /components/schemas/Client/properties/discounts/properties/deposit
++ /components/schemas/PhpDateTime

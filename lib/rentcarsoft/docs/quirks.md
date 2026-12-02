@@ -4,13 +4,13 @@ Checked against OpenAPI 1.0.8 and the live MobiCars API on 8 October 2026, with 
 
 OpenAPI 1.0.10 (22 October 2026) did not change any operation listed here. Every spec gap below is still present in 1.0.10. Nothing was re-checked on the live API for that version.
 
-OpenAPI 1.0.11 (the copy in `tmp-spec/spec-1.0.11.php`, read on 24 November 2026; diff against 1.0.10 in `tmp-spec/diff-1.0.10-1.0.11.txt`) caught up with part of this file:
+OpenAPI 1.0.11 (the copy in `spec/spec-1.0.11.php`, read on 24 November 2026; diff against 1.0.10 in `spec/diff-1.0.10-1.0.11.txt`) caught up with part of this file:
 
 - Now documented as the live API behaves: JSON bodies for login, password recovery, `PUT /client/{id}` and `POST /client/password/{id}`; the recovery `email` as a string; `GET /client/{id}` as one object; `pickUp.date` and `return.date` as PHP DateTime objects (`PhpDateTime`); the calculate `available` field.
 - Changed: `POST /client/password/{clientId}.json` (was `PUT`). The bridge followed on 24 November 2026; see "Password and account writes".
 - Still wrong or missing in 1.0.11: everything under "Spec gaps the client follows the live API for", `createdAt` (still a string in the spec), `order` (typed `integer`), `mark` / `model` (swapped live), and the promo verification body. Each item below says which.
 
-OpenAPI 1.0.12 (`tmp-spec/spec-1.0.12.php`, read on 25 November 2026) answers our list of 24 November. The API changed with it, so several entries below describe the API before 1.0.12; see "Verified on 25 November 2026" for what holds now. In short: `mark` / `model` are no longer swapped, one-time `calculatedPrice` is no longer multiplied by days, calculate reads `quantity` (and still `ilosc`), calculate line `id` is the item id, `createdAt` is a string, `order` is typed as a string, both long-term flags work on both extras lists, and the API now returns HTTP 400 for `longTerm=1` without `iloscMiesiecy` and for `onlyAvailable=true` without dates. The promo body, the long-term calculate fields and `longTermKalukator` / `okresLongTerm` / `limitLongTerm` are now documented.
+OpenAPI 1.0.12 (`spec/spec-1.0.12.php`, read on 25 November 2026) answers our list of 24 November. The API changed with it, so several entries below describe the API before 1.0.12; see "Verified on 25 November 2026" for what holds now. In short: `mark` / `model` are no longer swapped, one-time `calculatedPrice` is no longer multiplied by days, calculate reads `quantity` (and still `ilosc`), calculate line `id` is the item id, `createdAt` is a string, `order` is typed as a string, both long-term flags work on both extras lists, and the API now returns HTTP 400 for `longTerm=1` without `iloscMiesiecy` and for `onlyAvailable=true` without dates. The promo body, the long-term calculate fields and `longTermKalukator` / `okresLongTerm` / `limitLongTerm` are now documented.
 
 ## Verified on 25 November 2026 (API 1.0.12)
 

@@ -11,3 +11,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Interactive UI: React Aria first
 
 Build buttons, choices, cards to pick, lists, fields, dialogs, tooltips and disclosures with `react-aria-components` first. Write a control by hand only when React Aria has nothing for it, and say why in a comment. Which component fits which case, and the rules learned in this project, are in `.agents/skills/mobicars-react-aria/SKILL.md`.
+
+## Working on MobiCars
+
+The rules below apply to every session in this repository; the decisions behind them are in `docs/adr/`.
+
+- **Language.** Talk to the user in Polish. Code, comments, commit messages and docs in this repository are in English, except customer-facing copy.
+- **Priorities, in order:** PageSpeed, SEO, mobile first (80–90% of traffic is phones), consistent design (ADR 0009). Judge each change at 375 px first; measure layout shift at 375 and 1280 px.
+- **Content comes from Strapi or RentCarSoft**, nothing hard-coded (ADR 0002). Brand promises stay in the client's words (ADR 0001).
+- **Booking and price logic** (`lib/reservation`, `lib/fleet`, `lib/rentcarsoft`) changes only with the user's approval.
+- **Formatting.** There is no Prettier config; code is formatted by hand at about 140–160 columns. Never run Prettier over a whole file.
+- **Every push to `main` deploys to production** (Vercel). Commit and push only when the user asks; one commit per change, never amend and force-push on `main`.
+- **Secrets.** Never print or commit values from `.env`; `.env.example` lists the names. Do not type passwords or paste tokens.
+- **HTTP calls** from the shell: use `node -e "fetch(...)"` or the browser, not `curl`.
+- **The CMS** is `../mobicars-cms` (Strapi 5) and has its own rules; the old site `../mobicars-pl` is being retired (`../mobicars-pl/docs/SUNSET.md`).
+
+Where things are:
+
+- `docs/workspace.md`: setting up a computer, the three repositories, local servers.
+- `docs/adr/`: decisions. `docs/backlog.md`: agreed work not done yet.
+- `docs/redesign/`: archive of the November 2026 redesign (copy, audits, translations).
+- `lib/rentcarsoft/docs/`: the RentCarSoft bridge, API quirks, and the vendor spec in `spec/`.

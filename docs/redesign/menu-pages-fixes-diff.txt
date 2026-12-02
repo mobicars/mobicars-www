@@ -1,0 +1,243 @@
+[2026-11-13 15:14:19.686] [33mwarn[39m: [email]: The "sendmail" email provider is still supported, but for most production setups that use a dedicated SMTP relay, consider switching to @strapi/provider-email-nodemailer (set `provider` to `"nodemailer"` in your email plugin config). This message is only shown in development.
+[2026-11-13 15:14:20.465] [33mwarn[39m: Built-in GraphQL operation limits are unbounded or invalid for: maxLimit. Configure these limits (for example: defaultLimit: 25, maxLimit: 100, depthLimit: 10). Custom Apollo validation rules may independently enforce limits. See https://docs.strapi.io/cms/configurations/plugins.
+[2026-11-13 15:14:20.466] [33mwarn[39m: The graphql config playgroundAlways is deprecated. This will be removed in Strapi 6. Please use landingPage instead. 
+
+== days pl (wynajem-na-dni) – 19 operations
+  seo.metaTitle [DAYS-SEO]: Wynajem krótkoterminowy samochodu bez kaucji | już od 79 zł/dzień → Wynajem samochodu na dni – bez kaucji, od 79 zł | MobiCars
+  seo.metaDescription [DAYS-SEO]: Wynajem auta na kilka dni bez kaucji i limitu km. Szybka rezerwacja online, odbiór w wielu miastach w Polsce – zarezerwuj w 1 minutę! → Wynajmij auto na kilka dni bez kaucji i bez limitu kilometrów w Polsce. Rezerwacja online, odbiór w ponad 30 lokalizacjach.
+  #0 hero.title [DAYS-H1]: "Krótkoterminowy wynajem samochodów" → "Wynajem samochodu na dni"
+  #0 hero.subtitle [DAYS-H1]: "czyli wynajem samochodów na dni" → "Auto na weekend, delegację albo na czas naprawy własnego – bez kaucji i bez limitu kilometrów w Polsce."
+  #2 content.body [DAYS-STEPS]: "Jak wynająć samochód z MobiCars? To proste!" → "Jak wynająć auto w MobiCars"
+  #3 features.items [DAYS-STEPS (single step section: items 1–3 unchanged, 4 rewritten, 5–6 added)]: "[object Object],[object Object],[object Object],[object Object]" → "[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]"
+  #4 content.body [DAYS-NEW]: "Każdy pojazd w naszej flocie jest nowoczesny, bezpieczny i regularnie serwisowany, co daje Ci pewność, że podróżujesz w pełni sprawdzonym autem." → "Wszystkie auta są regularnie serwisowane i przygotowane do drogi."
+  #4 content.body [DAYS-H2-DEPOSIT]: "<h2>Wynajem samochodu bez kaucji i bez limitu kilometrów</h2>" → "<h2>Wynajem bez kaucji i bez limitu kilometrów</h2>"
+  #4 content.body [DAYS-DEPOSIT-P]: "<p>W MobiCars wynajem krótkoterminowy to maksimum wygody i minimum formalności. Oferujemy wypożyczenie samochodu bez konieczności wpłacania kaucji – wystarcz…" → "<p>Nie pobieramy kaucji. Do odbioru auta potrzebujesz dowodu osobistego lub paszportu, prawa jazdy i karty płatniczej.</p>"
+  #4 content.body [DAYS-KM-ABROAD]: "cena obejmuje pełną swobodę przejazdu.</p>" → "cena obejmuje pełną swobodę przejazdu. Za granicą obowiązuje limit 400 km na dobę, liczony łącznie dla całego najmu.</p>"
+  #4 content.body [DAYS-TRANSPARENT]: "<p>Dzięki przejrzystym zasadom i brakowi dodatkowych kosztów, nasza oferta to najlepsze rozwiązanie dla osób szukających mobilności na krótki czas. Wynajmują…" → "<p>Wszystkie opcje i opłaty widzisz w podsumowaniu, zanim wyślesz rezerwację.</p>"
+  #4 content.body [DAYS-STEPS (second step section removed: H2 + intro + <ol> + closing paragraph; it is inside block 4 body, not a separate block)]: "<h2>Jak przebiega rezerwacja samochodu na dni w MobiCars?</h2><p>W MobiCars proces wynajmu jest prosty i szybki – całą rezerwację samochodu zrealizujesz w ki…" → ""
+  #5 features.items.0.title [K1]: "Brak kaucji*" → "Bez kaucji"
+  #5 features.items.0.text [K1]: "Płacisz tylko za wynajem (szczegóły w FAQ)" → "Płacisz za wynajem i wybrane dodatki"
+  #5 features.items.2.text [DAYS-CANCEL]: "do 72 godzin przed wynajmem" → "najpóźniej 72 godziny przed odbiorem"
+  #6 content.body [K2]: "W MobiCars nie wymagamy blokowania wysokiej kaucji, co odróżnia nas od wielu innych wypożyczalni." → "Nie pobieramy kaucji – nie blokujemy środków na Twojej karcie."
+  #6 content.body [DAYS-CANCEL]: "<p>Dodatkowo oferujemy bezpłatne odwołanie rezerwacji do 72 godzin przed rozpoczęciem najmu. Dzięki temu masz pewność, że nawet przy nagłej zmianie planów ni…" → "<p>Rezerwację odwołasz bezpłatnie najpóźniej 72 godziny przed odbiorem – zwrócimy wszystkie wpłaty. Przy późniejszym odwołaniu zaliczka przepada.</p>"
+  #6 content.body [DAYS-NEW]: "wszystkie samochody w naszej flocie są nowe, sprawne, regularnie serwisowane i gotowe do każdej podróży." → "wszystkie auta są regularnie serwisowane i przygotowane do drogi."
+  #6 content.body [DAYS-EXCL]: "Zarezerwuj samochód online już dziś i sprawdź, jak wygodny może być wynajem auta na Twoich warunkach!" → "Sprawdź dostępne auta i zarezerwuj online."
+  #7 media-text.body [DAYS-NEW]: "Wszystkie auta w naszej flocie są nowe, sprawne i regularnie serwisowane, dzięki czemu masz gwarancję bezpieczeństwa i pełny komfort jazdy." → "Wszystkie auta są regularnie serwisowane i przygotowane do drogi."
+
+== days en (rental-for-days) – 21 operations
+  seo.metaTitle [C1]: Short-Term Car Rental No Deposit | From €19/day → Car rental by the day – no deposit, from PLN 79 | MobiCars
+  seo.metaDescription [C1]: Rent a car for a few days with no deposit and unlimited mileage. Fast online booking, pickup in multiple cities – reserve in 1 minute! → Rent a car for a few days with no deposit and unlimited mileage in Poland. Book online and pick up at over 30 locations.
+  #0 hero.title [DAYS-H1]: "Short-term car rental" → "Car rental by the day"
+  #0 hero.subtitle [DAYS-H1]: "So, car rental by the day." → "A car for the weekend, a business trip or while yours is in the garage – no deposit and unlimited mileage in Poland."
+  #2 content.body [DAYS-STEPS]: "How to rent a car with MobiCars? It's easy!" → "How to rent a car with MobiCars"
+  #3 features.items [DAYS-STEPS (single step section: items 1–3 unchanged, 4 rewritten, 5–6 added)]: "[object Object],[object Object],[object Object],[object Object]" → "[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]"
+  #4 content.body [DAYS-LIMO]: "premium cars and elegant limousines" → "premium cars and premium saloons"
+  #4 content.body [DAYS-NEW]: "Every vehicle in our fleet is modern, safe, and regularly serviced, giving you the peace of mind that you're traveling in a fully reliable vehicle." → "All our cars are regularly serviced and ready to drive."
+  #4 content.body [F2]: "<h2>Wynajem samochodu bez kaucji i bez limitu kilometrów</h2>" → "<h2>No deposit and unlimited mileage in Poland</h2>"
+  #4 content.body [DAYS-DEPOSIT-P]: "<p>At MobiCars, short-term rentals offer maximum convenience and minimal formalities. We offer car rentals with no deposit required – all you need is your ID…" → "<p>We don't charge a deposit. To pick up the car, you need an ID card or passport, a driving licence and a payment card.</p>"
+  #4 content.body [DAYS-KM-ABROAD]: "the price includes complete freedom of movement.</p>" → "the price includes complete freedom of movement. Abroad, a limit of 400 km per day applies, counted across the whole rental.</p>"
+  #4 content.body [DAYS-TRANSPARENT]: "<p>Thanks to our transparent terms and no additional costs, our offer is the best solution for those seeking short-term mobility. By renting a car for days, …" → "<p>You see every option and fee in the summary before you send your booking.</p>"
+  #4 content.body [DAYS-STEPS (second step section removed: H2 + intro + <ol> + closing paragraph; it is inside block 4 body, not a separate block)]: "<h2>How does booking a car for days work at MobiCars?</h2><p>At MobiCars, the rental process is simple and quick – you can complete your entire car reservati…" → ""
+  #5 features.items.0.title [K1 (EN parity)]: "No deposit required" → "No deposit"
+  #5 features.items.0.text [K1 (EN parity)]: "You only pay for the rental" → "You pay for the rental and any extras you choose"
+  #5 features.items.2.text [DAYS-CANCEL]: "Up to 72 hours before the rental" → "Up to 72 hours before pickup"
+  #6 content.body [K3]: "At MobiCars, we don't require a high security deposit, which sets us apart from many other rental companies." → "We don't charge a deposit, so nothing is blocked on your card."
+  #6 content.body [DAYS-CANCEL]: "<p>We also offer free cancellation up to 72 hours before your rental. This ensures that even if your plans suddenly change, you won't incur any additional co…" → "<p>Cancel free of charge up to 72 hours before pickup and we'll refund everything you've paid. If you cancel later, the advance payment is non-refundable.</p>"
+  #6 content.body [DAYS-NEW]: "all the cars in our fleet are new, functional, regularly serviced, and ready for any trip." → "all our cars are regularly serviced and ready to drive."
+  #6 content.body [DAYS-EXCL]: "Book a car online today and see how convenient renting a car on your terms can be!" → "Check available cars and book online."
+  #7 media-text.body [DAYS-NEW]: "All the cars in our fleet are new, functional, and regularly serviced, ensuring safety and a comfortable ride." → "All our cars are regularly serviced and ready to drive."
+  #7 media-text.body [DAYS-LIMO]: "to elegant limousines" → "to premium saloons"
+
+== months pl (wynajem-na-miesiace) – 26 operations
+  seo.metaTitle [MONTHS-SEO]: Wynajem długoterminowy samochodu | Kalkulator → Wynajem samochodu na miesiące – auto na abonament | MobiCars
+  seo.metaDescription [MONTHS-SEO]: Oferujemy wynajem długo i średnioterminowy floty samochodowej dla firm i osób prywatnych. Bez kaucji, z pełnym ubezpieczeniem! → Wynajmij auto na 1–36 miesięcy bez kaucji. Stała opłata miesięczna, pakiet kilometrów do wyboru, odbiór w ponad 30 lokalizacjach.
+  #0 hero.badge [MONTHS-H1]: "Auto na abonament" → "Auto na abonament"
+  #0 hero.title [MONTHS-H1]: "Długoterminowy wynajem samochodu" → "Wynajem samochodu na miesiące"
+  #0 hero.subtitle [MONTHS-H1]: "Ustaw parametry w formularzu i poznaj naszą ofertę" → "Od 1 do 36 miesięcy, jedna stała opłata miesięczna, bez kaucji."
+  #1 media-text.header.title [MONTHS-H2]: "Dlaczego wynajem abonamentowy (długoterminowy) samochodu zamiast leasingu lub kredytu?" → "Dlaczego auto na abonament zamiast leasingu lub kredytu?"
+  #1 media-text.body [MONTHS-CREDIT]: "Nie płacisz kaucji ani czynszu inicjalnego, nie musisz także martwić się o swoją zdolność kredytową, ponieważ wynajem nie obciąża jej tak jak leasing czy kre…" → "Nie płacisz kaucji ani opłaty wstępnej."
+  #1 media-text.body [MONTHS-FULL-INS]: "<p>Wybierając wynajem samochodu na miesiące, zyskujesz pełne ubezpieczenie, obsługę serwisową i pomoc assistance w cenie abonamentu. W przypadku awarii otrzy…" → "<p>W cenie abonamentu są ubezpieczenie, przeglądy, serwis i sezonowa wymiana opon. W odróżnieniu od leasingu nie wpłacasz opłaty wstępnej i nie wiążesz się n…"
+  #1 media-text.body [MONTHS-TAUTOLOGY]: "Dla osób prywatnych i klientów indywidualnych to idealne" → "Dla klientów indywidualnych to idealne"
+  #2 content.body [MONTHS-HIDDEN-FEES]: ", dzięki której zyskujesz mobilność od ręki, w korzystnej cenie i bez dodatkowych kosztów." → ", dzięki której zyskujesz auto na dłużej w korzystnej cenie."
+  #2 content.body [MONTHS-RATA]: "płacisz jedną, stałą ratę i cieszysz się samochodem dokładnie tak długo, jak tego potrzebujesz." → "płacisz jedną stałą opłatę miesięczną przez 1 do 36 miesięcy."
+  #2 content.body [MONTHS-HIDDEN-FEES (the single total-cost sentence lives here)]: "Auto jest dostępne od ręki, a rezerwację zrealizujesz online w kilka minut – szybko, prosto i bez ukrytych opłat." → "Rezerwację wyślesz online w kilka minut. Potwierdzimy ją do 2 godzin w godzinach pracy infolinii, poza nimi do 24 godzin. Całkowity koszt widzisz przed wysła…"
+  #2 content.body [MONTHS-HIDDEN-FEES + MONTHS-FLEX]: "Opłata jest zawsze stała, dzięki czemu łatwo zaplanujesz budżet i nie musisz martwić się o ukryte opłaty czy dodatkowe koszty eksploatacji. Wszystko – od ube…" → "Opłata miesięczna jest stała, dzięki czemu łatwo zaplanujesz budżet. Ubezpieczenie i serwis masz w cenie. Chcesz zmienić okres najmu, auto albo pakiet kilome…"
+  #2 content.body [MONTHS-HIDDEN-FEES (total cost said once)]: "W MobiCars stawiamy na pełną przejrzystość – cena zależy przede wszystkim od klasy auta, długości umowy oraz wybranego pakietu kilometrów. Już na etapie reze…" → "W MobiCars cena zależy przede wszystkim od klasy auta, długości umowy oraz wybranego pakietu kilometrów."
+  #2 content.body [MONTHS-FULL-INS + MONTHS-HIDDEN-FEES + MONTHS-RATA]: "Nasza oferta to konkurencyjne ceny, które obejmują nie tylko samo auto, ale także wszystkie usługi związane z jego użytkowaniem. W ramach miesięcznej opłaty …" → "Cena to nie tylko samo auto. W ramach miesięcznej opłaty masz zapewnione ubezpieczenie OC i AC, regularne przeglądy, serwis oraz sezonową wymianę opon."
+  #3 content.body [MONTHS-EXCL + BRAND]: "Nie ma problemu! W Mobicars wynajmiesz auta również na dni." → "W MobiCars wynajmiesz auto również na dni."
+  #4 content.body [MONTHS-INCLUDED]: "<h2>Co obejmuje nasza oferta? Pełna obsługa i brak dodatkowych opłat</h2>" → "<h2>Co jest w cenie abonamentu</h2>"
+  #4 content.body [MONTHS-INCLUDED + MONTHS-HIDDEN-FEES]: "W cenie abonamentu zawarte są wszystkie usługi, dzięki którym nie musisz martwić się o eksploatację pojazdu ani dodatkowe wydatki." → "W cenie abonamentu są usługi, o które przy własnym aucie musisz zadbać sam."
+  #4 content.body [MONTHS-INCLUDED (dropped: assistance 24 h, auto zastępcze, naprawy w razie awarii, przechowanie opon)]: "<ul><li>pełne ubezpieczenie OC i AC,</li><li>kompleksowy serwis i regularne przeglądy,</li><li>sezonową wymianę opon oraz ich przechowanie,</li><li>naprawy w…" → "<ul><li>ubezpieczenie OC i AC,</li><li>przeglądy i serwis,</li><li>sezonową wymianę opon.</li></ul>"
+  #4 content.body [MONTHS-INCLUDED + MONTHS-HIDDEN-FEES + MONTHS-RATA (paragraph removed)]: "<p>Dzięki temu masz pewność, że jedna rata obejmuje wszystkie najważniejsze elementy – od codziennej eksploatacji po nieprzewidziane sytuacje na drodze. Brak…" → ""
+  #4 content.body [MONTHS-FULL-INS + MONTHS-REPLACEMENT-CAR]: "Każde auto dostępne w naszej flocie jest w pełni ubezpieczone, serwisowane i gotowe do drogi. W przypadku awarii lub kolizji zapewniamy również auto zastępcz…" → "Każde auto w naszej flocie jest ubezpieczone, regularnie serwisowane i gotowe do drogi."
+  #4 content.body [MONTHS-LOCATIONS]: "<p>MobiCars to nie tylko wynajem samochodu na miesiąc we Wrocławiu czy Warszawie. Nasze punkty wynajmu dostępne są na terenie całej Polski, co sprawia, że sa…" → "<p>Auto odbierzesz w ponad 30 lokalizacjach w Polsce, także na lotniskach. Możesz je oddać w innym punkcie. W wybranych miastach podstawimy auto pod adres – …"
+  #4 content.body [MONTHS-STEPS]: "<li>Zarezerwuj samochód online – wypełnij prosty formularz, wybierając datę i miejsce odbioru.</li><li>Przygotuj dokumenty – wymagany jest dowód osobisty ora…" → "<li>Zarezerwuj samochód online – wypełnij prosty formularz, wybierając datę i miejsce odbioru. Potwierdzimy rezerwację do 2 godzin w godzinach pracy infolini…"
+  #4 content.body [MONTHS-OD-REKI]: "Dzięki prostym zasadom i minimum formalności rezerwacja zajmuje tylko chwilę. Już po kilku krokach możesz cieszyć się w pełni sprawnym autem bez zbędnych zob…" → "Dzięki prostym zasadom i minimum formalności rezerwację wyślesz w kilka minut."
+  #4 content.body [MONTHS-1-36]: "przez wiele miesięcy lub nawet kilka lat." → "przez wiele miesięcy – do 36."
+  #4 content.body [MONTHS-BENEFITS (credit score, hidden costs, replacement car, flex promises removed)]: "<ul><li>elastyczne warunki – możesz zmieniać model auta, pakiet kilometrów i długość umowy w trakcie jej trwania,</li><li>szczególnie korzystne warunki finan…" → "<ul><li>stała opłata miesięczna,</li><li>bez kaucji.</li></ul>"
+  #4 content.body [MONTHS-EXCL]: "Zarezerwuj samochód w MobiCars już dziś i przekonaj się, że wynajem auta na miesiące to idealne rozwiązanie dla Ciebie!" → "Sprawdź dostępne auta i wyślij rezerwację online."
+
+== months en (rent-for-months) – 34 operations
+  seo.metaTitle [MONTHS-SEO]: Long-term car rental | Calculator → Monthly car rental – car subscription | MobiCars
+  seo.metaDescription [MONTHS-SEO]: We offer long-term and mid-term car fleet rental for businesses and individuals. No deposit required, with full insurance! → Rent a car for 1–36 months with no deposit. One fixed monthly fee, a mileage package of your choice and pickup at over 30 locations.
+  #0 hero.badge [MONTHS-H1]: "Car subscription" → "Car subscription"
+  #0 hero.title [MONTHS-H1]: "Long-term car rental" → "Monthly car rental"
+  #0 hero.subtitle [MONTHS-H1]: "Set the parameters in the form and learn about our offer" → "From 1 to 36 months, one fixed monthly fee, no deposit."
+  #1 media-text.header.title [MONTHS-H2]: "Why subscribed (long-term) car rental instead of leasing or a loan?" → "Why a car subscription instead of leasing or a loan?"
+  #1 media-text.body [MONTHS-RATA]: "one fixed monthly payment that covers" → "one fixed monthly fee that covers"
+  #1 media-text.body [MONTHS-CREDIT]: "You don't pay a deposit or initial rent, and you don't have to worry about your creditworthiness, as renting doesn't affect it like leasing or a loan." → "You pay no deposit and no upfront fee."
+  #1 media-text.body [MONTHS-FULL-INS]: "<p>By choosing a monthly car rental, you get full insurance, maintenance, and assistance included in the subscription price. In the event of a breakdown, you…" → "<p>The subscription includes insurance, inspections, servicing and seasonal tyre changes. Unlike leasing, there's no upfront fee and no multi-year commitment…"
+  #1 media-text.body [MONTHS-TAUTOLOGY]: "For individuals and individual customers, it's" → "For private customers, it's"
+  #2 content.body [MONTHS-HIDDEN-FEES]: "that gives you immediate mobility, at a favorable price, and with no additional costs." → "that gives you a car for longer at a favourable price."
+  #2 content.body [MONTHS-RATA]: "you pay a single, fixed payment and enjoy your car for as long as you need." → "you pay one fixed monthly fee for 1 to 36 months."
+  #2 content.body [EN-UK]: "seasonal tire changes)" → "seasonal tyre changes)"
+  #2 content.body [MONTHS-ZWSP]: "values ​​convenience" → "values convenience"
+  #2 content.body [MONTHS-HIDDEN-FEES (the single total-cost sentence lives here)]: "The car is available immediately, and you can book online in minutes – fast, simple, and with no hidden fees." → "You can send your booking online in minutes. We'll confirm it within 2 hours during phone-line hours, or within 24 hours outside them. You see the total cost…"
+  #2 content.body [MONTHS-HIDDEN-FEES + MONTHS-FLEX]: "The fee is always fixed, making it easy to budget and avoiding hidden fees or additional operating costs. Everything – from insurance to service – is include…" → "The monthly fee is fixed, so budgeting is easy. Insurance and servicing are included in the price. Want to change the rental period, the car or your mileage …"
+  #2 content.body [MONTHS-HIDDEN-FEES (total cost said once)]: "At MobiCars, we prioritize full transparency – the price depends primarily on the vehicle's class, contract length, and selected mileage package. You'll know…" → "At MobiCars, the price depends primarily on the vehicle's class, contract length, and selected mileage package."
+  #2 content.body [MONTHS-FULL-INS + MONTHS-HIDDEN-FEES + MONTHS-RATA]: "Our offer is competitively priced, covering not only the car itself but also all related services. The monthly fee includes full insurance (third-party liabi…" → "The price covers more than the car itself. The monthly fee includes third-party liability and comprehensive insurance, regular inspections, servicing and sea…"
+  #3 content.body [MONTHS-EXCL]: "No problem! With MobiCars, you can also rent cars for days." → "With MobiCars, you can also rent a car by the day."
+  #4 content.body [MONTHS-INCLUDED]: "<h2>What does our offer include? Full service and no additional fees.</h2>" → "<h2>What the subscription includes</h2>"
+  #4 content.body [MONTHS-INCLUDED + MONTHS-HIDDEN-FEES]: "The subscription price includes all services, so you don't have to worry about vehicle maintenance or additional expenses." → "The subscription covers services you'd otherwise have to arrange yourself with your own car."
+  #4 content.body [MONTHS-INCLUDED (dropped: 24-hour assistance, replacement car, repairs after a breakdown, tyre storage)]: "<ul><li>full third party liability and comprehensive insurance,</li><li>comprehensive service and regular inspections,</li><li>seasonal tire replacement and …" → "<ul><li>third-party liability and comprehensive insurance,</li><li>inspections and servicing,</li><li>seasonal tyre changes.</li></ul>"
+  #4 content.body [MONTHS-INCLUDED + MONTHS-HIDDEN-FEES (paragraph removed)]: "<p>This ensures that a single payment covers all the most important elements – from daily use to unexpected situations on the road. The lack of additional co…" → ""
+  #4 content.body [MONTHS-LIMO]: "comfortable limousines" → "premium saloons"
+  #4 content.body [MONTHS-EN-PAYLOAD]: "or larger tasks requiring a large payload." → "or jobs that need a large payload."
+  #4 content.body [MONTHS-FULL-INS + MONTHS-REPLACEMENT-CAR]: "Every car in our fleet is fully insured, serviced, and ready to go. In the event of a breakdown or collision, we also provide a replacement car, so you don't…" → "Every car in our fleet is insured, regularly serviced and ready to go."
+  #4 content.body [MONTHS-ZWSP]: "values ​​comfort" → "values comfort"
+  #4 content.body [MONTHS-EN-OWNERSHIP]: "complete freedom in car ownership." → "complete freedom in using a car."
+  #4 content.body [MONTHS-LOCATIONS + MONTHS-ZWSP]: "<p>MobiCars offers more than just monthly car rentals in Wrocław or Warsaw. Our rental locations are available throughout Poland, ensuring your car is always…" → "<p>Pick up your car at over 30 locations in Poland, including airports. You can return it at a different location. In selected cities we can deliver the car …"
+  #4 content.body [MONTHS-ZWSP]: "transparent – ​​renting" → "transparent – renting"
+  #4 content.body [MONTHS-STEPS]: "<li>Reserve your car online – fill out a simple form, selecting your pick-up date and location.</li><li>Prepare your documents – an ID card and a valid drivi…" → "<li>Reserve your car online – fill out a simple form, selecting your pick-up date and location. We'll confirm your booking within 2 hours during phone-line h…"
+  #4 content.body [MONTHS-OD-REKI]: "Thanks to simple rules and minimal formalities, booking takes only a moment. In just a few steps, you can enjoy a fully operational car without unnecessary o…" → "Thanks to simple rules and minimal formalities, you can send your booking in minutes."
+  #4 content.body [MONTHS-1-36]: "for many months or even several years." → "for many months – up to 36."
+  #4 content.body [MONTHS-BENEFITS (credit score, hidden costs, replacement car, flex promises removed)]: "<ul><li>flexible terms – you can change the car model, mileage package and contract length during its duration,</li><li>particularly favorable financial cond…" → "<ul><li>one fixed monthly fee,</li><li>no deposit.</li></ul>"
+  #4 content.body [MONTHS-EXCL]: "Book a car at MobiCars today and see that renting a car for months is the perfect solution for you!" → "Check available cars and book online."
+
+== faq pl (faq) – 22 operations
+  seo.metaTitle [K10]: FAQ - pytania i odpowiedzi | Jak wypożyczyć samochód? → FAQ – najczęstsze pytania o wynajem auta | MobiCars
+  seo.metaDescription [K10]: Kto może wynająć samochód? Jakie dokumenty są potrzebne, aby wynająć auto? Ile kaucja za wynajem? Poznaj odpowiedzi na najczęściej zadawane pytania. → Kto może wynająć auto, jakie dokumenty są potrzebne, jak zapłacić i odwołać rezerwację – odpowiedzi na najczęstsze pytania o wynajem w MobiCars.
+  #0 hero.subtitle [FAQ-ONE-HEADING (hero subtitle "Najczęściej zadawane pytania" duplicated the FAQ block default title "Najczęstsze pytania")]: "Najczęściej zadawane pytania" → ""
+  #1 faq.items.0.answer [FAQ-STEPS]: "<p>Aby wynająć samochód z <strong>MobiCars</strong>, należy dokonać rezerwacji online w kilku prostych krokach:</p>" → "<p>Zarezerwuj auto online w kilku krokach:</p>"
+  #1 faq.items.0.answer [FAQ-STEPS]: "<li>Po otrzymaniu potwierdzenia dostępności pojazdu, <strong>wpłać zaliczkę </strong>aby potwierdzić rezerwację </li>" → "<li>Gdy potwierdzimy dostępność auta (do 2 godzin w godzinach pracy infolinii, poza nimi do 24 godzin), wpłać <strong>zaliczkę</strong> – 15% wartości rezerw…"
+  #1 faq.items.0.answer [FAQ-STEPS]: "<p>Dla Państwa wygody oferujemy również możliwość wynajęcia samochodu za pośrednictwem naszej infolinii lub bezpośrednio w naszym biurze.</p>" → "<p>Auto zarezerwujesz też przez infolinię: <a href="tel:+48881328328">+48 881 328 328</a> (pn–pt 7:00–20:00, sob. 8:00–20:00, nd. 12:00–20:00).</p>"
+  #1 faq.items.1.question [K4]: "Czy pobieracie kaucję/depozyt przy wynajmie?" → "Czy pobieracie kaucję?"
+  #1 faq.items.1.answer [K4]: "<p>Jeśli posiadasz polskie obywatelstwo, masz ukończone 21 lat oraz posiadasz prawo jazdy dłużej niż jeden rok, kaucja co do zasady nie jest pobierana. W szc…" → "<p>Nie. Wynajmujemy auta bez kaucji.</p>"
+  #1 faq.items.2.question [FAQ-PAY]: "Jak mogę opłacić swoją rezerwacje?" → "Jak zapłacić za rezerwację?"
+  #1 faq.items.2.answer [FAQ-PAY]: "<p>Gdy otrzymamy Twoje zamówienie, sprawdzimy dostępność pojazdu. Jeśli będziemy mogli zrealizować Twoją rezerwację, otrzymasz maila z taką informacją oraz l…" → "<p>Gdy potwierdzimy dostępność auta, wyślemy e-mail z linkiem do zaliczki (15% wartości rezerwacji, min. 100 zł). Resztę zapłacisz kartą przy odbiorze. Nie p…"
+  #1 faq.items.3.answer [K6]: "<p>Samochód może być zatankowany do pełna, jak również być z innym stanem paliwa np. połową zbiornika, 1/4 i z takim samym stanem należy go zwrócić. Jeżeli z…" → "<p>Auto może mieć pełny bak albo inny poziom paliwa – oddaj je z takim samym. Jeśli chcesz odebrać auto z pełnym bakiem, zaznacz to w formularzu rezerwacji.</p>"
+  #1 faq.items.4.answer [K8]: "<p>Należy mieć <strong>ukończone 21 lat</strong> i przynajmniej <strong>od roku posiadać prawo jazdy</strong>.</p><p>Brak spełnienia powyższych, nie skreśla …" → "<p>Musisz mieć ukończone 21 lat i prawo jazdy od co najmniej roku.</p>"
+  #1 faq.items.5.answer [FAQ-DOCS]: "<p>Wymagamy przynajmniej dwóch dokumentów – <strong>dokumentu tożsamości</strong> (dowód osobisty/paszport) oraz <strong>prawo jazdy</strong>.</p>" → "<p>Potrzebujesz <strong>dokumentu tożsamości</strong> (dowodu osobistego lub paszportu), <strong>prawa jazdy</strong> i <strong>karty płatniczej</strong>.</p>"
+  #1 faq.items.5.answer [FAQ-DOCS]: "wg. KRS" → "według KRS lub CEIDG"
+  #1 faq.items.6.answer [FAQ-LICENCE]: "<p>Ważność praw jazdy w Polsce regulują przepisy unijne dla wszystkich krajów UE i przepisy Konwencji Wiedeńskiej dla pozostałych krajów. Posiadacze innego n…" → "<p>Prawo jazdy z UE i z krajów konwencji wiedeńskiej jest ważne w Polsce. Jeśli Twoje prawo jazdy wydał inny kraj, pokaż też międzynarodowe prawo jazdy.</p>"
+  #1 faq.items.7.answer [FAQ-INSURANCE]: "<p>Tak, wszystkie samochody w naszej firmie, <strong>posiadają pełne ubezpieczenie</strong> AC, OC, NNW, ASSISTANCE. Niemniej Twoja odpowiedzialność względem…" → "<p>Każde auto ma ubezpieczenie OC, AC, NNW i Assistance. Twoja odpowiedzialność za szkodę zależy od pakietu ochrony wybranego w rezerwacji.</p>"
+  #1 faq.items.8.answer [FAQ-KM]: "<p>Nie, w naszej wypożyczalni <strong>nie ma limitów kilometrów, </strong>jeśli podróżujesz po Polsce.</p><p>W przypadku wyjazdu za granicę RP obowiązuje lim…" → "<p>Nie, jeśli jeździsz po Polsce. Za granicą obowiązuje limit 400 km na dobę, liczony łącznie dla całego najmu.</p>"
+  #1 faq.items.9.answer [FAQ-FLEET-AGE]: "<p>Nasza flota to nowe pojazdy, nie starsze niż 3-4 lata.</p>" → "<p>Większość aut ma kilka lat lub mniej, a flotę regularnie odnawiamy.</p>"
+  #1 faq.items.15.question [FAQ-ADD-ABROAD (existing item rewritten instead of adding a duplicate)]: "Czy można wyjechać poza granice Polski?" → "Czy mogę wyjechać autem za granicę?"
+  #1 faq.items.15.answer [FAQ-ADD-ABROAD (existing item rewritten instead of adding a duplicate)]: "<p>Wyjazd za granice jest możliwy po uzyskaniu zgody Wypożyczalni, za co pobierana jest opłata zgodna z Cennikiem. Wyjazd za granicę może być uzależniony od …" → "<p>Tak, za naszą zgodą – wybierz tę opcję w rezerwacji. Za granicą obowiązuje limit 400 km na dobę. Wjazd do Rosji, Białorusi i Ukrainy jest zabroniony.</p>"
+  #1 faq.items.17.question [FAQ-ADD-EXTEND (existing item rewritten instead of adding a duplicate)]: "Jak można przedłużyć wynajem auta?" → "Jak przedłużyć wynajem?"
+  #1 faq.items.17.answer [FAQ-ADD-EXTEND (existing item rewritten instead of adding a duplicate)]: "<p>Skontaktuj się z wypożyczalnią na nr infolinii <strong><u>+48 881 328 328</u></strong> lub drogą mailową na adres: <strong><u>kontakt@mobicars.pl</u></str…" → "<p>Zgłoś to online lub telefonicznie najpóźniej 12 godzin przed końcem najmu. Potwierdzimy przedłużenie, jeśli auto jest dostępne.</p>"
+  #1 faq.items [FAQ-ADD-CANCEL]: + "Czy mogę odwołać rezerwację?"
+
+== faq en (faq) – 22 operations
+  seo.metaTitle [K11]: FAQ – Questions and Answers | How to rent a car? → FAQ – common questions about renting a car | MobiCars
+  seo.metaDescription [K11]: Who can rent a car? What documents are needed to rent a vehicle? How much is the rental deposit? Find the answers to the most frequently asked questions. → Who can rent a car, which documents you need, how to pay and how to cancel – answers to the most common questions about renting with MobiCars.
+  #0 hero.subtitle [FAQ-ONE-HEADING (hero subtitle duplicated the FAQ block default title "Frequently asked questions")]: "Frequently asked questions" → ""
+  #1 faq.items.0.answer [FAQ-STEPS]: "<p>To rent a car from MobiCars, simply make an online reservation in a few easy steps:</p>" → "<p>Book a car online in a few steps:</p>"
+  #1 faq.items.0.answer [K12]: "<li>After receiving confirmation of vehicle availability, pay the deposit online with your card to finalize the reservation</li>" → "<li>Once we confirm the car is available (within 2 hours during phone-line hours, within 24 hours outside them), pay the advance payment – 15% of the booking…"
+  #1 faq.items.0.answer [FAQ-STEPS]: "<p>For your convenience, we also offer the option to rent a car via our hotline or directly at our office.</p>" → "<p>You can also book by phone: <a href="tel:+48881328328">+48 881 328 328</a> (Mon–Fri 7:00–20:00, Sat 8:00–20:00, Sun 12:00–20:00).</p>"
+  #1 faq.items.1.question [K5]: "Do you require a deposit when renting a car?" → "Do you charge a deposit?"
+  #1 faq.items.1.answer [K5]: "<p>If you are a Polish citizen, at least 21 years old, and have held a driver’s license for more than one year, a deposit is generally not required. However,…" → "<p>No. We rent cars with no deposit.</p>"
+  #1 faq.items.2.question [FAQ-PAY]: "How can I pay for my reservation?" → "How do I pay for my booking?"
+  #1 faq.items.2.answer [K12]: "<p>Once we receive your order, we will check the vehicle’s availability. If we are able to fulfill your reservation, you will receive an email with the confi…" → "<p>Once we confirm the car is available, we'll email you a link to pay the advance payment (15% of the booking value, min. PLN 100). Pay the rest by card at …"
+  #1 faq.items.3.answer [K7]: "<p>The car may be provided with a full tank or with a different fuel level, such as half a tank or a quarter, and it must be returned with the same fuel leve…" → "<p>The car may have a full tank or another fuel level – return it with the same level. If you want a full tank at pickup, tick this option in the booking for…"
+  #1 faq.items.4.answer [K9]: "<p><strong>You must be at least 21 years old and have held a driver’s license for at least one year.</strong></p><p>Failure to meet these requirements does n…" → "<p>You must be at least 21 and have held a driving licence for at least one year.</p>"
+  #1 faq.items.5.answer [FAQ-DOCS]: "<p>We require at least two documents – <strong>an identity document </strong>(ID card/passport) and <strong>a driver’s license.</strong></p>" → "<p>You need <strong>an ID document</strong> (ID card or passport), <strong>a driving licence</strong> and <strong>a payment card</strong>.</p>"
+  #1 faq.items.6.question [FAQ-LICENCE (EN-UK)]: "Is it possible to rent a car with a driver's license from another country?" → "Can I rent a car with a licence from another country?"
+  #1 faq.items.6.answer [FAQ-LICENCE]: "<p>The validity of driver’s licenses in Poland is regulated by EU regulations for all EU countries and by the Vienna Convention for other countries. Holders …" → "<p>Licences issued in the EU or in Vienna Convention countries are valid in Poland. If your licence was issued elsewhere, you also need an International Driv…"
+  #1 faq.items.7.answer [FAQ-INSURANCE]: "<p>Yes, all vehicles in our company<strong> come with full insurance</strong>: comprehensive (AC), third-party liability (OC), personal accident (NNW), and r…" → "<p>Every car has third-party liability, comprehensive, personal accident and assistance cover. Your liability for damage depends on the protection package yo…"
+  #1 faq.items.8.answer [FAQ-KM]: "<p>No, our rental company does not have mileage limits if you are traveling within Poland.</p><p>In the case of travel outside the Republic of Poland, a limi…" → "<p>Not within Poland. Abroad, a limit of 400 km per day applies, counted across the whole rental.</p>"
+  #1 faq.items.9.answer [FAQ-FLEET-AGE]: "<p>Our fleet consists of new vehicles, no older than 3–4 years. However, we often purchase new cars, so there’s a good chance you’ll be driving a fresh, bran…" → "<p>Most of our cars are only a few years old, and we renew the fleet regularly.</p>"
+  #1 faq.items.15.question [FAQ-ADD-ABROAD (existing item rewritten instead of adding a duplicate)]: "Is it possible to travel outside of Poland?" → "Can I take the car abroad?"
+  #1 faq.items.15.answer [FAQ-ADD-ABROAD (existing item rewritten instead of adding a duplicate)]: "<p>Traveling abroad is possible with the rental company’s approval, for which a fee is charged according to the Price List. Traveling abroad may depend on th…" → "<p>Yes, with our consent – select this option when booking. Abroad, a 400 km/day limit applies. Entering Russia, Belarus or Ukraine is not allowed.</p>"
+  #1 faq.items.17.question [FAQ-ADD-EXTEND (existing item rewritten instead of adding a duplicate)]: "How can I extend my car rental?" → "How do I extend my rental?"
+  #1 faq.items.17.answer [FAQ-ADD-EXTEND (existing item rewritten instead of adding a duplicate)]: "<p>Contact the rental company via the hotline at <strong><u>+48 881 328 328</u></strong> or by email at <strong><u>kontakt@mobicars.pl</u></strong> no later …" → "<p>Let us know online or by phone at least 12 hours before the rental ends. We'll confirm if the car is available.</p>"
+  #1 faq.items [FAQ-ADD-CANCEL]: + "Can I cancel my booking?"
+
+== documents pl (dokumenty) – 4 operations
+  seo.metaTitle [DOCS-SEO]: Dokumenty | Wypożyczalnia samochodów → Dokumenty – regulamin i warunki umowy | MobiCars
+  seo.metaDescription [DOCS-SEO]: Sprawdź najważniejsze dokumenty, dotyczące Twojego wynajmu → Regulamin rezerwacji, Standardowe Warunki Umowy, wzór pełnomocnictwa i polityka prywatności MobiCars do pobrania.
+  #0 hero.subtitle [DOCS-ONE-HEADING]: "Najważniejsze dokumenty, dotyczące Twojego wynajmu" → "Regulamin rezerwacji, warunki umowy i wzór pełnomocnictwa – aktualne wersje do pobrania."
+  #1 content [DOCS-ONE-HEADING (H2 + welcome paragraph)]: removed
+  #2 content.header.title [DOCS-ONE-HEADING (list heading "Dokumenty")]: "Dokumenty" → ""
+
+== documents en (documents) – 4 operations
+  seo.metaTitle [DOCS-SEO]: Documents | Car Rental → Documents – booking terms and rental conditions | MobiCars
+  seo.metaDescription [DOCS-SEO]: Check the most important documents related to your rental. → Download MobiCars booking terms, standard rental conditions and privacy policies.
+  #0 hero.subtitle [DOCS-ONE-HEADING]: "The most important documents for your rental" → "Booking terms, rental conditions and our privacy policies – current versions to download."
+  #1 content [DOCS-ONE-HEADING (H2 + welcome paragraph)]: removed
+  #2 content.header.title [DOCS-ONE-HEADING (list heading "Documents")]: "Documents" → ""
+
+== contact pl (kontakt) – 5 operations
+  seo.metaTitle [CONTACT-SEO]: Kontakt | Wypożyczalnia samochodów → Kontakt – infolinia i e-mail | MobiCars
+  seo.metaDescription [CONTACT-SEO]: Oferujemy wynajem auta na terenie całego kraju m.in.: Warszawa, Kraków, Łódź Poznań, Wrocław i wiele innych. Skontaktuj się z nami! → Infolinia MobiCars: +48 881 328 328, pn–pt 7:00–20:00, sob. 8:00–20:00, nd. 12:00–20:00. E-mail: kontakt@mobicars.pl. Ponad 30 lokalizacji w Polsce.
+  #0 hero.subtitle [CONTACT-LEAD]: "Napisz, zadzwoń, przyjedź!" → "Zadzwoń albo napisz – pomożemy w rezerwacji i w trakcie wynajmu."
+  #1 content.body [CONTACT-HOURS-ONCE]: "<p><strong>Godziny pracy infolinii:</strong> pn–pt 7:00–20:00, sob 8:00–20:00, nd 12:00–20:00</p>" → ""
+  #2 content.body [CONTACT-HOTLINE]: "<p>Najszybszy sposób kontaktu z nami w godzinach pracy biura.</p><p>Poniedziałek-piątek: 7:00-20:00<br>Sobota: 8:00-20:00<br>Niedziela: 12:00-20:00</p>" → "<p>Najszybszy kontakt w godzinach pracy infolinii.</p><p>Pon.–pt. 7:00–20:00 · Sob. 8:00–20:00 · Niedz. 12:00–20:00</p>"
+  #3 content.header.lead [CONTACT-24-7]: "Rezerwacje ze strony internetowej oraz wiadomości mailowe obsługujemy 24 h/7" → "Rezerwacje online i e-maile przyjmujemy całą dobę. Odpowiadamy do 2 godzin w godzinach pracy infolinii, poza nimi do 24 godzin."
+
+== contact en (contact) – 6 operations
+  seo.metaTitle [CONTACT-SEO]: Contact | Car Rental → Contact – phone and email | MobiCars
+  seo.metaDescription [CONTACT-SEO]: We offer car rental services throughout the entire country, including Warsaw, Kraków, Łódź, Poznań, Wrocław, and many others. Get in touch with us! → MobiCars phone line: +48 881 328 328, Mon–Fri 7:00–20:00, Sat 8:00–20:00, Sun 12:00–20:00. Email: kontakt@mobicars.pl. Over 30 locations in Poland.
+  #0 hero.subtitle [CONTACT-LEAD]: "Write, call, come by!" → "Call or email us – we'll help with your booking and during your rental."
+  #1 content.body [CONTACT-HOURS-ONCE]: "<p><strong>Hotline hours:</strong> Mon–Fri 7:00–20:00, Sat 8:00–20:00, Sun 12:00–20:00</p>" → ""
+  #1 content.body [CONTACT-EN-ADDRESS]: "53 Górczewska Street, 01-401 Warsaw, Poland" → "ul. Górczewska 53, 01-401 Warsaw, Poland"
+  #2 content.body [F1 + CONTACT-HOTLINE]: "<p>The fastest way to contact us during office hours.</p><p>Monday–Friday: 7:00 AM – 8:00 PM <br>Saturday: 8:00 AM – 8:00 PM<br>Sunday: 12:00 AM - 8:00 PM</p>" → "<p>The fastest way to reach us during phone-line hours.</p><p>Mon–Fri 7:00–20:00 · Sat 8:00–20:00 · Sun 12:00–20:00</p>"
+  #3 content.header.lead [CONTACT-24-7]: "Website bookings and email messages are handled 24/7." → "We accept online bookings and emails around the clock. We reply within 2 hours during phone-line hours, or within 24 hours outside them."
+
+== blog pl (blog) – 2 operations
+  seo.metaTitle [BLOG-SEO]: Blog motoryzacyjny MobiCars | Ciekawostki i aktualności motoryzacyjne → Blog MobiCars – poradniki o wynajmie aut i przepisach drogowych
+  seo.metaDescription [BLOG-SEO]: Odkryj pasję do motoryzacji z blogiem MobiCars! Poznaj najnowsze testy samochodów, aktualności i ciekawostki ze świata aut. → Poradniki o wynajmie aut, cenach i przepisach drogowych w Polsce. Praktyczne wskazówki przed wyjazdem.
+  #0 hero.subtitle [BLOG-LEAD]: "Wiadomości, testy, ciekawostki i opinie o samochodach." → "Poradniki o wynajmie aut, przepisy drogowe i ciekawostki motoryzacyjne."
+
+== blog en (blog) – 2 operations
+  seo.metaTitle [BLOG-SEO]: MobiCars Automotive Blog | Automotive News and Insights → MobiCars blog – car rental guides and Polish road rules
+  seo.metaDescription [BLOG-SEO]: Discover the passion for automobiles with the MobiCars blog! Get to know the latest car tests, news, and interesting facts from the world of cars. → Guides to renting a car in Poland, prices and road rules. Practical tips before your trip.
+  #0 hero.subtitle [BLOG-LEAD]: "News, reviews, facts, and opinions about cars." → "Car rental guides, road rules and motoring facts."
+
+== promotions pl (promocje) – 6 operations
+  seo.metaTitle [C2]: Aktualne promocje w wypożyczalni samochodów → Promocje na wynajem samochodów | MobiCars
+  seo.metaDescription [C2]: Zarezerwuj auto już teraz! Taniej - nawet do 30%. Bez kaucji i limitu kilometrów. Rezerwacja online, promocje się łączą.  → Aktualne promocje na wynajem aut w MobiCars. Bez kaucji i bez limitu kilometrów w Polsce – sprawdź auta w promocyjnych cenach.
+  #0 hero.badge [PROMO-HERO]: "Promocje" → "Promocje"
+  #0 hero.title [PROMO-HERO]: "Ciesz się niższymi kosztami!" → "Aktualne promocje"
+  #0 hero.subtitle [PROMO-HERO]: "Aktualne promocje na wynajem samochodów" → "Tu znajdziesz auta w obniżonych cenach. Cena promocyjna i jej warunki pokażą się w wyszukiwarce po wybraniu dat."
+  #1 content [PROMO-HERO (empty content block whose only heading repeated the hero subtitle)]: removed
+  #2 cars.header.lead [PROMO-EMPTY-STATE (REVIEW: static lead, shows even when promo cars are listed; a real empty state needs a frontend field)]: "" → "Teraz nie mamy aktywnych promocji. Sprawdź dostępne auta i ceny w swoim terminie."
+
+== promotions en (promotions) – 6 operations
+  seo.metaTitle [C2 (EN)]: Current MobiCars promotions → Car rental promotions | MobiCars
+  seo.metaDescription [C2 (EN)]:  → Current car rental promotions at MobiCars. No deposit and unlimited mileage in Poland – see cars at promotional prices.
+  #0 hero.badge [PROMO-HERO]: "Promotions" → "Promotions"
+  #0 hero.title [PROMO-HERO]: "Enjoy lower costs!" → "Current promotions"
+  #0 hero.subtitle [PROMO-HERO]: "Current promotions on car rentals" → "Find cars at reduced prices here. The promotional price and its terms appear in the search once you choose your dates."
+  #1 content [PROMO-HERO (empty content block whose only heading repeated the hero subtitle)]: removed
+  #2 cars.header.lead [PROMO-EMPTY-STATE (REVIEW: static lead, shows even when promo cars are listed; a real empty state needs a frontend field)]: "" → "There are no active promotions right now. Check available cars and prices for your dates."
+
+== carsharing pl (carsharing) – 4 operations
+  seo.metaDescription [F3 + CARSHARING-NOINDEX]: Carsharing w Mobicars jak w Panku! Dostępny 24/7. Rezerwuj auto online, odbierz i zwróć kiedy chcesz – bez kaucji, bez biura, bez stresu. Wygodnie i nowocześ… → Carsharing w MobiCars. Dostępny 24/7. Rezerwuj auto online, odbierz i zwróć kiedy chcesz – bez kaucji, bez biura, bez stresu. Wygodnie i nowocześnie!
+  seo.noIndex [F3 + CARSHARING-NOINDEX]: false → true
+  #1 content.body [F3]: "(np. Panek, Traficar, Bolt Drive lub <a href="/pl">Mobicars</a>)" → "(np. <a href="/pl">MobiCars</a>)"
+  #3 content.body [K13]: "<li>Brak kaucji* i ukrytych kosztów</li>" → "<li>Bez kaucji</li>"
+  #3 content.body [K13 (footnote removed)]: "<p><i>*Jeśli posiadasz polskie obywatelstwo, masz ukończone 21 lat oraz posiadasz prawo jazdy dłużej niż jeden rok, kaucja co do zasady nie jest pobierana. W…" → ""
+
+== carsharing en (carsharing) – 4 operations
+  seo.metaDescription [F3 + CARSHARING-NOINDEX]: Carsharing at Mobicars is just like at Panek! Available 24/7. Book a car online, pick it up, and return it whenever you want – no deposit, no office, no stre… → Carsharing at MobiCars. Available 24/7. Book a car online, pick it up, and return it whenever you want – no deposit, no office, no stress. Convenient and mod…
+  seo.noIndex [F3 + CARSHARING-NOINDEX]: false → true
+  #1 content.body [F3]: "(e.g. Panek, Traficar, Bolt Drive or <a href="/en">Mobicars</a>)" → "(e.g. <a href="/en">MobiCars</a>)"
+  #3 content.body [K14]: "sharing instead of owning. No deposit* and no hidden costs.</li>" → "sharing instead of owning.</li><li>No deposit</li>"
+  #3 content.body [K14 (footnote removed)]: "<p><i>*If you are a Polish citizen, over 21 years of age, and have held a driving license for more than one year, a security deposit is generally not require…" → ""
+
+{"pages":16,"written":0,"published":0,"failed":[],"notPublished":[]}
+Nothing written. Run with --apply to write.
+[2026-11-13 15:14:21.352] [32minfo[39m: Shutting down Strapi
+[2026-11-13 15:14:21.359] [32minfo[39m: Strapi has been shut down

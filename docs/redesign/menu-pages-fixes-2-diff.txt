@@ -1,0 +1,100 @@
+[2026-11-13 16:13:32.284] [33mwarn[39m: [email]: The "sendmail" email provider is still supported, but for most production setups that use a dedicated SMTP relay, consider switching to @strapi/provider-email-nodemailer (set `provider` to `"nodemailer"` in your email plugin config). This message is only shown in development.
+[2026-11-13 16:13:33.467] [33mwarn[39m: Built-in GraphQL operation limits are unbounded or invalid for: maxLimit. Configure these limits (for example: defaultLimit: 25, maxLimit: 100, depthLimit: 10). Custom Apollo validation rules may independently enforce limits. See https://docs.strapi.io/cms/configurations/plugins.
+[2026-11-13 16:13:33.467] [33mwarn[39m: The graphql config playgroundAlways is deprecated. This will be removed in Strapi 6. Please use landingPage instead. 
+
+== days pl (wynajem-na-dni) – 8 operations
+  #6 content.body [R2-DAYS-LICENCE]: "<li>Prawo jazdy – musisz posiadać aktualne i ważne uprawnienia do prowadzenia pojazdu. W większości przypadków wystarczy dokument krajowy, ale posiadając zag…" → "<li>Prawo jazdy – ważne prawo jazdy z UE lub z kraju konwencji wiedeńskiej. Przy prawie jazdy z innego kraju potrzebne jest też międzynarodowe prawo jazdy.</li>"
+  #6 content.body [R2-DAYS-EXTRAS]: "<p>Dla osób, które chcą czuć się w pełni bezpiecznie, przygotowaliśmy również specjalne pakiety ochronnych ubezpieczeń, minimalizujące koszty w przypadku kol…" → "<p>Pakiety ochrony zmniejszają Twój udział w kosztach szkody. Wyjazd za granicę wymaga naszej zgody i wybrania tej opcji w rezerwacji. Za granicą obowiązuje …"
+  #6 content.body [R2-DAYS-RETURN]: "<h2>Zwrot samochodu i elastyczne warunki rezygnacji</h2><p>W MobiCars stawiamy na elastyczność – zarówno przy odbiorze, jak i przy zwrocie samochodu. Auto mo…" → "<h2>Zwrot auta i odwołanie rezerwacji</h2><p>Auto oddajesz w punkcie wybranym w rezerwacji – może być inny niż punkt odbioru. Chcesz oddać je wcześniej albo …"
+  #6 content.body [R2-DAYS-RETURN (closing filler sentence removed)]: "<p>Takie podejście sprawia, że korzystanie z usług MobiCars to nie tylko wygoda, ale też pełne bezpieczeństwo i swoboda planowania.</p>" → ""
+  #6 content.body [R2-DAYS-MERGE (benefit section 1 removed; facts moved to block 7)]: "<h3>Wynajem samochodu na dni czy długoterminowy? </h3><p>W MobiCars możesz dopasować usługę do swoich realnych potrzeb. Jeśli interesuje Cię szybkie i wygodn…" → ""
+  #4 content.body [R2-DAYS-REPEAT („idealne rozwiązanie”)]: "To idealne rozwiązanie dla każdego, kto chce podróżować wygodnie i niezależnie, bez względu" → "Sprawdzi się u każdego, kto chce podróżować wygodnie i niezależnie – bez względu"
+  #7 media-text.header.title [R2-DAYS-MERGE]: "Dlaczego warto skorzystać z najmu krótkoterminowego?" → "Dlaczego wynajem na dni"
+  #7 media-text.body [R2-DAYS-MERGE (one benefit section; leasing paragraph dropped)]: "<p>Krótkoterminowy wynajem samochodu to rozwiązanie stworzone dla osób, które cenią sobie elastyczność i niezależność. W przeciwieństwie do leasingu czy zaku…" → "<p>Płacisz tylko za dni, w których naprawdę potrzebujesz auta – bez długoterminowej umowy i bez dodatkowych zobowiązań. Nie ponosisz kosztów serwisu, ubezpie…"
+
+== days en (rental-for-days) – 15 operations
+  #6 content.body [R2-DAYS-LICENCE]: "<li>Driving license – you must have a current and valid driving license. In most cases, a domestic license will suffice, but you can also rent a car with a f…" → "<li>Driving licence – a valid licence from the EU or a Vienna Convention country. Other licences must be accompanied by an International Driving Permit.</li>"
+  #6 content.body [R2-DAYS-EXTRAS]: "<p>For those who want to feel completely safe, we have also prepared special insurance packages that minimize costs in the event of a collision or vehicle da…" → "<p>Protection packages reduce your share of damage costs. Driving abroad requires our consent and selecting this option when booking. Abroad, a 400 km/day li…"
+  #6 content.body [R2-DAYS-RETURN]: "<h2>Car return and flexible cancellation terms</h2><p>At MobiCars, we prioritize flexibility – both when picking up and returning your car. You can drop off …" → "<h2>Car return and cancellation</h2><p>You return the car at the location chosen in your booking – it can differ from the pickup point. Want to return it ear…"
+  #6 content.body [R2-DAYS-RETURN (closing filler sentence removed)]: "<p>This approach makes using MobiCars services not only convenient but also completely safe and flexible.</p>" → ""
+  #6 content.body [R2-DAYS-MERGE (benefit section 1 removed; facts moved to block 7)]: "<h3>Car rental for days or long term?</h3><p>At MobiCars, you can tailor the service to your specific needs. If you're looking for a quick and convenient sol…" → ""
+  #6 content.body [R2-DAYS-NAMING]: "To take advantage of MobiCars' offer and pick up a car for the day," → "To rent a car by the day with MobiCars,"
+  #6 content.body [R2-DAYS-NAMING]: "<h2>Additional options when renting a car for days</h2>" → "<h2>Additional options when renting a car by the day</h2>"
+  #4 content.header.title [R2-DAYS-NAMING]: "Car rental for days – flexibility and comfort on every trip" → "Car rental by the day – flexibility and comfort on every trip"
+  #4 content.body [R2-EN-BRITISH]: "or organize a spontaneous weekend getaway" → "or organise a spontaneous weekend getaway"
+  #4 content.body [R2-DAYS-NAMING]: "renting a car for a few days is quick, simple, and hassle-free" → "renting a car by the day is quick, simple and hassle-free"
+  #4 content.body [R2-DAYS-REPEAT ("perfect solution")]: "It's the perfect solution for anyone who wants to travel" → "It suits anyone who wants to travel"
+  #4 content.body [R2-EN-BRITISH]: "ideal for longer journeys or vacations." → "ideal for longer journeys or holidays."
+  #4 content.body [R2-DAYS-NAMING]: "renting a car for a day means you can always" → "renting a car by the day means you can always"
+  #7 media-text.header.title [R2-DAYS-MERGE]: "Why is it worth using short-term rental?" → "Why rent by the day"
+  #7 media-text.body [R2-DAYS-MERGE (one benefit section; leasing paragraph dropped)]: "<p>Short-term car rental is a solution designed for those who value flexibility and independence. Unlike leasing or purchasing a vehicle, you don't have to c…" → "<p>You only pay for the days you actually need a car – no long-term contract and no additional obligations. You don't pay for servicing, insurance or replace…"
+
+== months pl (wynajem-na-miesiace) – 4 operations
+  #2 content.header.title [R2-MONTHS-STRUCTURE]: "Wynajem samochodu na miesiące – elastyczne warunki w korzystnej cenie" → "Jak to działa"
+  #2 content.body [R2-MONTHS-STRUCTURE (4 sections in one block)]: "<p>Nie chcesz kupować auta ani wiązać się wieloletnim leasingiem? Postaw na wynajem samochodu na miesiące – to szybka, wygodna i elastyczna opcja, dzięki któ…" → "<p>Wybierasz auto, okres najmu od 1 do 36 miesięcy i pakiet kilometrów. Płacisz jedną stałą opłatę miesięczną, bez kaucji, więc łatwo zaplanujesz budżet. Cen…"
+  #4 content [R2-MONTHS-STRUCTURE (duplicated sections: in-price list, fleet, clients, locations, steps, rental forms, benefits – content moved to block 2)]: removed
+  #1 media-text.body [R2B-MONTHS-DEDUP (in-price sentence, 2nd upfront-fee mention, clients paragraph – now in block 2)]: "<p>W cenie abonamentu są ubezpieczenie, przeglądy, serwis i sezonowa wymiana opon. W odróżnieniu od leasingu nie wpłacasz opłaty wstępnej i nie wiążesz się n…" → "<p>W odróżnieniu od leasingu nie wiążesz się na kilka lat.</p>"
+
+== months en (rent-for-months) – 4 operations
+  #2 content.header.title [R2-MONTHS-STRUCTURE]: "Monthly car rental – flexible terms at a favorable price" → "How it works"
+  #2 content.body [R2-MONTHS-STRUCTURE (4 sections in one block)]: "<p>Don't want to buy a car or commit to a long-term lease? Choose a monthly car rental – it's a fast, convenient, and flexible option that gives you a car fo…" → "<p>You choose a car, a rental period of 1 to 36 months and a mileage package, then pay one fixed monthly fee with no deposit, so budgeting is easy. The price…"
+  #4 content [R2-MONTHS-STRUCTURE (duplicated sections – content moved to block 2)]: removed
+  #1 media-text.body [R2B-MONTHS-DEDUP (in-price sentence, 2nd upfront-fee mention, clients paragraph – now in block 2)]: "<p>The subscription includes insurance, inspections, servicing and seasonal tyre changes. Unlike leasing, there's no upfront fee and no multi-year commitment…" → "<p>Unlike leasing, there's no multi-year commitment.</p>"
+
+== documents pl (dokumenty) – 2 operations
+  #1 content.body [R2-DOCS-CONTEST (expired Oct 2025)]: "<li><a href="/pl/dokumenty/regulamin-konkursu-bumobicarshalloween">Regulamin konkursu #bumobicarshalloween</a></li>" → ""
+  #1 content.body [R2-DOCS-POA]: ">Pełnomocnictwo Mobicars</a>" → ">Pełnomocnictwo – wzór</a>"
+
+== carsharing pl (carsharing) – 18 operations
+  seo.metaTitle [R2-CS-BRAND]: Carsharing w Mobicars 24/7 – Odbierz i Zwróć Auto Aplikacją o każdej porze dnia i nocy → Carsharing w MobiCars 24/7 – Odbierz i Zwróć Auto Aplikacją o każdej porze dnia i nocy
+  #0 hero.title [R2-CS-BRAND]: "Carsharing – wygodna i nowoczesna mobilność z aplikacją Mobicars" → "Carsharing – wygodna i nowoczesna mobilność z aplikacją MobiCars"
+  #0 hero.subtitle [R2-CS-TYPO (24/ 7)]: "24/ 7 – Odbierz auto bezobsługowo!" → "24/7 – Odbierz auto bezobsługowo!"
+  #1 content.body [R2-CS-TYPO (24/ 7)]: "dostępna 24/ 7." → "dostępna 24/7."
+  #2 media-text.header.title [R2-CS-BRAND]: "Jak działa Carsharing w wypożyczalni samochodów Mobicars?" → "Jak działa carsharing w wypożyczalni samochodów MobiCars?"
+  #2 media-text.body [R2-CS-BRAND]: "<p>Mobicars oferuje model" → "<p>MobiCars oferuje model"
+  #2 media-text.body [R2-CS-BRAND]: "poprzez aplikację Mobicars, bez kontaktu" → "poprzez aplikację MobiCars, bez kontaktu"
+  #2 media-text.body [R2-CS-BRAND]: "<h3>Dzięki aplikacji Mobicars</h3>" → "<h3>Dzięki aplikacji MobiCars</h3>"
+  #3 content.body [R2-CS-DUP (paragraph identical to block 2 – kept there)]: "<h4>Minimum formalności, maksimum swobody!</h4><p>Cały proces odbywa się online – wystarczy, że zarezerwujesz samochód przez naszą stronę, a my udostępnimy C…" → ""
+  #3 content.body [R2-CS-TYPO]: "carsharing działa non stop. - nawet, kiedy" → "carsharing działa non stop – nawet wtedy, kiedy"
+  #3 content.body [R2-CS-TYPO]: "rezerwacją/ umową" → "rezerwacją lub umową"
+  #3 content.body [R2-CS-BRAND]: "Zalety carsharingu z Mobicars" → "Zalety carsharingu z MobiCars"
+  #3 content.body [R2-CS-BRAND]: "Carsharing z Mobicars - podsumowanie" → "Carsharing z MobiCars – podsumowanie"
+  #3 content.body [R2-CS-BRAND]: "Mobicars będzie najlepszym wyborem" → "MobiCars będzie najlepszym wyborem"
+  #3 content.body [R2-CS-BRAND]: "z pojazdów Mobicars" → "z pojazdów MobiCars"
+  #5 media-text.header.title [R2-CS-BRAND]: "Instrukcja użycia aplikacji Mobicars - krok 1" → "Instrukcja użycia aplikacji MobiCars – krok 1"
+  #3 content.body [R2B-CS-NEUTRAL]: "będzie najlepszym wyborem" → "będzie dobrym wyborem"
+  seo.metaTitle [R2B-CS-SENTENCE-CASE]: Carsharing w MobiCars 24/7 – Odbierz i Zwróć Auto Aplikacją o każdej porze dnia i nocy → Carsharing w MobiCars 24/7 – odbierz i zwróć auto aplikacją o każdej porze dnia i nocy
+
+== carsharing en (carsharing) – 19 operations
+  seo.metaTitle [R2-CS-BRAND]: Carsharing at Mobicars 24/7 – Pick up and return your car via the app at any time of the day or night → Carsharing at MobiCars 24/7 – Pick up and return your car via the app at any time of the day or night
+  #0 hero.title [R2-CS-BRAND]: "Carsharing – convenient and modern mobility with the Mobicars application" → "Carsharing – convenient and modern mobility with the MobiCars app"
+  #0 hero.subtitle [R2-CS-SELFSERVICE]: "24/7 – Pick up your car without any maintenance!" → "24/7 – self-service car pickup!"
+  #1 content.body [R2-CS-SELFSERVICE]: "completely maintenance-free," → "completely self-service,"
+  #1 content.body [R2-EN-BRITISH]: "distance traveled" → "distance travelled"
+  #2 media-text.header.title [R2-CS-BRAND]: "How does Carsharing work at Mobicars car rental?" → "How does carsharing work at MobiCars car rental?"
+  #2 media-text.body [R2-CS-BRAND]: "<p>Mobicars offers a model" → "<p>MobiCars offers a model"
+  #2 media-text.body [R2-CS-BRAND]: "through the Mobicars app, without" → "through the MobiCars app, without"
+  #2 media-text.body [R2-CS-BRAND]: "<h3>Thanks to the Mobicars app</h3>" → "<h3>Thanks to the MobiCars app</h3>"
+  #2 media-text.body [R2-EN-BRITISH]: "before refueling!" → "before refuelling!"
+  #3 content.body [R2-CS-DUP (paragraph identical to block 2 – kept there)]: "<h4>Minimum formalities, maximum freedom!</h4><p>The entire process is done online – simply reserve your car through our website, and we'll make it available…" → ""
+  #3 content.body [R2-EN-BRITISH]: "24/7 availability - all you need is a driving license!" → "24/7 availability – all you need is a driving licence!"
+  #3 content.body [R2-CS-BRAND]: "Advantages of car sharing with Mobicars" → "Advantages of car sharing with MobiCars"
+  #3 content.body [R2-CS-BRAND]: "Carsharing with Mobicars - summary" → "Carsharing with MobiCars – summary"
+  #3 content.body [R2-CS-BRAND]: "Mobicars is the best choice" → "MobiCars is the best choice"
+  #3 content.body [R2-CS-BRAND]: "Take advantage of Mobicars vehicles" → "Take advantage of MobiCars vehicles"
+  #5 media-text.header.title [R2-CS-BRAND]: "Instructions for using the Mobicars application - step 1" → "Instructions for using the MobiCars app – step 1"
+  #3 content.body [R2B-CS-NEUTRAL]: "is the best choice" → "is a good choice"
+  seo.metaTitle [R2B-CS-SENTENCE-CASE]: Carsharing at MobiCars 24/7 – Pick up and return your car via the app at any time of the day or night → Carsharing at MobiCars 24/7 – pick up and return your car via the app at any time of the day or night
+
+{"pages":7,"written":7,"published":7,"failed":[],"notPublished":[]}
+[2026-11-13 16:13:34.891] [32minfo[39m: Shutting down Strapi
+[2026-11-13 16:13:34.900] [33mwarn[39m: [database] knex: Acquire connection error: Error: aborted
+    at PendingOperation.abort (/Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/tarn/dist/PendingOperation.js:29:21)
+    at /Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/tarn/dist/Pool.js:213:25
+    at Array.map (<anonymous>)
+    at /Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/tarn/dist/Pool.js:212:53
+    at async Client_BetterSQLite3.destroy (/Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/knex/lib/client.js:522:9)
+    at async Database.destroy (/Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/@strapi/database/dist/index.js:188:9)
+    at async Strapi.destroy (/Users/pbozyk01/Repo/mobicars/mobicars-cms/node_modules/@strapi/core/dist/Strapi.js:447:9)
+    at async main (/Users/pbozyk01/Repo/mobicars/mobicars-cms/scripts/apply-content-fixes.js:180:5)
+[2026-11-13 16:13:34.903] [32minfo[39m: Strapi has been shut down
