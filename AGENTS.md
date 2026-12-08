@@ -29,7 +29,7 @@ The rules below apply to every session in this repository; the decisions behind 
 
 Where things are:
 
-- `docs/workspace.md`: setting up a computer, the three repositories, local servers.
+- `docs/how-to-start.md`: a new computer, step by step. `docs/workspace.md`: the details, the three repositories, local servers.
 - `docs/adr/`: decisions. `docs/backlog.md`: agreed work not done yet.
 - `docs/redesign/`: archive of the November 2026 redesign (copy, audits, translations).
 - `lib/rentcarsoft/docs/`: the RentCarSoft bridge, API quirks, and the vendor spec in `spec/`.

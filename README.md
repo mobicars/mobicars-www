@@ -9,7 +9,7 @@ npm run dev            # http://localhost:3000
 ```
 
 - Rules for working here: `AGENTS.md`.
-- Setting up a computer and the local servers: `docs/workspace.md`.
+- New computer, step by step: `docs/how-to-start.md`. Setting up a computer and the local servers in detail: `docs/workspace.md`.
 - Decisions: `docs/adr/`. Agreed work not done yet: `docs/backlog.md`.
 - RentCarSoft bridge and API notes: `lib/rentcarsoft/README.md`, `lib/rentcarsoft/docs/`.
 - Strapi bridge: `lib/strapi/README.md`.
