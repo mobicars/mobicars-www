@@ -32,7 +32,10 @@ async function loadCachedLinks(lang: Lang): Promise<PlaceLinks> {
   "use cache";
   cacheTag(CACHE_TAGS.all, CACHE_TAGS.type("city"), CACHE_TAGS.type("local-page"));
   try {
-    return parsePlaceLinks(await strapiRequest(PlaceLinksDocument, { locale: lang, status: contentStatus() }), lang);
+    const links = parsePlaceLinks(await strapiRequest(PlaceLinksDocument, { locale: lang, status: contentStatus() }), lang);
+    // Explicit: without it the `default` profile (15 min) would set every page's revalidate, as the footer is on each one.
+    cacheLife("max");
+    return links;
   } catch (error) {
     logFailure(lang, error);
     cacheLife({ stale: 30, revalidate: 30, expire: 60 });
