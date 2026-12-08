@@ -40,6 +40,8 @@ Nothing important lives outside the repositories except the `.env` files.
 | `CACHE_ENABLED=true npm run build && npm start` in mobicars-www | 3000 | Production-like, for Lighthouse and CLS measurements. |
 | `npx next dev -p 3100` in mobicars-pl | 3100 | The old site's dev server asks for basic auth. |
 
+Port 1337 is also the default of other Strapi projects on the same computer (bioinmed). A `401` from Strapi ("Strapi rejected the API token") while building mobicars-www may mean another project's Strapi holds the port: stop it and start mobicars-cms before you make a new token.
+
 For Claude Code's preview pane, put this in `.claude/launch.json` in the folder that holds the three repositories:
 
 ```json

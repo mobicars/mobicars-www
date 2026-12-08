@@ -18,3 +18,5 @@ Format: `NNNN-short-title.md` with Status, Date, Context, Decision, Consequences
 | [0010](0010-reservation-changes-through-office.md) | Reservation changes go through the office | Accepted |
 | [0011](0011-rcs-long-term-flag.md) | RentCarSoft `longTerm` is sent only as `true` | Accepted |
 | [0012](0012-section-carousels.md) | One carousel behaviour for all sections | Accepted |
+| [0013](0013-cache-lifetimes.md) | Every cached read sets its lifetime; pages follow RentCarSoft | Accepted |
+| [0014](0014-real-404-from-proxy.md) | A real 404 comes from the proxy, not from the page | Accepted, not yet working on Vercel |
