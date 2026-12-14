@@ -25,7 +25,7 @@ git clone git@github-mobicars:mobicars/mobicars.git mobicars-pl
 ## 3. Node and packages
 
 ```bash
-nvm install 24.21.0
+nvm install 24.24.0
 cd ~/Repo/mobicars/mobicars-www && npm install
 cd ~/Repo/mobicars/mobicars-cms && npm install
 cd ~/Repo/mobicars/mobicars-pl && npm install

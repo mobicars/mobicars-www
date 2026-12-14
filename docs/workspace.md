@@ -22,7 +22,7 @@ Nothing important lives outside the repositories except the `.env` files.
    ```
 
 2. **Clone** the three repositories into one folder: `mobicars-www`, `mobicars-cms`, and `mobicars` as `mobicars-pl`.
-3. **Node 24** (`.nvmrc` in mobicars-cms and mobicars-pl: 24.21.0). Use nvm, fnm or Volta.
+3. **Node 24** (`.nvmrc` and `engines` in all three repositories: 24.24.0). Use nvm, fnm or Volta.
 4. **`.env` files.** Each repository has a `.env.example` with the variable names. The values are in the password manager and in the Vercel and hosting settings, never in git. Copy them over securely; do not send them by chat or e-mail.
 5. **Install:** `npm install` in each repository.
 6. **Local Strapi data.** Local Strapi uses SQLite in `mobicars-cms/.tmp/data.db`, which is not in git. Pull it from production with Strapi's transfer (content, media and settings; works from MySQL to SQLite):
