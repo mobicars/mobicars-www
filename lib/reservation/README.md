@@ -421,6 +421,7 @@ Every text is in `messages/{pl,en,de,uk}.json`, one file per language, grouped b
 
 - "Masz kod rabatowy?" (`promo-code.tsx`) sits in the summary panel from the car step on, and on phones in the details step. A code is checked with `GET /api/reservation/promo?code=…&from=…` (`verifyPromoCode` for the pickup; 20 checks per IP in 15 minutes) and then put in the URL. A code that came with a link is checked again when the page opens; an invalid one leaves the URL with a message.
 - The page puts the code into the `searchQuery` every step receives, so every quote (`quoteQuery` copies it, the endpoint passes `promoCode` to calculate) and the "Rezerwuj" form carry it without extra props. The discount shows in the prices RentCarSoft returns; nothing is subtracted on the site.
+- A signed-in client's id (from the session cookie) goes with every quote as `clientId`, as on create, so the client's own RentCarSoft discounts are in the quoted price too (the old site did the same).
 - `placeReservation` checks the code once more and stops with `promo` if it is no longer valid, then sends `promoCode` on calculate and create.
 - The code survives date or place changes and a new search (`KEPT_ON_CHANGE`, `KEPT_ON_RESTART`). It is not part of the step key, so dropping it does not reset the steps.
 

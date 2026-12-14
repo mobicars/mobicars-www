@@ -3,6 +3,7 @@ import "server-only";
 import { parseDateTime } from "@internationalized/date";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { getSession } from "@/lib/auth/dal";
 import { cacheEnabled } from "@/lib/cache";
 import { CACHE_TAGS, calculateReservation, listAccessories, listAddons, listAllOffers, type Extra } from "@/lib/rentcarsoft";
 import {
@@ -121,7 +122,13 @@ async function cachedPlaceFees(...args: Parameters<typeof quotePlaceFees>): Prom
 /** A chosen extra with its name, for the last step's review and the receipt. */
 export type ChosenExtra = { id: number; name: string; quantity: number };
 
-/** `calculateReservation` for a search, a car and its addons. Throws when the API fails. */
+/**
+ * `calculateReservation` for a search, a car and its addons. Throws when the API fails.
+ *
+ * A signed-in client's id (from the session cookie, never from the request) goes with every quote, so
+ * RentCarSoft applies the client's own discounts (`Client.discounts`) as it does on create. Without it a
+ * signed-in client was quoted the guest price and the reservation was then priced differently.
+ */
 export async function quoteFor(
   lang: string,
   search: ReservationSearch,
@@ -131,6 +138,7 @@ export async function quoteFor(
   promoCode: string | null = null,
 ): Promise<QuoteView> {
   const { start, end } = rentalPeriod(search);
+  const session = await getSession();
   const [quote, protectionIds] = await Promise.all([
     calculateReservation({
       offerId,
@@ -142,6 +150,7 @@ export async function quoteFor(
       addonIds,
       accessories,
       promoCode: promoCode ?? undefined,
+      clientId: session?.clientId,
       // Monthly rental: the calculate call needs the month count and the km limit.
       longTerm: search.term === "long" ? { months: search.months, monthlyKmLimit: search.km } : undefined,
     }),
