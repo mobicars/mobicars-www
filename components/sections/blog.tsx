@@ -198,7 +198,7 @@ function Thumb({ post, className, sizes }: { post: Post; className: string; size
     <div className={`relative overflow-clip rounded-2xl bg-tint ${className}`}>
       {post.image ? (
         <img
-          {...getImageProps({ src: post.image.url, alt: "", width: post.image.width ?? 800, height: post.image.height ?? 600, sizes, quality: 65 }).props}
+          {...getImageProps({ src: post.image.url, alt: "", width: post.image.width ?? 800, height: post.image.height ?? 600, sizes, quality: 60 }).props}
           alt=""
           className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
