@@ -20,3 +20,4 @@ Format: `NNNN-short-title.md` with Status, Date, Context, Decision, Consequences
 | [0012](0012-section-carousels.md) | One carousel behaviour for all sections | Accepted |
 | [0013](0013-cache-lifetimes.md) | Every cached read sets its lifetime; pages follow RentCarSoft | Accepted |
 | [0014](0014-real-404-from-proxy.md) | A real 404 comes from the proxy, not from the page | Accepted, not yet working on Vercel |
+| [0015](0015-promotion-and-code-add-up.md) | A price-list promotion and a discount code add up | Accepted |
