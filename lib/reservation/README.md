@@ -395,7 +395,7 @@ Deliberately different:
 - State is in the URL plus a small storage copy. The old site kept one `UserSelection` object, base64 in `localStorage` as `user_selection_data`, so its pages could not be linked or rendered on the server.
 - The daily list keeps the old segment rows but takes prices from the dated offer list instead of computing them in the browser from the `cennik[segmentId].czasy` day bands. With a promotion it shows `discountedCalculatedPrice` (what the quote charges), strikes through `calculatedPrice`, and shows the promotion name and end date from `cennik[segmentId]`, like the old "price valid until" note.
 - Sorting (popular first, by price) and the "all cars" view were added; the old site had neither.
-- No `order=pozycja` (it equals `order=default`, see quirks) and no `statusRez: 1219`. `paymentMethod: 1` is sent on create, as the old site did.
+- No `order=pozycja` (it equals `order=default`, see quirks) and no `statusRez` on daily rentals (monthly ones send it, see "Monthly rental"). `paymentMethod: 1` is sent on create, as the old site did.
 
 ## Analytics (GA4)
 
@@ -434,7 +434,7 @@ Every text is in `messages/{pl,en,de,uk}.json`, one file per language, grouped b
 - Protection and extras: the long-term catalogue (`longTerm` for addons, `loadLongTerm` for accessories), priced by `monthlyPrice` per month or once (`oneTimeFee`). `forMonths` in `booking.ts` maps it to the shape the daily views read; `ExtraOption.unit` / `ProtectionOption.unit` is `"month"`, so cards say "/ mies.". Items without a monthly price are daily-only and left out.
 - Quote: calculate with `longTerm { months, monthlyKmLimit }`. `QuoteView.monthly` splits it like the old site's summary: "Co miesiąc" (rent and monthly extras, `razem_miesiecznie…`), "Jednorazowo" (fees and one-time extras), the km limit per month and in total with the price per km over it, and "Razem za 3 miesiące" (`total`). The phone bar leads with the monthly amount.
 - Upsell compares monthly prices (`upsellOptions(…, months)`).
-- Create sends `longTerm` with the same months and limit. Unlike the old site it does not send `mileageLimit: 1` or `statusRez: 1219`: the quote was verified without them and create must match it. Check the first real monthly reservation in RentCarSoft.
+- Create sends `longTerm` with the same months and limit. As on the old site it also sends `mileageLimit` (on the quote too) and `statusRez` 1219 (`reservationConfig.longTermStatusId`). On 22 December 2026 `mileageLimit` did not change the monthly quote. What status 1219 is called in the panel was not checked. Check the first real monthly reservation in RentCarSoft: status, months, km limit and total.
 - The thank-you page shows the long-term subtitle and the monthly split; the return date is the pickup plus the months.
 
 ## Extras for the customer

@@ -153,6 +153,8 @@ export async function quoteFor(
       clientId: session?.clientId,
       // Monthly rental: the calculate call needs the month count and the km limit.
       longTerm: search.term === "long" ? { months: search.months, monthlyKmLimit: search.km } : undefined,
+      // The same flag as on create (`placeReservation`), so both price the same rental.
+      mileageLimit: search.term === "long" ? true : undefined,
     }),
     addonIds.length > 0 ? protectionAddonIds(lang) : new Set<number>(),
   ]);

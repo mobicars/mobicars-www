@@ -195,6 +195,28 @@ describe("offer and reservation parameters", () => {
     assert.equal(body.longTerm, true);
   });
 
+  it("sends statusRez only when the caller forces a status", () => {
+    const input = {
+      offerId: 1,
+      pickUpPointId: 2,
+      returnPointId: 3,
+      pickUpDate: "2027-01-11 10:00",
+      returnDate: "2027-04-11 10:00",
+      clientKeys: [{ id: 1, value: "Ada" }],
+    };
+    assert.equal("statusRez" in buildReservationBody(input), false);
+    const body = buildReservationBody({
+      ...input,
+      forcedStatusId: 1219,
+      mileageLimit: true,
+      longTerm: { months: 3, monthlyKmLimit: 2000 },
+    });
+    assert.equal(body.statusRez, 1219);
+    assert.equal(body.mileageLimit, true);
+    assert.equal(body.iloscMiesiecy, 3);
+    assert.equal(body.ustalonyLimitKm, 2000);
+  });
+
   it("sends mileageLimit only when the caller sets it", () => {
     const input = {
       offerId: 1,

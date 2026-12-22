@@ -36,6 +36,11 @@ export const reservationConfig = {
   },
   /** Month counts offered for monthly rental. */
   longTermMonthCounts: [1, 2, 3, 4, 5, 6, 12, 24, 36],
+  /**
+   * RentCarSoft status (`statusRez`) a monthly reservation is created with, as on the old site, so the
+   * office finds it where it always did. The API has no status dictionary; the id comes from the old code.
+   */
+  longTermStatusId: 1219,
   /** Kilometer limits offered for monthly rental. */
   kilometerLimits: [1000, 2000, 3000, 4000, 5000, 6000],
   /**

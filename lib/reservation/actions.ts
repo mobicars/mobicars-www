@@ -197,6 +197,9 @@ export async function placeReservation(
       language: lang,
       // Monthly rental: the same months and kilometre limit as the quote.
       longTerm: search.term === "long" ? { months: search.months, monthlyKmLimit: search.km } : undefined,
+      // As the old site, monthly only: a rental with a kilometre limit, in the long-term status.
+      mileageLimit: search.term === "long" ? true : undefined,
+      forcedStatusId: search.term === "long" ? reservationConfig.longTermStatusId : undefined,
     });
     if (created.unique === false) {
       return { error: "account_exists" };
