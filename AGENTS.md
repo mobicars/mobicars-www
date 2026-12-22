@@ -23,6 +23,7 @@ The rules below apply to every session in this repository; the decisions behind 
 - **Formatting.** There is no Prettier config; code is formatted by hand at about 140–160 columns. Never run Prettier over a whole file.
 - **Next.js upgrades.** `next` and `eslint-config-next` are pinned to the same exact version (no `^`) and move together in one commit: `npm install --save-exact next@X` and `npm install --save-exact --save-dev eslint-config-next@X`. Before it, read the release and `node_modules/next/dist/docs/01-app/02-guides/upgrading/`; after it, `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build`.
 - **Every push to `main` deploys to production** (Vercel). Commit and push only when the user asks; one commit per change, never amend and force-push on `main`.
+- **Commit messages** describe the change only: no `Co-Authored-By` lines and no mention of AI tools. The same goes for pull request descriptions.
 - **Secrets.** Never print or commit values from `.env`; `.env.example` lists the names. Do not type passwords or paste tokens.
 - **HTTP calls** from the shell: use `node -e "fetch(...)"` or the browser, not `curl`.
 - **The CMS** is `../mobicars-cms` (Strapi 5) and has its own rules; the old site `../mobicars-pl` is being retired (`../mobicars-pl/docs/SUNSET.md`).
