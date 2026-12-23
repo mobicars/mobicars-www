@@ -116,13 +116,14 @@ function SearchBand({
       className={`bg-linear-to-br from-blue-medium to-blue-dark px-3 sm:px-6 ${compact ? "py-4 lg:py-8" : "py-8"}`}
     >
       <div className="mx-auto w-full max-w-6xl">
-        <div className={compact ? "mb-3 flex items-center gap-2 lg:mb-5 lg:block" : "mb-5"}>
-          <span className="inline-block shrink-0 rounded-md bg-white px-2 py-1 text-xs font-bold text-blue-dark">
+        <div className={compact ? "mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 lg:mb-5 lg:block" : "mb-5"}>
+          {/* The hero's badge (`sections/hero.tsx`). */}
+          <span className="inline-block shrink-0 rounded-full bg-white/95 px-3 py-1 text-eyebrow text-blue-medium uppercase">
             {copy.badge}
           </span>
           <h1
             className={`font-semibold text-white ${
-              compact ? "text-lg lg:mt-2 lg:text-4xl" : "mt-2 text-3xl sm:text-4xl"
+              compact ? "text-base lg:mt-3 lg:text-4xl" : "mt-3 text-3xl sm:text-4xl"
             }`}
           >
             {copy.title}
