@@ -34,7 +34,7 @@ export function BookCarButton({
 }: {
   offerId: number;
   name: string;
-  /** The search's only term; `null` offers both (the car page of a car rented both ways). */
+  /** The search's only term; `null` offers both, days first (the car page of a car rented both ways). */
   term?: ReservationTerm | null;
   /** The dialog's heading and line under the name (`fleet` texts, which the browser does not get on every page). */
   title: string;

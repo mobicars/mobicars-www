@@ -139,6 +139,8 @@ export function ReservationPicker({
   const draft: SearchDraft = {
     // The server's HTML already shows the page's point, so nothing jumps once the saved search is read.
     ...(prepared ?? initial ?? withPagePickup(emptyDraft(firstTerm), defaultPickupId, places)),
+    // A car's own form always opens on days, whatever term the last search had; months are one tab away.
+    ...(offerId !== undefined ? { term: "short" as const } : {}),
     ...edits,
     ...(lockedTerm ? { term: lockedTerm } : {}),
   };
