@@ -7,21 +7,30 @@ import type { Lang } from "@/i18n/config";
 import { isDarkBackground, type Media, type SplitSection } from "@/lib/strapi";
 
 import { InlineItem, palette } from "./features";
-import { halfSizes } from "./image-sizes";
+import { splitSizes } from "./image-sizes";
 import { ContactFormView } from "./form";
 import { loadMapPoints, PointsMapView } from "./map";
 import { SECTION_CTA_SIZE, SectionHeading, SectionShell } from "./section-shell";
 
+/** The row from 1280 px per `mediaWidth`, with the photo, map or text at the start or the end. */
+const COLUMNS: Record<SplitSection["mediaWidth"], { parts: 2 | 3 | 4; start: string; end: string }> = {
+  half: { parts: 2, start: "", end: "" },
+  third: { parts: 3, start: "xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", end: "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" },
+  quarter: { parts: 4, start: "xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]", end: "xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]" },
+};
+
 /**
- * Two columns (`sections.split`): a photo, or the pickup points map (the Map
- * section's, with its legend), beside the heading and one kind of content, built from the other sections' parts: the editor's rich text (as
+ * Two columns (`sections.split`): a photo, the pickup points map (the Map
+ * section's, with its legend) or the editor's text, beside the heading and one kind of content, built from the other sections' parts: the editor's rich text (as
  * in Text), features in a column (Features' inline items), questions (the
  * FAQ accordion, optionally with FAQPage data) or the contact form (the Form
  * section's, in one column). The photo can be a collage of
  * two and carry a stat badge ("1000+ rentals a month").
  *
- * Desktops: two halves, the photo on the side the CMS says. Phones: the photo
- * above the text (the text stays first in the HTML). Photos are cropped to
+ * Desktops: the photo on the side the CMS says, a half, a third or a quarter of
+ * the row (`mediaWidth`) from 1280 px and always a half from 1024 px. Phones: the photo
+ * above the text (the text stays first in the HTML); a text column keeps its
+ * side: `start` above the content, `end` under it, in the HTML too. Photos are cropped to
  * fixed frames and load lazily, so nothing shifts; so does the map. Without
  * the map (no Maps key, RentCarSoft down) the content takes the whole width.
  * Server markup only, apart from the accordion and the map.
@@ -32,18 +41,27 @@ export async function Split({ section, lang }: { section: SplitSection; lang: La
   const heading = section.title ? "h3" : "h2";
   const content = section.content;
   const media = section.media;
+  const columns = COLUMNS[section.mediaWidth];
   const points = media.kind === "map" ? await loadMapPoints(lang, `sections.split ${section.id}`) : [];
   const aside =
     media.kind === "image" ? (
-      <Photos media={media} width={section.width} />
-    ) : points.length > 0 ? (
+      <Photos media={media} width={section.width} parts={columns.parts} />
+    ) : media.kind === "map" && points.length > 0 ? (
       <PointsMapView points={points} lang={lang} dark={dark} legend={media.legend} />
+    ) : null;
+  // Two texts are read one after the other, so they start at the same height and stand in the HTML as on the page.
+  const text =
+    media.kind === "text" ? (
+      <div className={`min-w-0 ${dark ? "rich-text-dark text-white" : "text-blue-dark/85"}`}>
+        <RichBlocksView blocks={media.body} baseLevel={bodyLevel(media.body, false)} />
+      </div>
     ) : null;
   return (
     <SectionShell background={section.background} spacing={section.spacing} width={section.width} labelledBy={section.title ? headingId : undefined}>
       {/* Desktops: the row is as tall as the content or the photo's 4:5 frame, whichever is taller; the photo fills it, a shorter content sits in the middle. */}
-      <div className={`grid gap-10 lg:gap-16 ${aside ? "lg:grid-cols-2" : ""}`}>
-        <div className={`flex min-w-0 flex-col lg:self-center ${aside ? "" : "max-w-3xl"}`}>
+      <div className={`grid gap-10 lg:gap-16 ${aside || text ? `lg:grid-cols-2 ${columns[section.mediaSide]}` : ""}`}>
+        {section.mediaSide === "start" ? text : null}
+        <div className={`flex min-w-0 flex-col ${text ? "" : "lg:self-center"} ${aside || text ? "" : "max-w-3xl"}`}>
           <SectionHeading id={headingId} badge={section.badge} title={section.title} text={section.text} align="start" background={section.background} />
           {content?.kind === "text" ? (
             <div className={dark ? "rich-text-dark text-white" : "text-blue-dark/85"}>
@@ -82,6 +100,7 @@ export async function Split({ section, lang }: { section: SplitSection; lang: La
             </div>
           ) : null}
         </div>
+        {section.mediaSide === "end" ? text : null}
         {/* First on phones (the photo or map above the text), then on the CMS's side. */}
         {aside ? (
           <div className={`order-first min-w-0 ${section.mediaSide === "end" ? "lg:order-last" : ""} ${media.kind === "image" && media.fit === "contain" ? "lg:self-center" : ""}`}>
@@ -104,18 +123,18 @@ function bodyLevel(body: Extract<SplitSection["content"], { kind: "text" }>["bod
  * content beside it, cropped), or the collage: the second, smaller photo over
  * its lower corner; the stat badge on top.
  */
-function Photos({ media, width }: { media: Extract<SplitSection["media"], { kind: "image" }>; width: SplitSection["width"] }) {
+function Photos({ media, width, parts }: { media: Extract<SplitSection["media"], { kind: "image" }>; width: SplitSection["width"]; parts: 2 | 3 | 4 }) {
   if (media.fit === "contain") {
-    return <WholePhoto image={media.image} width={width} />;
+    return <WholePhoto image={media.image} width={width} parts={parts} />;
   }
   const collage = media.imageSecond !== null;
   return (
     <div className={`relative h-full ${collage ? "pr-[14%] pb-[14%]" : ""}`}>
-      <Photo image={media.image} sizes={halfSizes(width, collage ? 0.86 : 1)} className="relative h-full" frame="aspect-[4/3] lg:aspect-[4/5]" />
+      <Photo image={media.image} sizes={splitSizes(width, parts, collage ? 0.86 : 1)} className="relative h-full" frame="aspect-[4/3] lg:aspect-[4/5]" />
       {media.imageSecond ? (
         <Photo
           image={media.imageSecond}
-          sizes={halfSizes(width, 0.48)}
+          sizes={splitSizes(width, parts, 0.48)}
           className="absolute right-0 bottom-0 aspect-square w-[48%] ring-8 ring-white"
         />
       ) : null}
@@ -147,8 +166,8 @@ function Photo({ image, sizes, className, frame }: { image: Media; sizes: string
  * reserve the space, so nothing shifts. The site's top quality (75), so small
  * text in a screenshot stays sharp.
  */
-function WholePhoto({ image, width }: { image: Media; width: SplitSection["width"] }) {
-  const { props } = getImageProps({ src: image.url, alt: image.alt, width: image.width ?? 1200, height: image.height ?? 900, sizes: halfSizes(width), quality: 75 });
+function WholePhoto({ image, width, parts }: { image: Media; width: SplitSection["width"]; parts: 2 | 3 | 4 }) {
+  const { props } = getImageProps({ src: image.url, alt: image.alt, width: image.width ?? 1200, height: image.height ?? 900, sizes: splitSizes(width, parts), quality: 75 });
   return <img {...props} alt={image.alt} className="block h-auto w-full rounded-card" />;
 }
 

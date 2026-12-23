@@ -45,14 +45,20 @@ export function cardSizes(
 }
 
 /**
- * A picture in a half of Two columns (`lg:grid-cols-2 lg:gap-16`), one column
- * below 1024 px. `share`: the part of that half it fills (the collage's big
- * photo 0.86, its small one 0.48 of the half).
+ * A picture in a column of Two columns (`gap-16`): `1/parts` of the row from
+ * 1280 px, a half from 1024 px, one column below. `share`: the part of that
+ * column it fills (the collage's big
+ * photo 0.86, its small one 0.48).
  */
-export function halfSizes(width: SectionWidth, share = 1): string {
+export function splitSizes(width: SectionWidth, parts: 2 | 3 | 4, share = 1): string {
   const c = CONTENT[width];
   const part = (value: string) => (share === 1 ? value : `calc(${value} * ${share})`);
-  return [`(min-width: 1024px) ${part(column(c.desktop, 2, 64))}`, `(min-width: 640px) ${part(`calc(${c.tablet})`)}`, part(`calc(${c.phone})`)].join(", ");
+  return [
+    ...(parts === 2 ? [] : [`(min-width: 1280px) ${part(`calc((${c.desktop} - 64px) / ${parts})`)}`]),
+    `(min-width: 1024px) ${part(column(c.desktop, 2, 64))}`,
+    `(min-width: 640px) ${part(`calc(${c.tablet})`)}`,
+    part(`calc(${c.phone})`),
+  ].join(", ");
 }
 
 /** The Blog section's lead post: the wider of two columns (`1.15fr 1fr`, `gap-10`) from 1024 px, the content's width below. */

@@ -294,15 +294,13 @@ describe("chrome parsing", () => {
         { label: "Więcej", submenu: "links" as const, link: null, links: [link({ label: "Blog", linkType: "blog", blog: { slug: "porady" } })] },
         { label: "Pusto", submenu: "links" as const, link: null, links: [] },
         { label: "Flota", submenu: "fleet" as const, link: null, links: null },
+        { label: "Blog", submenu: "blog" as const, link: link({ label: "Wszystkie wpisy" }), links: [link({ label: "Porady" }), link({ page: { documentId: "draft-only" } })] },
+        // A CMS older than the site still sends the removed value.
+        { label: "Miasta", submenu: "locations" as unknown as "fleet", link: null, links: null },
       ],
       footerGroups: [{ title: "Firma", links: [link({ label: "Wynajem" })] }, { title: "Pusta", links: [] }],
-      footerText: "  ",
       legalLinks: [],
-      headerCta: null,
       topLinks: [link({ label: "FAQ" }), null],
-      paymentMethods: [{ method: "blik" as const }, null, { method: "card" as const }, { method: "blik" as const }],
-      companyName: " MobiCars Sp. z o.o. Sp. k. ",
-      legalText: null,
     },
     announcement: announcement
       ? {
@@ -326,10 +324,7 @@ describe("chrome parsing", () => {
         salesPhone: "+48 730 194 190",
         salesEmail: "samochody@mobicars.pl",
         address: null,
-        openingHours: " ",
-        availabilityNote: null,
         whatsapp: "+48 881 328 328",
-        chatUrl: "http://chat.example",
         hours: [
           { days: ["fri", "mon", "tue", "wed", "thu", "fri"], from: "07:00:00.000", to: "20:00:00.000", closed: false },
           { days: ["sun"], from: null, to: null, closed: true },
@@ -340,7 +335,6 @@ describe("chrome parsing", () => {
         nip: "5272887600",
         regon: null,
         krs: " ",
-        mapUrl: "http://maps.example",
       },
       appStoreUrl: "https://apps.apple.com/pl/app/mobicars",
       googlePlayUrl: "javascript:alert(1)",
@@ -364,22 +358,39 @@ describe("chrome parsing", () => {
         ["Wynajem", "none"],
         ["Więcej", "links"],
         ["Flota", "fleet"],
+        ["Blog", "blog"],
       ],
     );
-    const [plain, more] = chrome.header;
+    const [plain, more, fleet, blog] = chrome.header;
     assert.deepEqual(plain.submenu === "none" && plain.link, { label: "Wynajem", href: "/pl/wynajem", newTab: false });
     assert.deepEqual(more.submenu === "links" && more.links, [{ label: "Blog", href: "/pl/blog/porady", newTab: false }]);
+    assert.deepEqual(fleet, { label: "Flota", submenu: "fleet", links: [], link: null });
+    assert.deepEqual(blog, {
+      label: "Blog",
+      submenu: "blog",
+      links: [{ label: "Porady", href: "/pl/wynajem", newTab: false }],
+      link: { label: "Wszystkie wpisy", href: "/pl/wynajem", newTab: false },
+    });
     assert.deepEqual(chrome.footer.groups.map((group) => group.title), ["Firma"]);
-    assert.equal(chrome.footer.text, null);
+  });
+
+  it("keeps a divider only between two links of a submenu", () => {
+    const divider = link({ label: null, linkType: "divider" as unknown as "page", page: null });
+    const base = raw(null);
+    const links = [divider, link({ label: "A" }), divider, divider, link({ page: { documentId: "draft-only" } }), link({ label: "B" }), divider];
+    const chrome = parsePageChrome({
+      ...base,
+      layout: { ...base.layout, topLinks: links, header: [{ label: "Więcej", submenu: "links" as const, link: null, links }] },
+    });
+    const [more] = chrome.header;
+    assert.deepEqual(more.submenu === "links" && more.links.map((each) => (each === "divider" ? each : each.label)), ["A", "divider", "B"]);
+    assert.deepEqual(chrome.topLinks.map((each) => each.label), ["A", "B"]);
   });
 
   it("reads contact and safe social links", () => {
     const chrome = parsePageChrome(raw(null));
     assert.equal(chrome.contact?.phoneHref, "tel:+48881328328");
-    assert.equal(chrome.contact?.openingHours, null);
     assert.equal(chrome.contact?.whatsappHref, "https://wa.me/48881328328");
-    assert.equal(chrome.contact?.chatUrl, null);
-    assert.equal(chrome.contact?.mapUrl, null);
     assert.deepEqual(chrome.contact?.company, { legalName: "MobiCars Sp. z o.o. Sp. k.", nip: "5272887600", regon: null, krs: null });
     assert.equal(chrome.appStoreUrl, "https://apps.apple.com/pl/app/mobicars");
     assert.equal(chrome.clientPanelUrl, "https://panel.mobicars.pl");
@@ -397,12 +408,8 @@ describe("chrome parsing", () => {
     ]);
   });
 
-  it("reads payment methods once each, the company name, the default header button and the top bar links", () => {
+  it("reads the company name, the default header button and the top bar links", () => {
     const chrome = parsePageChrome(raw(null));
-    assert.deepEqual(chrome.footer.paymentMethods, ["blik", "card"]);
-    assert.equal(chrome.footer.companyName, "MobiCars Sp. z o.o. Sp. k.");
-    assert.equal(chrome.footer.legalText, null);
-    assert.equal(chrome.headerCta, null);
     assert.deepEqual(chrome.topLinks.map((link) => link.label), ["FAQ"]);
   });
 
@@ -525,6 +532,15 @@ describe("reviews and image sections", () => {
 
   it("drops a section with no reviews in the page's language", () => {
     assert.deepEqual(page([reviews({}), reviews({ id: "8", reviewsSource: "selected", ratings: [] })], { "7": [] }), []);
+  });
+
+  it("reads two columns with a text beside the form and drops one without the text", () => {
+    const split = (overrides: Record<string, unknown>) => ({ __typename: "ComponentSectionsSplit", id: "9", splitMedia: "text", mediaText: "<h2>Dane firmy</h2><p>Warszawa</p>", splitImage: null, badge: null, splitTitle: "Napisz do nas", splitText: null, content: "form", splitFormKind: null, mediaSide: "end", mediaWidth: null, ctas: [], background: null, splitWidth: "full", splitSpacing: "medium", ...overrides });
+    const [section] = page([split({})]);
+    assert.ok(section.type === "split" && section.media.kind === "text");
+    assert.deepEqual(section.media.body.map((block) => block.type), ["heading", "paragraph"]);
+    assert.deepEqual([section.content, section.mediaSide, section.mediaWidth], [{ kind: "form", form: "contact" }, "end", "half"]);
+    assert.equal(page([split({ mediaText: "<p>&nbsp;</p>" })]).length, 0);
   });
 
   it("reads the image section and drops one without an image", () => {

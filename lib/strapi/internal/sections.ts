@@ -289,7 +289,7 @@ export type MapSection = {
 export type SplitSection = {
   type: "split";
   id: string;
-  /** The other half: a photo (or a collage of two, with an optional stat badge), or the pickup points map (the Map section's). */
+  /** The other half: a photo (or a collage of two, with an optional stat badge), the pickup points map (the Map section's) or a text. */
   media:
     | {
         kind: "image";
@@ -300,7 +300,8 @@ export type SplitSection = {
         imageSecond: Media | null;
         stat: { value: string; label: string | null } | null;
       }
-    | { kind: "map"; legend: boolean };
+    | { kind: "map"; legend: boolean }
+    | { kind: "text"; body: RichBlocks };
   badge: string | null;
   title: string | null;
   text: ShortText | null;
@@ -308,11 +309,13 @@ export type SplitSection = {
     | { kind: "text"; body: RichBlocks }
     | { kind: "features"; items: { icon: string | null; title: string; text: ShortText | null }[] }
     | { kind: "faq"; items: { question: string; answer: RichBlocks; answerText: string }[]; structuredData: boolean }
-    /** The contact form (the Form section's), in one column. */
-    | { kind: "form" }
+    /** The chosen form (the Form section's), in one column. For now only the contact form. */
+    | { kind: "form"; form: "contact" }
     | null;
-  /** On desktops; on phones the photo is always above the text. */
+  /** On desktops. On phones a photo or the map is always above the content; a text keeps this order (`start`: above). */
   mediaSide: "start" | "end";
+  /** The part of the row the photo, map or text takes from 1280 px; two halves from 1024 px, one column below. */
+  mediaWidth: "half" | "third" | "quarter";
   ctas: Cta[];
   background: SectionBackground;
   width: "full" | "boxed" | "contained";
@@ -979,7 +982,7 @@ function parseMapSection(raw: MapSectionFragment, lang: Lang, routes: readonly P
 
 function parseSplitContent(raw: SplitSectionFragment): SplitSection["content"] {
   if (raw.content === "form") {
-    return { kind: "form" };
+    return { kind: "form", form: "contact" };
   }
   if (raw.content === "features") {
     const items = (raw.features ?? []).flatMap((item) => (item?.title ? [{ icon: item.icon || null, title: item.title, text: parseShortText(item.text) }] : [])).slice(0, 6);
@@ -1017,6 +1020,10 @@ function parseSplitMedia(raw: SplitSectionFragment): SplitSection["media"] | nul
   if (raw.splitMedia === "map") {
     return { kind: "map", legend: raw.splitShowLegend === true };
   }
+  if (raw.splitMedia === "text") {
+    const body = parseRichBlocks(raw.mediaText ?? "");
+    return body.length > 0 ? { kind: "text", body } : null;
+  }
   if (!raw.splitImage?.url) {
     return null;
   }
@@ -1033,7 +1040,7 @@ function parseSplitMedia(raw: SplitSectionFragment): SplitSection["media"] | nul
 
 function parseSplitSection(raw: SplitSectionFragment, lang: Lang, routes: readonly PageRoute[]): SplitSection | null {
   const media = parseSplitMedia(raw);
-  // The photo or the map is the section's other half: without it there is nothing to stand beside the text.
+  // The photo, the map or the text is the section's other half: without it there is nothing to stand beside the text.
   if (!media) {
     return null;
   }
@@ -1046,6 +1053,7 @@ function parseSplitSection(raw: SplitSectionFragment, lang: Lang, routes: readon
     text: parseShortText(raw.splitText),
     content: parseSplitContent(raw),
     mediaSide: raw.mediaSide === "end" ? "end" : "start",
+    mediaWidth: raw.mediaWidth ?? "half",
     ctas: parseCtas(raw.ctas ?? [], lang, routes).slice(0, 2),
     background: parseBackground(raw.background),
     width: raw.splitWidth,
