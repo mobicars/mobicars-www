@@ -26,7 +26,7 @@ describe("legacy redirects", () => {
       "/en/rent-for-months",
       "/en/fleet/toyota-yaris-1219",
       "/pl/rezerwacja",
-      "/pl/konto/logowanie",
+      "/pl/konto-firmowe",
     ]) {
       assert.equal(legacyRedirect(path), null, path);
     }
@@ -82,7 +82,7 @@ describe("legacy redirects", () => {
     assert.equal(target("/en/reservation-2"), "/en/reservation");
     assert.equal(target("/en/cars"), "/en/fleet");
     assert.equal(target("/pl/regulations"), "/pl/dokumenty");
-    assert.equal(target("/panel_klienta"), "/pl/konto/logowanie");
+    assert.equal(target("/panel_klienta"), "https://panel.mobicars.pl");
     assert.equal(target("/typy-samochodow-hybrydowych"), "/pl/blog/typy-samochodow-hybrydowych");
     assert.equal(target("/pl/abs-co-to-takiego"), "/pl/blog/abs-co-to-takiego");
     assert.equal(target("/pl/blog/szukaj/tagi/hybryda"), "/pl/blog");
@@ -93,6 +93,13 @@ describe("legacy redirects", () => {
     );
     assert.equal(target("/pl/dodatek/dodatkowy-kierowca-1262"), "/pl/dodatki-i-akcesoria");
     assert.equal(target("/wypozyczalnia-samochodow-gdansk/cennik"), "/pl/wypozyczalnia-samochodow-gdansk");
+  });
+
+  it("sends the former account pages to the client panel, without the query", () => {
+    for (const path of ["/pl/konto", "/pl/konto/logowanie", "/pl/konto/rejestracja", "/pl/konto/rezerwacje/12", "/pl/account/login", "/en/account", "/de/konto/anmelden", "/uk/kabinet/vkhid"]) {
+      assert.equal(target(path, "?next=%2Fpl%2Frezerwacja"), "https://panel.mobicars.pl", path);
+    }
+    assert.equal(target("/en/accounting"), null);
   });
 
   it("finds pages the old sitemap listed without their parent page", () => {
@@ -125,7 +132,7 @@ describe("legacy redirects", () => {
       const [destination] = found.destination.split("?");
       assert.notEqual(destination, path, path);
       assert.equal(legacyRedirect(destination), null, `${path} → ${destination} redirects again`);
-      assert.match(destination, /^\/(pl|en|de|uk)(\/|$)/, path);
+      assert.match(destination, /^(\/(pl|en|de|uk)(\/|$)|https:\/\/panel\.mobicars\.pl$)/, path);
     }
   });
 

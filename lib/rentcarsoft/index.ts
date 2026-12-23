@@ -67,11 +67,9 @@ export type {
 
 export {
   changeClientPassword,
-  clientEmailExists,
   completePasswordRecovery,
   createClient,
   getClient,
-  getPasswordRecoveryToken,
   isClientBanned,
   loginClient,
   startPasswordRecovery,

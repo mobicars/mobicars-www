@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "react-aria-components";
@@ -9,6 +9,7 @@ import { ChevronRight, X } from "lucide-react";
 import { formatTripDates, isSlotPast, pointFromValue } from "@/components/reservation/schedule";
 import { BOTTOM_BAR, BOTTOM_BAR_LABEL, BOTTOM_BAR_ROW } from "@/components/ui/bottom-bar";
 import { buttonClass } from "@/components/ui/button";
+import { PendingIcon } from "@/components/ui/pending-icon";
 import type { Lang } from "@/i18n/config";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
@@ -36,6 +37,7 @@ export function ResumeBookingBar() {
   const router = useRouter();
   const titleId = useId();
   const [draft, setDraft] = useState<BookingDraft | null>(null);
+  const [opening, startOpening] = useTransition();
 
   useEffect(() => {
     if (seen()) return;
@@ -94,9 +96,13 @@ export function ResumeBookingBar() {
           >
             {t.decline}
           </Button>
-          <Button onPress={() => router.push(inLang(draft.href, lang))} className={buttonClass("success", "md", "flex-1 sm:flex-none")}>
+          <Button
+            onPress={() => (opening ? undefined : startOpening(() => router.push(inLang(draft.href, lang))))}
+            aria-busy={opening || undefined}
+            className={buttonClass("success", "md", "flex-1 sm:flex-none")}
+          >
             {t.back}
-            <ChevronRight className="size-4" aria-hidden />
+            <PendingIcon icon={ChevronRight} pending={opening} />
           </Button>
         </div>
       </div>

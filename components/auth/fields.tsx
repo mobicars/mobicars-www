@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button, FieldError, Input, Label, Text, TextField as AriaTextField } from "react-aria-components";
 
@@ -111,6 +111,7 @@ export function FormAlert({ tone, children }: { tone: "error" | "success"; child
 export function SubmitButton({ pending, label, pendingLabel }: { pending: boolean; label: string; pendingLabel: string }) {
   return (
     <button type="submit" disabled={pending} className={buttonClass("success", "md", "mt-2 px-6")}>
+      {pending ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
       {pending ? pendingLabel : label}
     </button>
   );

@@ -1,9 +1,7 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 import { langFromPath, preferredLang, type Lang } from "@/i18n/config";
-import { resolveAccountPath, resolveExtrasPath, resolveFleetPath, resolveReservationPath, resolveSalesPath } from "@/i18n/routes";
-import { loginPath, safeReturnPath, SESSION_COOKIE } from "@/lib/auth/paths";
-import { decryptSession } from "@/lib/auth/token";
+import { resolveExtrasPath, resolveFleetPath, resolveReservationPath, resolveSalesPath } from "@/i18n/routes";
 import { contentPreview } from "@/lib/cache";
 import { offerIdFromSlug } from "@/lib/fleet/slug";
 import { legacyRedirect } from "@/lib/seo/legacy-redirects";
@@ -85,45 +83,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
       url.pathname = sales.internal;
       return NextResponse.rewrite(url);
     }
-    const account = resolveAccountPath(found.lang, pathname);
-    if (!account) {
-      return (await settleContentPath(request, event, found.lang, pathname)) ?? NextResponse.next();
-    }
-    if (account.canonical !== pathname) {
-      const url = request.nextUrl.clone();
-      url.pathname = account.canonical;
-      return NextResponse.redirect(url, 308);
-    }
-    if (!account.page) {
-      // The old panel's pages: the panel is external now (CMS `site.clientPanelUrl`).
-      return notFound(request, found.lang);
-    }
-    const token = request.cookies.get(SESSION_COOKIE)?.value;
-    // A signed-in client has nothing to do on the sign-in pages. The token is
-    // decrypted here so a stale cookie cannot bounce between login and panel.
-    if (account.isGuestOnly && token && (await decryptSession(token))) {
-      return NextResponse.redirect(
-        new URL(
-          safeReturnPath(found.lang, request.nextUrl.searchParams.get("next")),
-          request.url,
-        ),
-        307,
-      );
-    }
-    // Optimistic check only: the cookie is decrypted and verified in lib/auth/dal.ts.
-    if (!account.isPublic && !token) {
-      const returnTo = pathname + request.nextUrl.search;
-      return NextResponse.redirect(
-        new URL(loginPath(found.lang, returnTo), request.url),
-        307,
-      );
-    }
-    if (account.internal !== pathname) {
-      const url = request.nextUrl.clone();
-      url.pathname = account.internal;
-      return NextResponse.rewrite(url);
-    }
-    return NextResponse.next();
+    return (await settleContentPath(request, event, found.lang, pathname)) ?? NextResponse.next();
   }
 
   const lang = preferredLang(request.headers.get("accept-language"));

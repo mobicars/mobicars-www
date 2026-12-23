@@ -1,113 +1,6 @@
 import { langFromPath, type Lang } from "./config";
 
 /**
- * Public URL segments of the sign-in pages, in each language. The client
- * panel itself is external (CMS `site.clientPanelUrl`). Ukrainian is
- * transliterated to Latin letters, so every URL stays ASCII.
- * The app folders use the English segment (`app/[lang]/account/...`);
- * `proxy.ts` rewrites the localized URL to that folder and redirects any mix.
- */
-const ACCOUNT_ROOT: Record<Lang, string> = { pl: "konto", en: "account", de: "konto", uk: "kabinet" };
-const INTERNAL_ROOT = "account";
-
-const ACCOUNT_PAGES = {
-  login: { pl: "logowanie", en: "login", de: "anmelden", uk: "vkhid" },
-  register: { pl: "rejestracja", en: "register", de: "registrieren", uk: "reyestratsiya" },
-  forgotPassword: { pl: "odzyskaj-haslo", en: "forgot-password", de: "passwort-vergessen", uk: "vidnovyty-parol" },
-  /** Route Handler that ends a session the panel can no longer serve. */
-  session: { pl: "sesja", en: "session", de: "sitzung", uk: "sesiya" },
-} as const satisfies Record<string, Record<Lang, string>>;
-
-export type AccountPage = keyof typeof ACCOUNT_PAGES;
-
-/** Pages for signed-out visitors. A signed-in client is sent to the home page. */
-const GUEST_PAGES: readonly AccountPage[] = ["login", "register", "forgotPassword"];
-
-/** Pages that do not need a session. */
-const PUBLIC_PAGES: readonly AccountPage[] = [...GUEST_PAGES, "session"];
-
-/** Public URL of a sign-in page, e.g. `accountHref("pl", "login")`. */
-export function accountHref(
-  lang: Lang,
-  page?: AccountPage,
-  ...rest: (string | number)[]
-): string {
-  const parts = [lang, ACCOUNT_ROOT[lang]];
-  if (page) {
-    parts.push(ACCOUNT_PAGES[page][lang]);
-  }
-  parts.push(...rest.map((part) => encodeURIComponent(String(part))));
-  return `/${parts.join("/")}`;
-}
-
-export type AccountRoute = {
-  /** The public URL this path should have. Redirect when it differs. */
-  canonical: string;
-  /** The app route that renders it. Rewrite when it differs. */
-  internal: string;
-  /** `null` for the root (redirected to sign-in) or an unknown segment. */
-  page: AccountPage | null;
-  isPublic: boolean;
-  /** Sign-in pages: a signed-in client is redirected to the home page. */
-  isGuestOnly: boolean;
-};
-
-/**
- * Resolves a path below the account root for one language.
- * Accepts the localized and the internal (English) spelling of each segment,
- * so `/pl/account/login` resolves with canonical `/pl/konto/logowanie`.
- * Returns `null` for paths outside it.
- */
-export function resolveAccountPath(
-  lang: Lang,
-  pathname: string,
-): AccountRoute | null {
-  const [, pathLang, root, segment, ...rest] = pathname.split("/");
-  if (pathLang !== lang) {
-    return null;
-  }
-  if (root !== ACCOUNT_ROOT[lang] && root !== INTERNAL_ROOT) {
-    return null;
-  }
-
-  if (segment === undefined || segment === "") {
-    // The panel's old overview: the panel is external now, so the root signs in.
-    return {
-      canonical: accountHref(lang, "login"),
-      internal: `/${lang}/${INTERNAL_ROOT}`,
-      page: null,
-      isPublic: false,
-      isGuestOnly: false,
-    };
-  }
-
-  const page = (Object.keys(ACCOUNT_PAGES) as AccountPage[]).find(
-    (key) => ACCOUNT_PAGES[key][lang] === segment || ACCOUNT_PAGES[key].en === segment,
-  );
-  const tail = rest.length > 0 ? `/${rest.join("/")}` : "";
-
-  if (!page) {
-    // Unknown segment, the old panel's pages among them: a 404 under the
-    // internal path, without asking to sign in first.
-    return {
-      canonical: `/${lang}/${ACCOUNT_ROOT[lang]}/${segment}${tail}`,
-      internal: `/${lang}/${INTERNAL_ROOT}/${segment}${tail}`,
-      page: null,
-      isPublic: true,
-      isGuestOnly: false,
-    };
-  }
-
-  return {
-    canonical: `${accountHref(lang, page)}${tail}`,
-    internal: `/${lang}/${INTERNAL_ROOT}/${ACCOUNT_PAGES[page].en}${tail}`,
-    page,
-    isPublic: PUBLIC_PAGES.includes(page),
-    isGuestOnly: GUEST_PAGES.includes(page),
-  };
-}
-
-/**
  * Public URLs of the reservation flow, one page per rental term, like the old site:
  * `/pl/rezerwacja` (daily) and `/pl/rezerwacja/dlugoterminowa` (monthly).
  * The app folders are `app/[lang]/reservation` and `app/[lang]/reservation/long-term`;
@@ -327,7 +220,7 @@ export function resolveSalesPath(
 
 /**
  * The same page in another language, for the language switcher: a reservation
- * page keeps its term and search, a panel page its page and id, a fleet page
+ * page keeps its term and search, a fleet page
  * its car, the thank-you page stays itself. Any other path keeps everything after the language.
  * `search` is the current query string, with or without the leading `?`.
  */
@@ -363,18 +256,6 @@ export function switchLangHref(pathname: string, search: string, target: Lang): 
   // An ad's slug is per language and ads are rarely translated: the other language's list.
   if (resolveSalesPath(lang, pathname)) {
     return salesHref(target);
-  }
-
-  const account = resolveAccountPath(lang, pathname);
-  if (account) {
-    if (account.canonical === accountHref(lang)) {
-      return withQuery(accountHref(target));
-    }
-    if (!account.page) {
-      return accountHref(target);
-    }
-    const tail = account.canonical.slice(accountHref(lang, account.page).length);
-    return withQuery(`${accountHref(target, account.page)}${tail}`);
   }
 
   return withQuery(`/${target}${found.canonical.slice(lang.length + 1)}`);

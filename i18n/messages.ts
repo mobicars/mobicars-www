@@ -8,7 +8,7 @@ import type { Lang } from "./config";
 /**
  * UI texts, one JSON file per language in `messages/`, grouped by area
  * (`layout`, `search`, `cars`, `protection`, `extras`, `details`, …, and the
- * panel's `account`, `auth`, `accountDetails`). `pl.json` is the source: the
+ * sign-in dialog's `account`, `auth`). `pl.json` is the source: the
  * other files must have the same keys, which the assignments below check.
  *
  * Placeholders are `{name}`, filled by `fill` (import it from `i18n/fill` in

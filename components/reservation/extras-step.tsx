@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Button, GridList, GridListItem } from "react-aria-components";
 import { ChevronLeft, Baby, Ban, Globe, House, Minus, Package, Plus, type LucideIcon } from "lucide-react";
 
@@ -10,13 +9,15 @@ import { DescriptionButton } from "@/components/reservation/description-button";
 import { formatMoney } from "@/components/reservation/format";
 import { ExtendHintSlot, ProtectionUpgrade } from "@/components/reservation/nudges";
 import { ChooseFace, chooseClass } from "@/components/reservation/offer-parts";
-import { MobileSummaryBar, SummaryPanel, quotePrices, type TripSummary } from "@/components/reservation/summary";
+import { MobileCarCard, MobileSummaryBar, SummaryPanel, quotePrices, type TripSummary } from "@/components/reservation/summary";
 import { currentHrefWith, replaceParam, restartCarChoice } from "@/components/reservation/url";
 import { Slider } from "@/components/reservation/slider";
 import { Upsell } from "@/components/reservation/upsell";
 import { buttonClass } from "@/components/ui/button";
+import { useBookingNavigation } from "@/components/reservation/use-booking-navigation";
 import { useQuote } from "@/components/reservation/use-quote";
 import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
+import { PendingIcon } from "@/components/ui/pending-icon";
 import { fill } from "@/i18n/fill";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
@@ -77,7 +78,7 @@ export function ExtrasStep({
   upgrade?: { from: ProtectionOption; to: ProtectionOption } | null;
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
-  const router = useRouter();
+  const { go, going } = useBookingNavigation<"next" | "back" | "car">();
   useBookingStep("extras", termOfSearchQuery(serverSearchQuery));
   const t = useMessages().extras;
   const [selection, setSelection] = useState(initialSelection);
@@ -121,11 +122,12 @@ export function ExtrasStep({
     update({ ...selection, accessories });
   }
 
-  const backToProtection = () => router.push(currentHrefWith({ [QUERY_KEYS.step]: "protection" }), { scroll: false });
-  const backToCars = () => router.push(restartCarChoice(), { scroll: false });
+  const backToProtection = () => go("back", currentHrefWith({ [QUERY_KEYS.step]: "protection" }));
+  const backToCars = () => go("car", restartCarChoice());
   const action = {
     label: t.next,
-    onClick: () => router.push(currentHrefWith({ [QUERY_KEYS.step]: "details" }), { scroll: false }),
+    onClick: () => go("next", currentHrefWith({ [QUERY_KEYS.step]: "details" })),
+    busy: going === "next",
   };
   const prices = quotePrices(quote);
 
@@ -141,10 +143,12 @@ export function ExtrasStep({
             onClick={backToProtection}
             className="flex cursor-pointer items-center gap-1 text-sm font-semibold text-blue-medium underline-offset-2 hover:underline"
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <PendingIcon icon={ChevronLeft} pending={going === "back"} />
             {t.backToProtection}
           </button>
         </div>
+
+        {car ? <MobileCarCard car={car} onChangeCar={backToCars} changing={going === "car"} /> : null}
 
         {droppedCount > 0 ? (
           <p role="status" className="rounded-xl bg-blue-light px-4 py-3 text-sm text-blue-dark">
@@ -235,7 +239,7 @@ export function ExtrasStep({
         {extension ? <ExtendHintSlot hint={extension} currentDays={car.days} /> : null}
         <Upsell options={upsell} />
       </section>
-      <SummaryPanel trip={trip} car={car} prices={prices} action={action} onChangeCar={backToCars} searchQuery={searchQuery} />
+      <SummaryPanel trip={trip} car={car} prices={prices} action={action} onChangeCar={backToCars} changingCar={going === "car"} searchQuery={searchQuery} />
       <MobileSummaryBar trip={trip} car={car} prices={prices} action={action} />
     </div>
   );

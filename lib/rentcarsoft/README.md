@@ -85,8 +85,8 @@ Realtime, never cached:
 - `createReservation`
 - `listClientReservations`, `getReservation` (the response has no client id; check ownership against the client's list)
 - `loginClient`, `getClient`, `isClientBanned` (client key 25, value 16)
-- `changeClientPassword`, `createClient`, `clientEmailExists`, `updateClient`
-- `startPasswordRecovery`, `getPasswordRecoveryToken`, `completePasswordRecovery`
+- `changeClientPassword`, `createClient`, `updateClient`
+- `startPasswordRecovery`, `completePasswordRecovery`
 
 `listOffers` and the extras list switch to the two-minute search cache (`rcs:search`) when the input includes dates, a promo code, `onlyAvailable`, `onlyAvailableAtLocation` or a long-term quote. Extras with client ids are never cached.
 

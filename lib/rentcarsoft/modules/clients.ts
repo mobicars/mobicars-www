@@ -59,25 +59,14 @@ export async function startPasswordRecovery(email: string): Promise<void> {
   });
 }
 
-export async function getPasswordRecoveryToken(
-  email: string,
-): Promise<{ token: string | null }> {
-  const payload = await rentCarSoftRequest({
-    path: "/client/password/recovery.json",
-    query: { email },
-    timeoutMs: ACCOUNT_TIMEOUT_MS,
-  });
-  const record = expectRecord(payload);
-  const token = record.token;
-  if (token !== null && token !== undefined && typeof token !== "string") {
-    throw new RentCarSoftError("malformed_response");
-  }
-  return { token: typeof token === "string" ? token : null };
-}
-
+/**
+ * Sets a new password with the code from the recovery e-mail. RentCarSoft
+ * checks the code itself; a request without one is an HTTP 400 (`docs/quirks.md`).
+ */
 export async function completePasswordRecovery(input: {
   email: string;
   password: string;
+  token: string;
 }): Promise<void> {
   await rentCarSoftRequest({
     method: "PUT",
@@ -104,23 +93,6 @@ export async function changeClientPassword(
   });
 }
 
-/**
- * True when a client with this email exists.
- * Uses the recovery-token read, which answers 404 for an unknown email and
- * changes nothing. Do not return its token from here.
- */
-export async function clientEmailExists(email: string): Promise<boolean> {
-  try {
-    await getPasswordRecoveryToken(email);
-    return true;
-  } catch (error) {
-    if (error instanceof RentCarSoftError && error.code === "not_found") {
-      return false;
-    }
-    throw error;
-  }
-}
-
 export type CreateClientInput = {
   isCompany: boolean;
   password: string;
@@ -128,7 +100,10 @@ export type CreateClientInput = {
   keys: Record<number, string>;
 };
 
-/** Creates a client account. UNVERIFIED on the live API: no client was created during review. */
+/**
+ * Creates a client account. There is no way to ask first whether an email is taken: RentCarSoft has to
+ * refuse the request. UNVERIFIED on the live API, the refusal of a taken email too.
+ */
 export async function createClient(input: CreateClientInput): Promise<{ clientId: number }> {
   const payload = await rentCarSoftRequest({
     method: "POST",

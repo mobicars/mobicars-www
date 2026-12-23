@@ -261,8 +261,8 @@ describe("offer and reservation parameters", () => {
       email: "a@example.test",
     });
     assert.deepEqual(
-      buildPasswordRecoveryBody({ email: "a@example.test", password: "next" }),
-      { email: "a@example.test", password: "next" },
+      buildPasswordRecoveryBody({ email: "a@example.test", password: "next", token: "01234567" }),
+      { email: "a@example.test", password: "next", token: "01234567" },
     );
   });
 });

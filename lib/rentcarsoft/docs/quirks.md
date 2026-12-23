@@ -135,13 +135,12 @@ Checked on `/reservationsall.json` (244 reservations created 20–27 October 202
 
 ## Password and account writes
 
-- `PUT /client/password/recovery.json` sets a new password from the email alone. It does not take the recovery token. The site must compare the token from its link with `GET /client/password/recovery.json` before calling it (`resetPassword` in `lib/auth/account-actions.ts`).
-- `POST /client/password/recovery.json` emails the customer a new 5-digit code and overwrites the previous one. The code has no expiry date (spec 1.0.11), so the site's attempt limits are its only guard. Sending it needs the client password-recovery email template in RentCarSoft.
-- Spec 1.0.11: a successful `PUT /client/password/recovery.json` clears the code. UNVERIFIED live.
+- Password recovery changed on the live API without a new spec (seen on 22 December 2026; 1.0.12 still describes the old way). `GET /client/password/recovery.json` answers HTTP 405 for any email, so the code cannot be read. `PUT` needs the code next to `email` and `password`: with a made-up email, no code, an empty or a numeric one gives HTTP 400, and a string in `token` (or `pin`) gives HTTP 404 (client not found). The bridge sends `token`. UNVERIFIED: the status for a wrong code on a real account; the site treats every 4xx except 405 as a wrong code.
+- `POST /client/password/recovery.json` emails the customer a new code (8 digits on 22 December 2026, 5 before) and overwrites the previous one. Sending it needs the client password-recovery email template in RentCarSoft.
 - `POST /client/password/{clientId}.json` with a JSON body sets a signed-in client's password. Spec 1.0.11 says `POST` (1.0.10 and earlier said `PUT` with a query string; the bridge sent `PUT` until 24 November 2026). Checked live on 24 November 2026 with a client id that does not exist: `PUT` answers HTTP 405, `POST` HTTP 404 (endpoint found, client not). A successful change on a real account is UNVERIFIED.
 - UNVERIFIED: `PUT /client/{clientId}.json` with `{ keys: [{ id, value }] }` in a JSON body (the spec has said so since 1.0.11). The account form reads the client back after saving and reports `not_saved` when a value did not change.
 - UNVERIFIED: the value format for select keys on write. The bridge sends the option id (`"18"` for “Tak” on key 47).
-- UNVERIFIED: `POST /clients.json` on the live API, and whether it rejects a duplicate email. The site checks the email first with `clientEmailExists`.
+- UNVERIFIED: `POST /clients.json` on the live API, and whether and how it rejects a duplicate email. The site has no registration page since 22 December 2026 and does not call it; the booking creates the account.
 
 ## Spec gaps the client follows the live API for
 

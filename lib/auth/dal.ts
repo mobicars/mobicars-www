@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import type { Lang } from "@/i18n/config";
-import { accountHref } from "@/i18n/routes";
+import { reservationHref } from "@/i18n/routes";
 import {
   CLIENT_BANNED_KEY_ID,
   getClient,
@@ -15,8 +15,7 @@ import {
 import { toAccountDetails } from "@/lib/account/details";
 import { DETAIL_KEY_IDS, type AccountDetails } from "@/lib/account/fields";
 
-import { loginPath } from "./paths";
-import { readSession, type Session } from "./session";
+import { readSession } from "./session";
 
 /**
  * Data Access Layer for the client account.
@@ -26,17 +25,15 @@ import { readSession, type Session } from "./session";
 
 export const getSession = cache(readSession);
 
-export async function requireSession(lang: Lang): Promise<Session> {
+/** Clears the cookie of a deleted or banned client, which a Server Component cannot do itself. */
+const endSessionPath = (lang: Lang) => `/api/session/end?lang=${lang}`;
+
+/** The signed-in client's data, for the booking form. */
+export const getAccountDetails = cache(async (lang: Lang): Promise<AccountDetails> => {
   const session = await getSession();
   if (!session) {
-    redirect(loginPath(lang));
+    redirect(reservationHref(lang));
   }
-  return session;
-}
-
-/** Editable fields of the signed-in client, for the details form. */
-export const getAccountDetails = cache(async (lang: Lang): Promise<AccountDetails> => {
-  const session = await requireSession(lang);
   let client;
   try {
     client = await getClient(session.clientId, {
@@ -45,12 +42,12 @@ export const getAccountDetails = cache(async (lang: Lang): Promise<AccountDetail
     });
   } catch (error) {
     if (error instanceof RentCarSoftError && error.code === "not_found") {
-      redirect(accountHref(lang, "session"));
+      redirect(endSessionPath(lang));
     }
     throw error;
   }
   if (isClientBanned(client)) {
-    redirect(accountHref(lang, "session"));
+    redirect(endSessionPath(lang));
   }
   return toAccountDetails(client);
 });

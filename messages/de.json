@@ -61,7 +61,6 @@
   "account": {
     "login": {
       "title": "Anmelden",
-      "intro": "MobiCars-Kundenbereich: Buchungen, Zahlungen und Kontodaten.",
       "email": "E-Mail",
       "password": "Passwort",
       "showPassword": "Passwort anzeigen",
@@ -70,97 +69,15 @@
       "submitting": "Anmeldung läuft…",
       "errors": {
         "invalid": "E-Mail oder Passwort ist falsch.",
-        "reset_pending": "Für dieses Konto wurde das Zurücksetzen des Passworts gestartet. Schließen Sie es mit dem Code aus der E-Mail ab.",
         "banned": "Die Anmeldung für dieses Konto ist gesperrt. Bitte wenden Sie sich an den MobiCars-Kundenservice.",
         "rate_limited": "Zu viele Anmeldeversuche. Versuchen Sie es in 15 Minuten erneut.",
         "unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal."
       }
     },
-    "nav": {
-      "label": "Kundenbereich",
-      "overview": "Übersicht",
-      "reservations": "Buchungen",
-      "details": "Meine Daten",
-      "security": "Sicherheit",
-      "newReservation": "Neue Buchung",
-      "backHome": "Zurück zur Startseite",
-      "logout": "Abmelden"
-    },
-    "overview": {
-      "title": "Mein Konto",
-      "intro": "Ihre Buchungen, Zahlungen und Daten an einem Ort.",
-      "details": "Ihre Daten",
-      "editDetails": "Daten ändern",
-      "clientNumber": "Kundennummer",
-      "name": "Name",
-      "company": "Firma",
-      "email": "E-Mail",
-      "phone": "Telefon",
-      "lastLogin": "Letzte Anmeldung",
-      "nextReservation": "Nächste Buchung",
-      "currentReservation": "Laufende Miete",
-      "noUpcoming": "Sie haben keine geplanten Buchungen.",
-      "bookCar": "Auto buchen",
-      "toPay": "Zu zahlen",
-      "nothingToPay": "Alles bezahlt.",
-      "allReservations": "Alle Buchungen",
-      "greeting": "Hallo, {name}",
-      "greetingAnonymous": "Hallo",
-      "toPayCount": {
-        "one": "1 Buchung wartet auf Bezahlung",
-        "few": "{count} Buchungen warten auf Bezahlung",
-        "many": "{count} Buchungen warten auf Bezahlung",
-        "other": "{count} Buchungen warten auf Bezahlung"
-      }
-    },
-    "reservations": {
-      "title": "Buchungen",
-      "intro": "Anstehende Mieten und Ihre bisherigen Buchungen.",
-      "upcoming": "Anstehend und laufend",
-      "history": "Verlauf",
-      "emptyUpcoming": "Keine anstehenden Buchungen.",
-      "emptyHistory": "Keine früheren Buchungen.",
-      "details": "Details",
-      "back": "Alle Buchungen",
-      "number": "Buchungsnummer",
-      "createdAt": "Erstellt",
-      "pickUp": "Abholung",
-      "return": "Rückgabe",
-      "pickupCode": "Abholcode",
-      "car": "Fahrzeug",
-      "carFallback": "Ein Fahrzeug aus der MobiCars-Flotte",
-      "longTerm": "Monatsmiete",
-      "payment": "Zahlung",
-      "amountDue": "Fälliger Betrag",
-      "totalPaid": "Bezahlt",
-      "remainingToPay": "Noch zu zahlen",
-      "deposit": "Kaution",
-      "paid": "Bezahlt",
-      "unpaid": "Zu zahlen",
-      "mileage": "Kilometerlimit",
-      "mileageUnlimited": "Ohne Kilometerbegrenzung",
-      "extraKm": "Jeder Mehrkilometer",
-      "extras": "Extras und Zubehör",
-      "comment": "Ihr Kommentar",
-      "manager": "Ihr Ansprechpartner",
-      "notFoundTitle": "Buchung nicht gefunden",
-      "notFoundText": "Diese Buchung existiert nicht oder gehört nicht zu Ihrem Konto.",
-      "mileagePerDay": "{value} km / Tag",
-      "mileageTotal": "insgesamt {value} km"
-    },
-    "loading": "Wird geladen…",
-    "reservationHelp": {
-      "title": "Ändern oder stornieren",
-      "text": "Um Ihre Buchung zu ändern oder zu stornieren, kontaktieren Sie uns.",
-      "cancel": "Bei Stornierung mehr als 72 Stunden vor der Abholung erstatten wir alle Zahlungen. Danach verfällt die Anzahlung.",
-      "extend": "Sie möchten die Miete verlängern? Geben Sie uns mindestens 12 Stunden vor Mietende Bescheid."
-    }
+    "greeting": "Hallo, {name}",
+    "greetingAnonymous": "Hallo"
   },
   "auth": {
-    "tabs": {
-      "login": "Anmelden",
-      "register": "Konto erstellen"
-    },
     "phone": {
       "chooseCountry": "Land wählen",
       "search": "Land suchen",
@@ -183,16 +100,6 @@
       "unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.",
       "saving": "Wird gespeichert…"
     },
-    "security": {
-      "title": "Sicherheit",
-      "intro": "Verwalten Sie das Passwort für Ihren Kundenbereich.",
-      "changeTitle": "Passwort ändern",
-      "current": "Aktuelles Passwort",
-      "submit": "Neues Passwort speichern",
-      "done": "Ihr Passwort wurde geändert.",
-      "wrong_current": "Das aktuelle Passwort ist falsch.",
-      "same": "Das neue Passwort muss sich vom aktuellen unterscheiden."
-    },
     "forgot": {
       "title": "Passwort zurücksetzen",
       "intro": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Code, um ein neues Passwort festzulegen.",
@@ -201,44 +108,17 @@
       "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein."
     },
     "code": {
-      "title": "Code aus der E-Mail eingeben",
+      "title": "Neues Passwort festlegen",
       "label": "Code",
-      "next": "Weiter",
-      "checking": "Wird geprüft…",
       "spam": "Keine Nachricht? Prüfen Sie Ihren Spam-Ordner.",
       "notReceived": "Code nicht erhalten?",
       "resend": "Erneut senden",
       "resent": "Wir haben einen neuen Code gesendet. Der vorherige funktioniert möglicherweise nicht mehr.",
-      "invalid_code": "Der Code ist falsch.",
-      "no_pending": "Dieser Code ist abgelaufen oder wurde bereits verwendet. Fordern Sie einen neuen an.",
-      "passwordTitle": "Neues Passwort festlegen",
-      "passwordIntro": "Der Code ist korrekt. Legen Sie ein neues Passwort für Ihr Konto fest.",
+      "invalid_code": "Der Code ist falsch oder abgelaufen. Prüfen Sie ihn oder fordern Sie einen neuen an.",
       "submit": "Passwort festlegen und anmelden",
       "close": "Schließen",
-      "pendingNotice": "Für dieses Konto wurde das Zurücksetzen des Passworts gestartet. Schließen Sie es mit dem Code aus der E-Mail ab.",
-      "finish": "Code eingeben",
       "intro": "Falls ein Konto mit der Adresse {email} existiert, haben wir dorthin einen Code zum Zurücksetzen des Passworts gesendet.",
       "resendIn": "Erneut senden in {seconds} s"
-    },
-    "register": {
-      "title": "Konto erstellen",
-      "intro": "Schneller buchen und alle Mieten im Überblick.",
-      "private": "Privatperson",
-      "company": "Firma",
-      "firstName": "Vorname",
-      "lastName": "Nachname",
-      "email": "E-Mail",
-      "phone": "Telefon",
-      "companyName": "Firmenname",
-      "vatNumber": "Steuernummer (NIP)",
-      "terms": "Ich akzeptiere den Regulamin (Mietbedingungen) und die Datenschutzerklärung von MobiCars.",
-      "submit": "Konto erstellen",
-      "haveAccount": "Sie haben bereits ein Konto?",
-      "missing": "Füllen Sie die markierten Felder aus.",
-      "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
-      "invalid_phone": "Geben Sie eine gültige Telefonnummer ein.",
-      "invalid_vat": "Geben Sie eine gültige Steuernummer (NIP) ein.",
-      "exists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich an oder setzen Sie Ihr Passwort zurück."
     },
     "company": {
       "street": "Company address (street and number)",
@@ -254,53 +134,6 @@
       "invalid": "The VAT register didn't recognise this tax number – check it or fill in the details yourself.",
       "limit": "The VAT register isn't taking more searches right now – please fill in the details yourself.",
       "error": "We couldn't connect to the VAT register – please fill in the details yourself."
-    }
-  },
-  "accountDetails": {
-    "title": "Meine Daten",
-    "intro": "Daten, die in Ihren Buchungen und auf Dokumenten verwendet werden.",
-    "personal": "Persönliche Daten",
-    "address": "Adresse",
-    "company": "Firmendaten",
-    "preferences": "Einstellungen",
-    "email": "E-Mail",
-    "emailNote": "Mit dieser Adresse melden Sie sich an. Um sie zu ändern, wenden Sie sich bitte an den MobiCars-Kundenservice.",
-    "fields": {
-      "firstName": "Vorname",
-      "lastName": "Nachname",
-      "phone": "Telefon",
-      "homeAddress": "Straße und Hausnummer",
-      "postalCode": "Postleitzahl",
-      "city": "Ort",
-      "country": "Land",
-      "companyName": "Firmenname",
-      "vatNumber": "Steuernummer (NIP)",
-      "companyAddress": "Firmenadresse",
-      "companyPostalCode": "Postleitzahl der Firma",
-      "companyCity": "Ort der Firma"
-    },
-    "consents": {
-      "reservationTransferConsent": {
-        "label": "Einwilligung zur Weitergabe der Buchung",
-        "hint": "Ist zu Ihrem Termin kein Fahrzeug verfügbar, kann ein MobiCars-Partner die Buchung übernehmen."
-      },
-      "collectiveInvoices": {
-        "label": "Sammelrechnungen",
-        "hint": "Eine Rechnung für mehrere Mieten in einem Abrechnungszeitraum."
-      }
-    },
-    "required": "Pflichtfeld",
-    "submit": "Änderungen speichern",
-    "saving": "Wird gespeichert…",
-    "saved": "Ihre Änderungen wurden gespeichert.",
-    "nothingChanged": "Es wurde nichts geändert.",
-    "errors": {
-      "missing": "Füllen Sie die Pflichtfelder aus.",
-      "invalid_phone": "Geben Sie eine gültige Telefonnummer ein.",
-      "invalid_vat": "Geben Sie eine gültige Steuernummer (NIP) ein.",
-      "not_saved": "Ihre Änderungen konnten nicht gespeichert werden. Versuchen Sie es erneut oder wenden Sie sich an den Kundenservice.",
-      "rate_limited": "Zu viele Änderungen in kurzer Zeit. Versuchen Sie es in 15 Minuten erneut.",
-      "unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal."
     }
   },
   "quoteLines": {
@@ -670,7 +503,6 @@
     "returnAt": "Rückgabe: {place}",
     "dates": "Zeitraum",
     "orSimilar": "oder ähnlich · {segment}",
-    "carOrSimilar": "{name} oder ähnlich",
     "change": "Ändern",
     "chooseCar": "Wählen Sie ein Fahrzeug aus der Liste.",
     "expired": "Dieser Abholtermin ist nicht mehr verfügbar. Ändern Sie das Abholdatum oben auf der Seite.",
@@ -824,9 +656,7 @@
     }
   },
   "details": {
-    "reviewTitle": "Buchungsübersicht",
     "backToExtras": "Zurück zu den Extras",
-    "reviewLabel": "Ihre Auswahl",
     "trip": "Abholung und Rückgabe",
     "pickup": "Abholung",
     "return": "Rückgabe",
@@ -836,8 +666,6 @@
     "noProtection": "Ohne Schutzpaket",
     "extras": "Extras",
     "noExtras": "Ohne Extras",
-    "change": "Ändern",
-    "changeLabel": "Ändern: {title}",
     "deposit": "Kaution",
     "title": "Ihre Daten",
     "description": "Geben Sie die Daten des Fahrers ein. Sie haben ein Konto? Melden Sie sich an, dann füllen wir sie aus.",
@@ -878,6 +706,8 @@
     "signedInAs": "Sie buchen als {email}. Kundenart, Name und E-Mail stammen aus Ihrem Konto; die Telefonnummer können Sie für diese Buchung ändern.",
     "logout": "Abmelden",
     "haveAccount": "Ich habe bereits ein {mobi}Konto.",
+    "accountQuestion": "Haben Sie schon ein {mobi}Konto?",
+    "accountName": "{mobi}Konto",
     "loginPrompt": "Melden Sie sich an, dann ergänzen wir Ihre Daten für Sie.",
     "errors": {
       "required": "Bitte füllen Sie dieses Feld aus.",

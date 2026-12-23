@@ -116,6 +116,8 @@ export function ReservationPicker({
   const texts = messages.search;
   const [updating, startUpdate] = useTransition();
   useReportSearchUpdating(updating);
+  /** "Szukaj" was pressed and the results page is on its way; a second press does nothing. */
+  const [opening, startOpening] = useTransition();
   const [restartOpen, setRestartOpen] = useState(false);
   const [edits, setEdits] = useState<Partial<SearchDraft>>({});
   const [invalid, setInvalid] = useState<ReadonlySet<SearchField>>(() => new Set());
@@ -166,6 +168,9 @@ export function ReservationPicker({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (opening) {
+      return;
+    }
     const result = validateSearch(draft, { places, earliestStart: earliestPickup() });
     if (!result.ok) {
       setInvalid(new Set(result.issues.map((issue) => issue.field)));
@@ -179,7 +184,7 @@ export function ReservationPicker({
       setRestartOpen(true);
       return;
     }
-    router.push(searchHref(result.search, [], offerId));
+    startOpening(() => router.push(searchHref(result.search, [], offerId)));
   }
 
   /** Confirmed "Szukaj" on a reservation page: same search, back to the car list. */
@@ -187,7 +192,7 @@ export function ReservationPicker({
     const result = validateSearch(draft, { places, earliestStart: earliestPickup() });
     setRestartOpen(false);
     if (result.ok) {
-      router.push(searchHref(result.search, KEPT_ON_RESTART));
+      startOpening(() => router.push(searchHref(result.search, KEPT_ON_RESTART)));
     }
   }
 
@@ -222,6 +227,7 @@ export function ReservationPicker({
     fieldRef: (field) => (element) => {
       fields.current[field] = element;
     },
+    opening,
   };
   const shell = layout === "horizontal" ? "w-full" : "mx-auto w-full max-w-[28rem]";
 
@@ -281,6 +287,7 @@ export function ReservationPicker({
           formId={formId}
           place={stickyPlace(draft, places, texts.placeTitle.pickupAndReturn)}
           dates={stickyDates(lang, draft, texts.fromDate) ?? texts.chooseDate}
+          opening={opening}
           onEdit={() => {
             formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
             fields.current.pickup?.focus({ preventScroll: true });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgePercent, LoaderCircle, X } from "lucide-react";
 
@@ -15,12 +15,14 @@ import { QUERY_KEYS } from "@/lib/reservation/search";
  * then put in the URL (`promo=`) without a navigation: the steps read it with
  * `useLiveSearchQuery`, so only the quotes run again, and the reservation
  * carries the code. The discount shows in the prices RentCarSoft returns,
- * nothing is subtracted here.
+ * nothing is subtracted here. It stands on a blue box, so "Zastosuj" is not greyed
+ * out while the field is empty (grey fades into the blue); it moves the focus there.
  */
 export function PromoCode({ searchQuery }: { searchQuery: string }) {
   const t = useMessages().promo;
   const applied = useSearchParams().get(QUERY_KEYS.promo);
   const start = new URLSearchParams(searchQuery).get(QUERY_KEYS.start);
+  const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [checking, setChecking] = useState(false);
@@ -50,7 +52,11 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const typed = code.trim().toUpperCase();
-    if (!typed || !start) {
+    if (!typed) {
+      input.current?.focus();
+      return;
+    }
+    if (!start) {
       return;
     }
     setChecking(true);
@@ -69,7 +75,7 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
   if (applied) {
     return (
       <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-green-medium bg-green-light/50 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-green-medium bg-white px-3 py-2">
           <span className="flex min-w-0 items-center gap-2 text-sm text-green-dark">
             <BadgePercent className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0">
@@ -110,6 +116,7 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
         {t.question}
         <span className="flex gap-2">
           <input
+            ref={input}
             name="promo"
             value={code}
             onChange={(event) => {
@@ -124,7 +131,7 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
             aria-invalid={error ? true : undefined}
             className="h-12 min-w-0 flex-1 rounded-xl border border-dashed border-blue-medium/40 bg-white px-3 font-normal tracking-wide text-ink uppercase outline-none focus:border-blue-medium focus:ring-2 focus:ring-blue-light aria-invalid:border-red-500"
           />
-          <button type="submit" disabled={checking || !code.trim()} className={buttonClass("primary")}>
+          <button type="submit" disabled={checking} className={buttonClass("primary")}>
             {checking ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
             {checking ? t.checking : t.apply}
           </button>

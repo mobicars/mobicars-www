@@ -3,6 +3,8 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, CalendarRange, CarFront } from "lucide-react";
 
+import { AccountBox } from "@/components/reservation/account-box";
+import { BookingAccountProvider, type BookingAccount } from "@/components/reservation/booking-account";
 import { CompactSearch } from "@/components/reservation/compact-search";
 import { CustomerStep, type AccountPrefill } from "@/components/reservation/customer-step";
 import { EmptyState } from "@/components/reservation/empty-state";
@@ -26,7 +28,6 @@ import { reservationHref } from "@/i18n/routes";
 import { listServicePoints } from "@/lib/rentcarsoft";
 import { getAccountDetails, getSession } from "@/lib/auth/dal";
 import {
-  chosenExtras,
   listOfferCards,
   placeFeesFor,
   extensionHint,
@@ -206,6 +207,7 @@ async function SearchSection({
             <RememberSearch term={term} query={canonical} />
             <PickupTimeGuard search={result.search} hasCar={selected !== null} />
             <Suspense fallback={<OffersSkeleton />}>
+              <BookingAccountProvider account={bookingAccount(lang)}>
               <Offers
                 lang={lang}
                 search={result.search}
@@ -218,6 +220,7 @@ async function SearchSection({
                 trip={tripSummary(lang, result.search, places)}
                 places={places}
               />
+              </BookingAccountProvider>
             </Suspense>
           </>
         ) : result.status === "expired" ? (
@@ -334,6 +337,7 @@ async function Offers({
         return (
           <>
             <ReservationSteps current={3} />
+            <AccountBox variant="row" className="mb-6 lg:hidden" />
             {remember}
             <CustomerStep
               // Signing in or out on the form refreshes the page: start the form over with the new data.
@@ -342,7 +346,6 @@ async function Offers({
               searchQuery={searchQuery}
               car={car}
               protection={options.find((option) => option.id === chosen) ?? null}
-              extras={chosenExtras(selection, extrasView, getMessages(lang).quoteLines.item)}
               addonIds={addonIds}
               accessories={selectedAccessories(selection)}
               selectionQuery={selectionToQuery(selection)}
@@ -358,6 +361,7 @@ async function Offers({
       return (
         <>
           <ReservationSteps current={2} />
+          <AccountBox variant="row" className="mb-6 lg:hidden" />
           {remember}
           <ExtrasStep
             key={stepKey}
@@ -381,6 +385,7 @@ async function Offers({
     return (
       <>
         <ReservationSteps current={1} />
+        <AccountBox variant="row" className="mb-6 lg:hidden" />
         {remember}
         <ProtectionStep
           key={stepKey}
@@ -404,6 +409,7 @@ async function Offers({
   return (
     <>
       <ReservationSteps current={0} />
+      <AccountBox variant="row" className="mb-6 lg:hidden" />
       <CarStepHeading lang={lang} term={search.term} />
       <MonthlyHint lang={lang} search={search} />
       {lostCar ? (
@@ -425,6 +431,23 @@ async function Offers({
       />
     </>
   );
+}
+
+/** Who is signed in, for "Masz już mobikonto?" and the quotes; never fails, so it cannot take the offers down. */
+async function bookingAccount(lang: Lang): Promise<BookingAccount | null> {
+  const session = await getSession();
+  if (!session) {
+    return null;
+  }
+  const key = String(session.clientId);
+  try {
+    const { isCompany, text } = await getAccountDetails(lang);
+    const person = [text.firstName, text.lastName].filter(Boolean).join(" ");
+    return { key, name: (isCompany ? text.companyName || person : person) || null };
+  } catch {
+    // The last step reads the account again and deals with a missing or blocked one.
+    return { key, name: null };
+  }
 }
 
 /** The signed-in client's data for the last step; `null` for a guest. */

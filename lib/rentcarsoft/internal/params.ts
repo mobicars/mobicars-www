@@ -281,11 +281,13 @@ export function buildLoginBody(input: {
 export function buildPasswordRecoveryBody(input: {
   email: string;
   password?: string;
-}): { email: string; password?: string } {
+  /** The code from the recovery e-mail; RentCarSoft checks it when the password is set. */
+  token?: string;
+}): { email: string; password?: string; token?: string } {
   if (input.password === undefined) {
     return { email: input.email };
   }
-  return { email: input.email, password: input.password };
+  return { email: input.email, password: input.password, token: input.token };
 }
 
 export type ExtrasQueryInput = {

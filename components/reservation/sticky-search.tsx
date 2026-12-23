@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CalendarDays, MapPin, Search } from "lucide-react";
 
 import { buttonClass } from "@/components/ui/button";
+import { PendingIcon } from "@/components/ui/pending-icon";
 import { useMessages } from "@/i18n/messages-context";
 
 import { useClientOnlyValue } from "./use-client-only-value";
@@ -27,12 +28,15 @@ export function StickySearch({
   formId,
   place,
   dates,
+  opening,
   onEdit,
 }: {
   form: RefObject<HTMLFormElement | null>;
   formId: string;
   place: string;
   dates: string;
+  /** The search was sent and its page is on its way. */
+  opening: boolean;
   onEdit: () => void;
 }) {
   const texts = useMessages().search;
@@ -80,8 +84,8 @@ export function StickySearch({
           </span>
           <span className="sr-only">{texts.changeTrip}</span>
         </button>
-        <button type="submit" form={formId} className={buttonClass("primary", "sm", "shrink-0 px-4")}>
-          <Search className="size-4" aria-hidden />
+        <button type="submit" form={formId} aria-busy={opening || undefined} className={buttonClass("primary", "sm", "shrink-0 px-4")}>
+          <PendingIcon icon={Search} pending={opening} />
           {texts.submit}
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { accountHref, fleetHref, reservationHref } from "@/i18n/routes";
+import { fleetHref, reservationHref } from "@/i18n/routes";
 
 /**
  * Permanent redirects from URLs of the old site (`mobicars-pl`, production
@@ -17,7 +17,7 @@ import { accountHref, fleetHref, reservationHref } from "@/i18n/routes";
 export const LEGACY_REDIRECT_STATUS = 308;
 
 export type LegacyRedirect = {
-  /** Site path with the request's query string kept, e.g. `/pl/flota/toyota-yaris-1219?utm_source=x`. */
+  /** Site path with the request's query string kept, or the external client panel, e.g. `/pl/flota/toyota-yaris-1219?utm_source=x`. */
   destination: string;
   status: typeof LEGACY_REDIRECT_STATUS;
   /** Which rule matched, for logs and tests. */
@@ -30,6 +30,9 @@ type Rule = {
   pattern: RegExp;
   to: (match: RegExpExecArray) => string;
 };
+
+/** The client panel is a site of its own; this one has no sign-in pages, only the booking's dialog. */
+const CLIENT_PANEL = "https://panel.mobicars.pl";
 
 /**
  * Exact old paths, normalized like the request (lower case, decoded). Most
@@ -52,8 +55,8 @@ const EXACT: Readonly<Record<string, string>> = {
   "/cennik": "/pl/wynajem-na-dni",
   "/pl/cennik": "/pl/wynajem-na-dni",
 
-  // The customer panel moved from panel.mobicars.pl into the site.
-  "/panel_klienta": accountHref("pl", "login"),
+  // The client panel, as on the old site.
+  "/panel_klienta": CLIENT_PANEL,
 
   // Car sales: the old site rewrote these spellings to the same page.
   "/samochody-na-sprzedaż": "/pl/sprzedaz-samochodow",
@@ -108,6 +111,12 @@ const ROOT_BLOG_POSTS = [
 ];
 
 const RULES: readonly Rule[] = [
+  {
+    // Sign-in, registration and password pages this site had for a while, with everything below them.
+    id: "client-panel",
+    pattern: /^\/(?:(?:pl|de)\/konto|uk\/kabinet|(?:pl|en|de|uk)\/account)(?:\/.*)?$/,
+    to: () => CLIENT_PANEL,
+  },
   {
     id: "root-blog-post",
     pattern: new RegExp(`^(?:/pl)?/(${ROOT_BLOG_POSTS.join("|")})$`),
@@ -230,7 +239,8 @@ function promoCode(raw: string): string {
 
 function withQuery(target: string, search: string): string {
   const query = search.startsWith("?") ? search.slice(1) : search;
-  if (!query) {
+  // The panel is another site: nothing from the request goes there.
+  if (!query || target === CLIENT_PANEL) {
     return target;
   }
   return `${target}${target.includes("?") ? "&" : "?"}${query}`;

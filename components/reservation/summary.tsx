@@ -5,15 +5,16 @@ import Image from "next/image";
 import { Button, Dialog } from "react-aria-components";
 import { ChevronRight, CalendarDays, LoaderCircle, MapPin } from "lucide-react";
 
+import { AccountBox } from "@/components/reservation/account-box";
 import { AnimatedMoney } from "@/components/reservation/animated-money";
 import { DialogHeader, WidgetModal } from "@/components/reservation/dialog-parts";
-import { formatDayCount, formatMonths } from "@/components/reservation/format";
+import { formatDayCount, formatMoney, formatMonths } from "@/components/reservation/format";
 import { PromoCode } from "@/components/reservation/promo-code";
 import { QuoteLines, Spinner } from "@/components/reservation/quote-lines";
 import { useSearchUpdating } from "@/components/reservation/search-updating";
 import { ShareBooking } from "@/components/reservation/share-booking";
 import type { QuoteState } from "@/components/reservation/use-quote";
-import { BOTTOM_BAR, BOTTOM_BAR_LABEL, BOTTOM_BAR_ROW, BOTTOM_BAR_VALUE } from "@/components/ui/bottom-bar";
+import { BOTTOM_BAR } from "@/components/ui/bottom-bar";
 import { buttonClass } from "@/components/ui/button";
 import { fill } from "@/i18n/fill";
 import type { Lang } from "@/i18n/config";
@@ -44,6 +45,8 @@ export type TripSummary = {
 export type SummaryPrices = {
   lines: QuoteLineView[];
   total: number | null;
+  /** Paid on pick-up and given back; not in the total. */
+  deposit?: number | null;
   /** Monthly rental: the per-month and one-time parts of the quote. */
   monthly?: MonthlyQuote;
   /** Suffix after the total, e.g. "/ mies.". */
@@ -75,6 +78,8 @@ type SummaryProps = {
   action?: SummaryAction;
   /** Shows "Zmień" next to the car, like carfree.pl's "Edytuj". */
   onChangeCar?: () => void;
+  /** "Zmień" was pressed and the car list is on its way. */
+  changingCar?: boolean;
   /** The step's search query; with it the panel offers "Masz kod rabatowy?" once a car is chosen. */
   searchQuery?: string;
 };
@@ -84,6 +89,7 @@ export function quotePrices(state: QuoteState): SummaryPrices {
   return {
     lines: state.quote?.lines ?? [],
     total: state.quote?.total ?? null,
+    deposit: state.quote?.deposit,
     monthly: state.quote?.monthly,
     loading: state.loading,
     failed: state.failed,
@@ -92,7 +98,7 @@ export function quotePrices(state: QuoteState): SummaryPrices {
   };
 }
 
-export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQuery }: SummaryProps) {
+export function SummaryPanel({ trip, car, prices, action, onChangeCar, changingCar, searchQuery }: SummaryProps) {
   const t = useMessages().summary;
   // A new quote on its way, or the search itself reloading after a change of dates or place.
   const searchUpdating = useSearchUpdating();
@@ -102,14 +108,16 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQue
   return (
     <aside aria-label={t.title} aria-busy={loading} className="hidden lg:block">
       {/* Under the sticky header, whatever its height (`--site-header`), following it as its top bar hides and comes back. */}
-      <div className="sticky top-[calc(var(--site-header,5rem)+1rem)] flex flex-col gap-4 rounded-card bg-white p-5 ring-1 ring-line transition-[top] duration-300 ease-in-out motion-reduce:transition-none">
+      <div className="sticky top-[calc(var(--site-header,5rem)+1rem)] flex flex-col gap-4 transition-[top] duration-300 ease-in-out motion-reduce:transition-none">
+      <AccountBox variant="panel" />
+      <div className="flex flex-col gap-4 rounded-card bg-white p-5 ring-1 ring-line">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-blue-dark">{t.title}</h2>
           {car ? <ShareBooking car={car.name} variant="text" /> : null}
         </div>
 
         {car ? (
-          <CarBlock car={car} onChangeCar={onChangeCar} />
+          <CarBlock car={car} onChangeCar={onChangeCar} changing={changingCar} />
         ) : (
           <>
             <TripList trip={trip} />
@@ -118,13 +126,14 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQue
         )}
 
         {car && searchQuery !== undefined ? (
-          <div className="border-t border-muted-light pt-4">
+          <div className="rounded-xl bg-blue-light p-4">
             <PromoCode searchQuery={searchQuery} />
           </div>
         ) : null}
         {car && prices ? <PriceSummary car={car} prices={prices} onDetails={() => setDetails(true)} /> : null}
 
         {action ? <ActionButton action={action} disabled={disabled} busy={loading} className="w-full" /> : null}
+      </div>
       </div>
       {car && prices ? (
         <PriceDetails
@@ -142,7 +151,7 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, searchQue
 }
 
 /** The photo on the left, the name, class and "Zmień" beside it; in the panel and in "Szczegóły ceny". */
-function CarBlock({ car, onChangeCar }: { car: OfferCard; onChangeCar?: () => void }) {
+function CarBlock({ car, onChangeCar, changing }: { car: OfferCard; onChangeCar?: () => void; changing?: boolean }) {
   const t = useMessages().summary;
   return (
     <div className="flex items-center gap-3">
@@ -158,12 +167,33 @@ function CarBlock({ car, onChangeCar }: { car: OfferCard; onChangeCar?: () => vo
           <button
             type="button"
             onClick={onChangeCar}
-            className="mt-2 cursor-pointer rounded-full border border-blue-dark/20 px-3 py-1 text-xs font-semibold text-blue-dark transition-colors duration-200 ease-out hover:border-blue-medium hover:text-blue-medium motion-reduce:transition-none"
+            aria-busy={changing || undefined}
+            className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-blue-dark/20 px-3 py-1 text-xs font-semibold text-blue-dark transition-colors duration-200 ease-out hover:border-blue-medium hover:text-blue-medium motion-reduce:transition-none"
           >
             {t.change}
+            {changing ? <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
           </button>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** The chosen car on the protection and extras steps below `lg`, where the side panel with it is hidden. */
+export function MobileCarCard({
+  car,
+  onChangeCar,
+  changing,
+  className = "",
+}: {
+  car: OfferCard;
+  onChangeCar: () => void;
+  changing: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`rounded-card bg-white p-4 ring-1 ring-line lg:hidden ${className}`}>
+      <CarBlock car={car} onChangeCar={onChangeCar} changing={changing} />
     </div>
   );
 }
@@ -254,7 +284,9 @@ function PriceDetails({
   actionDisabled: boolean;
 }) {
   const searchUpdating = useSearchUpdating();
-  const t = useMessages().summary;
+  const messages = useMessages();
+  const t = messages.summary;
+  const lang = useLang();
   const titleId = useId();
   return (
     <WidgetModal
@@ -269,6 +301,12 @@ function PriceDetails({
             <CarBlock car={car} />
           </div>
           <PriceLines prices={prices} />
+          {prices.deposit && !prices.failed ? (
+            <p className="-mt-2 flex items-baseline justify-between gap-3 text-sm text-blue-dark/80">
+              {messages.details.deposit}
+              <span className="font-semibold text-blue-dark">{formatMoney(lang, prices.deposit)}</span>
+            </p>
+          ) : null}
           {trip ? (
             <section className="flex flex-col gap-3 border-t border-muted-light pt-4">
               <h3 className="text-sm font-semibold text-blue-dark">{t.tripTitle}</h3>
@@ -345,7 +383,10 @@ export function PriceLines({ prices }: { prices: SummaryPrices }) {
   );
 }
 
-/** Bottom bar below `lg`. Hidden until there is a car and an action. */
+/**
+ * Bottom bar below `lg`: "Szczegóły ceny" and the price in one line, then sharing and the full-width button
+ * (all in one line from `sm`). Hidden until there is a car and an action.
+ */
 export function MobileSummaryBar({
   car,
   prices,
@@ -365,49 +406,58 @@ export function MobileSummaryBar({
   const canShowDetails = prices && !prices.failed && prices.lines.length > 0;
   const disabled = !actionable(action) || loading;
   const hint = disabled && !loading && action.hint ? action.hint : null;
+  const period = prices ? periodLabel(lang, car, prices, t.forPeriod) : null;
   return (
     <div
       aria-busy={loading}
       // `globals.css` keeps room for this bar at the end of the page, so it never covers the footer.
-      data-mobile-summary-bar
+      data-mobile-summary-bar="tall"
       className={`${BOTTOM_BAR} lg:hidden`}
     >
-      <div className={BOTTOM_BAR_ROW}>
-        <div className="min-w-0">
-          <p className={`${BOTTOM_BAR_LABEL} line-clamp-1!`}>{fill(t.carOrSimilar, { name: car.name })}</p>
-          <p className={`flex h-7 items-center ${BOTTOM_BAR_VALUE}`}>
-            {prices?.failed ? (
-              <span className="text-xs font-semibold text-red-700">{t.noPrice}</span>
-            ) : prices?.total == null ? (
-              <Spinner label={t.calculating} />
-            ) : (
-              <>
-                {/* Monthly rental: the bar leads with the monthly amount, the figure people compare. */}
-                <AnimatedMoney
-                  id={prices.monthly ? "summary-per-month" : "summary-total"}
-                  value={prices.monthly ? prices.monthly.perMonth : prices.total}
-                  lang={lang}
-                  pending={loading}
-                  pendingLabel={t.calculating}
-                />
-                {prices.monthly || prices.totalSuffix ? (
-                  <span className="text-xs font-semibold"> {prices.monthly ? messages.quoteLines.perMonth : prices.totalSuffix}</span>
-                ) : null}
-              </>
-            )}
-          </p>
+      <div className="mx-auto flex max-w-page flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-6">
+        <div className="flex min-h-7 flex-1 items-center justify-between gap-3">
           {canShowDetails ? (
             <Button
               onPress={() => setDetails(true)}
-              className="cursor-pointer rounded text-xxs font-semibold text-blue-medium underline underline-offset-2 outline-none data-focus-visible:ring-2 data-focus-visible:ring-blue-medium"
+              className="shrink-0 cursor-pointer rounded text-sm font-semibold whitespace-nowrap text-blue-medium underline underline-offset-4 outline-none data-focus-visible:ring-2 data-focus-visible:ring-blue-medium"
             >
               {t.priceDetails}
             </Button>
           ) : null}
+          <p className="ml-auto flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
+            {prices?.failed ? (
+              <span className="text-sm font-semibold text-red-700">{t.noPrice}</span>
+            ) : prices?.total == null ? (
+              <Spinner label={t.calculating} />
+            ) : (
+              <>
+                {/* Monthly rental: the bar leads with the monthly amount, the figure people compare, so no "za 3 miesiące" beside it. */}
+                {period && !prices.monthly ? <span className="text-sm whitespace-nowrap text-blue-dark/80">{period}</span> : null}
+                <span className="text-xl leading-tight font-bold whitespace-nowrap text-blue-dark">
+                  <AnimatedMoney
+                    id={prices.monthly ? "summary-per-month" : "summary-total"}
+                    value={prices.monthly ? prices.monthly.perMonth : prices.total}
+                    lang={lang}
+                    pending={loading}
+                    pendingLabel={t.calculating}
+                  />
+                  {prices.monthly || prices.totalSuffix ? (
+                    <span className="text-xs font-semibold"> {prices.monthly ? messages.quoteLines.perMonth : prices.totalSuffix}</span>
+                  ) : null}
+                </span>
+              </>
+            )}
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center gap-2">
           <ShareBooking car={car.name} variant="icon" />
-          <ActionButton action={action} disabled={disabled} busy={loading} hintId={hint ? hintId : undefined} />
+          <ActionButton
+            action={action}
+            disabled={disabled}
+            busy={loading}
+            className="min-w-0 flex-1 sm:min-w-44"
+            hintId={hint ? hintId : undefined}
+          />
         </div>
       </div>
       {/* Why the button is grey, under the whole bar: beside the button it squeezed the price into a narrow column. */}

@@ -61,7 +61,6 @@
   "account": {
     "login": {
       "title": "Zaloguj się",
-      "intro": "Panel klienta MobiCars: rezerwacje, płatności i dane konta.",
       "email": "E-mail",
       "password": "Hasło",
       "showPassword": "Pokaż hasło",
@@ -70,97 +69,15 @@
       "submitting": "Logowanie…",
       "errors": {
         "invalid": "Nieprawidłowy e-mail lub hasło.",
-        "reset_pending": "Dla tego konta rozpoczęto odzyskiwanie hasła. Dokończ je kodem z e-maila.",
         "banned": "Logowanie do tego konta jest zablokowane. Skontaktuj się z biurem MobiCars.",
         "rate_limited": "Zbyt wiele prób logowania. Spróbuj ponownie za 15 minut.",
         "unavailable": "Logowanie jest chwilowo niedostępne. Spróbuj ponownie za chwilę."
       }
     },
-    "nav": {
-      "label": "Panel klienta",
-      "overview": "Przegląd",
-      "reservations": "Rezerwacje",
-      "details": "Moje dane",
-      "security": "Bezpieczeństwo",
-      "newReservation": "Nowa rezerwacja",
-      "backHome": "Powrót na stronę główną",
-      "logout": "Wyloguj się"
-    },
-    "overview": {
-      "title": "Moje konto",
-      "intro": "Twoje rezerwacje, płatności i dane w jednym miejscu.",
-      "details": "Twoje dane",
-      "editDetails": "Zmień dane",
-      "clientNumber": "Numer klienta",
-      "name": "Imię i nazwisko",
-      "company": "Firma",
-      "email": "E-mail",
-      "phone": "Telefon",
-      "lastLogin": "Ostatnie logowanie",
-      "nextReservation": "Najbliższa rezerwacja",
-      "currentReservation": "Trwający wynajem",
-      "noUpcoming": "Nie masz zaplanowanych rezerwacji.",
-      "bookCar": "Zarezerwuj auto",
-      "toPay": "Do zapłaty",
-      "nothingToPay": "Wszystko opłacone.",
-      "allReservations": "Wszystkie rezerwacje",
-      "greeting": "Witaj, {name}",
-      "greetingAnonymous": "Witaj",
-      "toPayCount": {
-        "one": "1 rezerwacja czeka na płatność",
-        "few": "Rezerwacje czekające na płatność: {count}",
-        "many": "Rezerwacje czekające na płatność: {count}",
-        "other": "Rezerwacje czekające na płatność: {count}"
-      }
-    },
-    "reservations": {
-      "title": "Rezerwacje",
-      "intro": "Nadchodzące wynajmy i historia Twoich rezerwacji.",
-      "upcoming": "Nadchodzące i trwające",
-      "history": "Historia",
-      "emptyUpcoming": "Brak nadchodzących rezerwacji.",
-      "emptyHistory": "Brak wcześniejszych rezerwacji.",
-      "details": "Szczegóły",
-      "back": "Wszystkie rezerwacje",
-      "number": "Numer rezerwacji",
-      "createdAt": "Utworzona",
-      "pickUp": "Odbiór",
-      "return": "Zwrot",
-      "pickupCode": "Kod odbioru",
-      "car": "Samochód",
-      "carFallback": "Samochód z floty MobiCars",
-      "longTerm": "Wynajem długoterminowy",
-      "payment": "Płatność",
-      "amountDue": "Należność",
-      "totalPaid": "Wpłacono",
-      "remainingToPay": "Pozostało do zapłaty",
-      "deposit": "Kaucja",
-      "paid": "Opłacona",
-      "unpaid": "Do zapłaty",
-      "mileage": "Limit kilometrów",
-      "mileageUnlimited": "Bez limitu kilometrów",
-      "extraKm": "Każdy dodatkowy kilometr",
-      "extras": "Dodatki i akcesoria",
-      "comment": "Twój komentarz",
-      "manager": "Twój opiekun",
-      "notFoundTitle": "Nie znaleziono rezerwacji",
-      "notFoundText": "Ta rezerwacja nie istnieje albo nie należy do Twojego konta.",
-      "mileagePerDay": "{value} km / dobę",
-      "mileageTotal": "łącznie {value} km"
-    },
-    "loading": "Wczytywanie…",
-    "reservationHelp": {
-      "title": "Zmiana lub anulowanie",
-      "text": "Żeby zmienić albo odwołać rezerwację, skontaktuj się z nami.",
-      "cancel": "Odwołanie ponad 72 godziny przed odbiorem: zwracamy wszystkie wpłaty. Później zaliczka przepada.",
-      "extend": "Chcesz przedłużyć wynajem? Daj nam znać co najmniej 12 godzin przed końcem najmu."
-    }
+    "greeting": "Witaj, {name}",
+    "greetingAnonymous": "Witaj"
   },
   "auth": {
-    "tabs": {
-      "login": "Zaloguj się",
-      "register": "Załóż konto"
-    },
     "phone": {
       "chooseCountry": "Wybierz kraj",
       "search": "Szukaj kraju",
@@ -183,16 +100,6 @@
       "unavailable": "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
       "saving": "Zapisywanie…"
     },
-    "security": {
-      "title": "Bezpieczeństwo",
-      "intro": "Zarządzaj hasłem do panelu klienta.",
-      "changeTitle": "Zmień hasło",
-      "current": "Obecne hasło",
-      "submit": "Zapisz nowe hasło",
-      "done": "Hasło zostało zmienione.",
-      "wrong_current": "Obecne hasło jest nieprawidłowe.",
-      "same": "Nowe hasło musi się różnić od obecnego."
-    },
     "forgot": {
       "title": "Odzyskaj hasło",
       "intro": "Podaj adres e-mail konta. Wyślemy na niego kod do ustawienia nowego hasła.",
@@ -201,44 +108,17 @@
       "invalid_email": "Podaj poprawny adres e-mail."
     },
     "code": {
-      "title": "Wpisz kod z e-maila",
+      "title": "Ustaw nowe hasło",
       "label": "Kod",
-      "next": "Dalej",
-      "checking": "Sprawdzanie…",
       "spam": "Nie widzisz wiadomości? Sprawdź folder spam.",
       "notReceived": "Kod nie dotarł?",
       "resend": "Wyślij ponownie",
       "resent": "Wysłaliśmy nowy kod. Poprzedni może już nie działać.",
-      "invalid_code": "Kod jest nieprawidłowy.",
-      "no_pending": "Ten kod wygasł albo został już użyty. Wyślij nowy.",
-      "passwordTitle": "Ustaw nowe hasło",
-      "passwordIntro": "Kod jest poprawny. Ustaw nowe hasło do konta.",
+      "invalid_code": "Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.",
       "submit": "Ustaw hasło i zaloguj się",
       "close": "Zamknij",
-      "pendingNotice": "Dla tego konta rozpoczęto odzyskiwanie hasła. Dokończ je kodem z e-maila.",
-      "finish": "Wpisz kod",
       "intro": "Jeśli konto z adresem {email} istnieje, wysłaliśmy na nie kod do zmiany hasła.",
       "resendIn": "Wyślij ponownie za {seconds} s"
-    },
-    "register": {
-      "title": "Załóż konto",
-      "intro": "Szybsze rezerwacje i dostęp do historii wynajmów.",
-      "private": "Osoba prywatna",
-      "company": "Firma",
-      "firstName": "Imię",
-      "lastName": "Nazwisko",
-      "email": "E-mail",
-      "phone": "Telefon",
-      "companyName": "Nazwa firmy",
-      "vatNumber": "NIP",
-      "terms": "Akceptuję regulamin wypożyczalni i politykę prywatności MobiCars.",
-      "submit": "Załóż konto",
-      "haveAccount": "Masz już konto?",
-      "missing": "Uzupełnij zaznaczone pola.",
-      "invalid_email": "Podaj poprawny adres e-mail.",
-      "invalid_phone": "Podaj poprawny numer telefonu.",
-      "invalid_vat": "Podaj poprawny NIP.",
-      "exists": "Konto z tym adresem e-mail już istnieje. Zaloguj się albo odzyskaj hasło."
     },
     "company": {
       "street": "Adres firmy (ulica i numer)",
@@ -254,53 +134,6 @@
       "invalid": "Wykaz VAT nie rozpoznał tego NIP – sprawdź go albo uzupełnij dane ręcznie.",
       "limit": "Wykaz VAT chwilowo nie przyjmuje kolejnych zapytań – uzupełnij dane ręcznie.",
       "error": "Nie udało się połączyć z wykazem VAT – uzupełnij dane ręcznie."
-    }
-  },
-  "accountDetails": {
-    "title": "Moje dane",
-    "intro": "Dane używane w rezerwacjach i na dokumentach.",
-    "personal": "Dane osobowe",
-    "address": "Adres",
-    "company": "Dane firmy",
-    "preferences": "Ustawienia",
-    "email": "E-mail",
-    "emailNote": "To adres logowania. Aby go zmienić, skontaktuj się z biurem MobiCars.",
-    "fields": {
-      "firstName": "Imię",
-      "lastName": "Nazwisko",
-      "phone": "Telefon",
-      "homeAddress": "Ulica i numer",
-      "postalCode": "Kod pocztowy",
-      "city": "Miejscowość",
-      "country": "Kraj",
-      "companyName": "Nazwa firmy",
-      "vatNumber": "NIP",
-      "companyAddress": "Adres firmy",
-      "companyPostalCode": "Kod pocztowy firmy",
-      "companyCity": "Miejscowość firmy"
-    },
-    "consents": {
-      "reservationTransferConsent": {
-        "label": "Zgoda na przekazanie rezerwacji",
-        "hint": "Gdy w wybranym terminie zabraknie auta, rezerwację może zrealizować partner MobiCars."
-      },
-      "collectiveInvoices": {
-        "label": "Faktury zbiorcze",
-        "hint": "Jedna faktura za kilka wynajmów w okresie rozliczeniowym."
-      }
-    },
-    "required": "Pole wymagane",
-    "submit": "Zapisz zmiany",
-    "saving": "Zapisywanie…",
-    "saved": "Zmiany zostały zapisane.",
-    "nothingChanged": "Nie wprowadzono zmian.",
-    "errors": {
-      "missing": "Uzupełnij wymagane pola.",
-      "invalid_phone": "Podaj poprawny numer telefonu.",
-      "invalid_vat": "Podaj poprawny NIP.",
-      "not_saved": "Nie udało się zapisać zmian. Spróbuj ponownie albo skontaktuj się z biurem.",
-      "rate_limited": "Zbyt wiele zmian w krótkim czasie. Spróbuj ponownie za 15 minut.",
-      "unavailable": "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę."
     }
   },
   "quoteLines": {
@@ -670,7 +503,6 @@
     "returnAt": "Zwrot: {place}",
     "dates": "Termin",
     "orSimilar": "lub podobny · {segment}",
-    "carOrSimilar": "{name} lub podobny",
     "change": "Zmień",
     "chooseCar": "Wybierz samochód z listy.",
     "expired": "Ten termin odbioru jest już niedostępny. Zmień datę odbioru u góry strony.",
@@ -824,9 +656,7 @@
     }
   },
   "details": {
-    "reviewTitle": "Podsumowanie rezerwacji",
     "backToExtras": "Wróć do dodatków",
-    "reviewLabel": "Twój wybór",
     "trip": "Odbiór i zwrot",
     "pickup": "Odbiór",
     "return": "Zwrot",
@@ -836,8 +666,6 @@
     "noProtection": "Bez pakietu ochrony",
     "extras": "Dodatki",
     "noExtras": "Bez dodatków",
-    "change": "Zmień",
-    "changeLabel": "Zmień: {title}",
     "deposit": "Kaucja",
     "title": "Twoje dane",
     "description": "Wpisz dane kierowcy. Masz konto? Zaloguj się, a uzupełnimy je za Ciebie.",
@@ -878,6 +706,8 @@
     "signedInAs": "Rezerwujesz jako {email}. Rodzaj klienta, imię, nazwisko i e-mail pochodzą z Twojego konta; numer telefonu możesz zmienić dla tej rezerwacji.",
     "logout": "Wyloguj",
     "haveAccount": "Mam już {mobi}konto.",
+    "accountQuestion": "Masz już {mobi}konto?",
+    "accountName": "{mobi}konto",
     "loginPrompt": "Zaloguj się, a dane uzupełnimy za Ciebie.",
     "errors": {
       "required": "Uzupełnij to pole.",

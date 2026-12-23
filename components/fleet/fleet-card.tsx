@@ -72,16 +72,19 @@ export function FleetCard({
               <span className="sr-only">{t.noPhoto}</span>
             </div>
           )}
-          <div className={`${PRODUCT_BADGES} ${compact ? "max-sm:top-2 max-sm:left-2 max-sm:[&>span:nth-child(n+2)]:hidden" : ""}`}>
+          <div className={`${PRODUCT_BADGES} ${compact ? "max-sm:top-2 max-sm:left-2" : ""}`}>
             {car.promotion ? (
               <ProductBadge icon={BadgePercent} tone="promo">
                 {t.promotion}
               </ProductBadge>
             ) : null}
             {car.popular ? (
-              <ProductBadge icon={Star} tone="plain">
-                {t.popular}
-              </ProductBadge>
+              // The compact card's photo is too small for it on a phone: it would cover the car.
+              <span className={compact ? "max-sm:hidden" : "contents"}>
+                <ProductBadge icon={Star} tone="plain">
+                  {t.popular}
+                </ProductBadge>
+              </span>
             ) : null}
           </div>
         </div>

@@ -61,7 +61,6 @@
   "account": {
     "login": {
       "title": "Sign in",
-      "intro": "MobiCars customer panel: bookings, payments and account details.",
       "email": "Email",
       "password": "Password",
       "showPassword": "Show password",
@@ -70,97 +69,15 @@
       "submitting": "Signing in…",
       "errors": {
         "invalid": "Incorrect email or password.",
-        "reset_pending": "A password reset was started for this account. Finish it with the code from the email.",
         "banned": "Sign-in to this account is blocked. Please contact the MobiCars office.",
         "rate_limited": "Too many sign-in attempts. Try again in 15 minutes.",
         "unavailable": "Sign-in is temporarily unavailable. Please try again shortly."
       }
     },
-    "nav": {
-      "label": "Customer panel",
-      "overview": "Overview",
-      "reservations": "Bookings",
-      "details": "My details",
-      "security": "Security",
-      "newReservation": "New booking",
-      "backHome": "Back to the home page",
-      "logout": "Sign out"
-    },
-    "overview": {
-      "title": "My account",
-      "intro": "Your bookings, payments and details in one place.",
-      "details": "Your details",
-      "editDetails": "Edit details",
-      "clientNumber": "Customer number",
-      "name": "Name",
-      "company": "Company",
-      "email": "Email",
-      "phone": "Phone",
-      "lastLogin": "Last sign-in",
-      "nextReservation": "Next booking",
-      "currentReservation": "Current rental",
-      "noUpcoming": "You have no upcoming bookings.",
-      "bookCar": "Book a car",
-      "toPay": "To pay",
-      "nothingToPay": "Everything is paid.",
-      "allReservations": "All bookings",
-      "greeting": "Hello, {name}",
-      "greetingAnonymous": "Hello",
-      "toPayCount": {
-        "one": "1 booking awaits payment",
-        "few": "{count} bookings await payment",
-        "many": "{count} bookings await payment",
-        "other": "{count} bookings await payment"
-      }
-    },
-    "reservations": {
-      "title": "Bookings",
-      "intro": "Upcoming rentals and your booking history.",
-      "upcoming": "Upcoming and current",
-      "history": "History",
-      "emptyUpcoming": "No upcoming bookings.",
-      "emptyHistory": "No past bookings.",
-      "details": "Details",
-      "back": "All bookings",
-      "number": "Booking number",
-      "createdAt": "Created",
-      "pickUp": "Pick-up",
-      "return": "Return",
-      "pickupCode": "Pick-up code",
-      "car": "Car",
-      "carFallback": "A car from the MobiCars fleet",
-      "longTerm": "Long-term rental",
-      "payment": "Payment",
-      "amountDue": "Amount due",
-      "totalPaid": "Paid",
-      "remainingToPay": "Left to pay",
-      "deposit": "Security deposit",
-      "paid": "Paid",
-      "unpaid": "To pay",
-      "mileage": "Mileage limit",
-      "mileageUnlimited": "Unlimited mileage",
-      "extraKm": "Each extra kilometre",
-      "extras": "Extras and accessories",
-      "comment": "Your comment",
-      "manager": "Your account manager",
-      "notFoundTitle": "Booking not found",
-      "notFoundText": "This booking does not exist or does not belong to your account.",
-      "mileagePerDay": "{value} km / day",
-      "mileageTotal": "{value} km in total"
-    },
-    "loading": "Loading…",
-    "reservationHelp": {
-      "title": "Change or cancel",
-      "text": "To change or cancel your booking, contact us.",
-      "cancel": "Cancel more than 72 hours before pickup and we refund everything you paid. After that the advance payment is not refunded.",
-      "extend": "Want to extend your rental? Let us know at least 12 hours before it ends."
-    }
+    "greeting": "Hello, {name}",
+    "greetingAnonymous": "Hello"
   },
   "auth": {
-    "tabs": {
-      "login": "Sign in",
-      "register": "Create account"
-    },
     "phone": {
       "chooseCountry": "Choose a country",
       "search": "Search country",
@@ -183,16 +100,6 @@
       "unavailable": "The service is temporarily unavailable. Please try again shortly.",
       "saving": "Saving…"
     },
-    "security": {
-      "title": "Security",
-      "intro": "Manage the password of your customer panel.",
-      "changeTitle": "Change password",
-      "current": "Current password",
-      "submit": "Save new password",
-      "done": "Your password has been changed.",
-      "wrong_current": "The current password is incorrect.",
-      "same": "The new password must differ from the current one."
-    },
     "forgot": {
       "title": "Reset your password",
       "intro": "Enter your account email. We will send you a code to set a new password.",
@@ -201,44 +108,17 @@
       "invalid_email": "Enter a valid email address."
     },
     "code": {
-      "title": "Enter the code from the email",
+      "title": "Set a new password",
       "label": "Code",
-      "next": "Continue",
-      "checking": "Checking…",
       "spam": "No message? Check your spam folder.",
       "notReceived": "Didn’t get the code?",
       "resend": "Send again",
       "resent": "We have sent a new code. The previous one may no longer work.",
-      "invalid_code": "The code is incorrect.",
-      "no_pending": "This code has expired or was already used. Send a new one.",
-      "passwordTitle": "Set a new password",
-      "passwordIntro": "The code is correct. Set a new password for your account.",
+      "invalid_code": "The code is incorrect or has expired. Check it or send a new one.",
       "submit": "Set password and sign in",
       "close": "Close",
-      "pendingNotice": "A password reset was started for this account. Finish it with the code from the email.",
-      "finish": "Enter code",
       "intro": "If an account with {email} exists, we have sent it a code to reset the password.",
       "resendIn": "Send again in {seconds} s"
-    },
-    "register": {
-      "title": "Create an account",
-      "intro": "Faster bookings and your rental history in one place.",
-      "private": "Private person",
-      "company": "Company",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "email": "Email",
-      "phone": "Phone",
-      "companyName": "Company name",
-      "vatNumber": "VAT number (NIP)",
-      "terms": "I accept the MobiCars rental terms and privacy policy.",
-      "submit": "Create account",
-      "haveAccount": "Already have an account?",
-      "missing": "Fill in the marked fields.",
-      "invalid_email": "Enter a valid email address.",
-      "invalid_phone": "Enter a valid phone number.",
-      "invalid_vat": "Enter a valid VAT number.",
-      "exists": "An account with this email already exists. Sign in or reset your password."
     },
     "company": {
       "street": "Company address (street and number)",
@@ -254,53 +134,6 @@
       "invalid": "The VAT register didn't recognise this tax number – check it or fill in the details yourself.",
       "limit": "The VAT register isn't taking more searches right now – please fill in the details yourself.",
       "error": "We couldn't connect to the VAT register – please fill in the details yourself."
-    }
-  },
-  "accountDetails": {
-    "title": "My details",
-    "intro": "Details used in your bookings and on documents.",
-    "personal": "Personal details",
-    "address": "Address",
-    "company": "Company details",
-    "preferences": "Preferences",
-    "email": "Email",
-    "emailNote": "This is your sign-in address. To change it, please contact the MobiCars office.",
-    "fields": {
-      "firstName": "First name",
-      "lastName": "Last name",
-      "phone": "Phone",
-      "homeAddress": "Street and number",
-      "postalCode": "Postal code",
-      "city": "City",
-      "country": "Country",
-      "companyName": "Company name",
-      "vatNumber": "VAT number (NIP)",
-      "companyAddress": "Company address",
-      "companyPostalCode": "Company postal code",
-      "companyCity": "Company city"
-    },
-    "consents": {
-      "reservationTransferConsent": {
-        "label": "Consent to transfer the booking",
-        "hint": "If no car is available on your dates, a MobiCars partner may fulfil the booking."
-      },
-      "collectiveInvoices": {
-        "label": "Collective invoices",
-        "hint": "One invoice for several rentals in a billing period."
-      }
-    },
-    "required": "Required",
-    "submit": "Save changes",
-    "saving": "Saving…",
-    "saved": "Your changes have been saved.",
-    "nothingChanged": "Nothing was changed.",
-    "errors": {
-      "missing": "Fill in the required fields.",
-      "invalid_phone": "Enter a valid phone number.",
-      "invalid_vat": "Enter a valid VAT number.",
-      "not_saved": "Your changes could not be saved. Try again or contact the office.",
-      "rate_limited": "Too many changes in a short time. Try again in 15 minutes.",
-      "unavailable": "The service is temporarily unavailable. Please try again shortly."
     }
   },
   "quoteLines": {
@@ -670,7 +503,6 @@
     "returnAt": "Return: {place}",
     "dates": "Dates",
     "orSimilar": "or similar · {segment}",
-    "carOrSimilar": "{name} or similar",
     "change": "Change",
     "chooseCar": "Choose a car from the list.",
     "expired": "This pickup time is no longer available. Change the pickup date at the top of the page.",
@@ -824,9 +656,7 @@
     }
   },
   "details": {
-    "reviewTitle": "Reservation summary",
     "backToExtras": "Back to extras",
-    "reviewLabel": "Your choice",
     "trip": "Pickup and return",
     "pickup": "Pickup",
     "return": "Return",
@@ -836,8 +666,6 @@
     "noProtection": "No protection package",
     "extras": "Extras",
     "noExtras": "No extras",
-    "change": "Change",
-    "changeLabel": "Change: {title}",
     "deposit": "Security deposit",
     "title": "Your details",
     "description": "Enter the driver's details. Have an account? Sign in and we'll fill them in.",
@@ -878,6 +706,8 @@
     "signedInAs": "You are booking as {email}. Customer type, name and e-mail come from your account; you can change the phone number for this reservation.",
     "logout": "Log out",
     "haveAccount": "I already have a {mobi}account.",
+    "accountQuestion": "Already have a {mobi}account?",
+    "accountName": "{mobi}account",
     "loginPrompt": "Log in and we will fill in your details for you.",
     "errors": {
       "required": "Please fill in this field.",

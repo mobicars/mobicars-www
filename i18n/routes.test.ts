@@ -1,62 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loginPath, safeReturnPath } from "../lib/auth/paths";
 import {
-  accountHref,
   fleetHref,
   reservationHref,
-  resolveAccountPath,
   resolveFleetPath,
   resolveReservationPath,
   switchLangHref,
 } from "./routes";
-
-describe("account routes", () => {
-  it("builds localized public URLs", () => {
-    assert.equal(accountHref("pl"), "/pl/konto");
-    assert.equal(accountHref("pl", "register"), "/pl/konto/rejestracja");
-    assert.equal(accountHref("en", "register"), "/en/account/register");
-    assert.equal(loginPath("pl", "/pl/konto"), "/pl/konto/logowanie?next=%2Fpl%2Fkonto");
-  });
-
-  it("rewrites Polish URLs to the English app folders", () => {
-    assert.deepEqual(resolveAccountPath("pl", "/pl/konto/rejestracja"), {
-      canonical: "/pl/konto/rejestracja",
-      internal: "/pl/account/register",
-      page: "register",
-      isPublic: true,
-      isGuestOnly: true,
-    });
-    assert.equal(resolveAccountPath("en", "/en/account")?.internal, "/en/account");
-  });
-
-  it("points mixed or internal spellings at the canonical URL", () => {
-    assert.equal(resolveAccountPath("pl", "/pl/account/login")?.canonical, "/pl/konto/logowanie");
-    assert.equal(resolveAccountPath("pl", "/pl/konto/login")?.canonical, "/pl/konto/logowanie");
-    // The old panel's overview: the panel is external, the root signs in.
-    assert.equal(resolveAccountPath("pl", "/pl/konto")?.canonical, "/pl/konto/logowanie");
-    assert.equal(resolveAccountPath("pl", "/pl/konto/rezerwacje")?.page, null);
-    assert.equal(resolveAccountPath("en", "/en/konto")?.canonical, undefined);
-  });
-
-  it("marks sign-in and unknown pages as public", () => {
-    assert.equal(resolveAccountPath("pl", "/pl/konto/logowanie")?.isPublic, true);
-    assert.equal(resolveAccountPath("en", "/en/account/forgot-password")?.isPublic, true);
-    assert.equal(resolveAccountPath("pl", "/pl/konto")?.isPublic, false);
-    // Unknown pages (the old panel's too) answer 404 without a sign-in first.
-    assert.equal(resolveAccountPath("pl", "/pl/konto/cokolwiek")?.isPublic, true);
-    assert.equal(resolveAccountPath("pl", "/pl/oferta"), null);
-  });
-
-  it("sends signed-in clients away from sign-in pages only", () => {
-    assert.equal(resolveAccountPath("pl", "/pl/konto/logowanie")?.isGuestOnly, true);
-    assert.equal(resolveAccountPath("en", "/en/account/register")?.isGuestOnly, true);
-    assert.equal(resolveAccountPath("pl", "/pl/konto/sesja")?.isGuestOnly, false);
-    assert.equal(resolveAccountPath("pl", "/pl/konto/sesja")?.isPublic, true);
-    assert.equal(resolveAccountPath("pl", "/pl/konto")?.isGuestOnly, false);
-  });
-});
 
 describe("reservation routes", () => {
   it("builds one localized URL per term, with the search query", () => {
@@ -87,14 +38,13 @@ describe("reservation routes", () => {
     assert.equal(resolveReservationPath("pl", "/pl/konto"), null);
   });
 
-  it("resolves the thank-you page, which is no return target", () => {
+  it("resolves the thank-you page", () => {
     assert.deepEqual(resolveReservationPath("pl", "/pl/rezerwacja/potwierdzenie"), {
       canonical: "/pl/rezerwacja/potwierdzenie",
       internal: "/pl/reservation/confirmation",
       term: null,
     });
     assert.equal(resolveReservationPath("pl", "/pl/reservation/confirmation")?.canonical, "/pl/rezerwacja/potwierdzenie");
-    assert.equal(safeReturnPath("pl", "/pl/rezerwacja/potwierdzenie"), "/pl");
   });
 
   it("leaves unknown pages to the 404", () => {
@@ -103,33 +53,6 @@ describe("reservation routes", () => {
       internal: "/pl/reservation/cokolwiek",
       term: null,
     });
-  });
-});
-
-describe("safeReturnPath", () => {
-  it("keeps canonical reservation pages with their query", () => {
-    assert.equal(
-      safeReturnPath("pl", "/pl/rezerwacja?pickup=479&step=details"),
-      "/pl/rezerwacja?pickup=479&step=details",
-    );
-    assert.equal(safeReturnPath("pl", "/pl/reservation?pickup=479"), "/pl");
-    assert.equal(safeReturnPath("pl", "/pl/rezerwacja/cokolwiek"), "/pl");
-  });
-
-  it("falls back to the home page for anything else, the old panel included", () => {
-    for (const value of [
-      "https://evil.example/pl/konto",
-      "//evil.example/pl/konto",
-      "/\\evil.example",
-      "/pl/konto/logowanie",
-      "/en/account",
-      "/pl/oferta",
-      "/pl/account/reservations",
-      "/pl/konto/rezerwacje/12",
-      null,
-    ]) {
-      assert.equal(safeReturnPath("pl", value), "/pl", String(value));
-    }
   });
 });
 
@@ -142,11 +65,6 @@ describe("switchLangHref", () => {
     assert.equal(switchLangHref("/pl/rezerwacja/dlugoterminowa", "", "de"), "/de/buchung/langzeit");
     assert.equal(switchLangHref("/en/reservation", "pickup=1", "pl"), "/pl/rezerwacja?pickup=1");
     assert.equal(switchLangHref("/pl/rezerwacja/potwierdzenie", "", "uk"), "/uk/bronyuvannya/pidtverdzhennya");
-  });
-
-  it("keeps the sign-in page and its query", () => {
-    assert.equal(switchLangHref("/pl/konto/logowanie", "?next=%2Fpl%2Fkonto", "en"), "/en/account/login?next=%2Fpl%2Fkonto");
-    assert.equal(switchLangHref("/en/account", "", "pl"), "/pl/konto");
   });
 
   it("swaps only the language elsewhere, and falls back to the home page", () => {
@@ -193,26 +111,16 @@ describe("fleet routes", () => {
 });
 
 describe("German and Ukrainian segments", () => {
-  it("builds localized panel and reservation URLs, Ukrainian in Latin letters", () => {
-    assert.equal(accountHref("de", "register"), "/de/konto/registrieren");
-    assert.equal(accountHref("uk", "forgotPassword"), "/uk/kabinet/vidnovyty-parol");
+  it("builds localized reservation URLs, Ukrainian in Latin letters", () => {
     assert.equal(reservationHref("uk", "long"), "/uk/bronyuvannya/dovhostrokova");
-    for (const lang of ["de", "uk"] as const) {
-      assert.match(accountHref(lang, "forgotPassword"), /^[a-z0-9/-]+$/);
-    }
+    assert.match(reservationHref("uk", "long"), /^[a-z0-9/-]+$/);
   });
 
   it("redirects English segments to the localized ones and rewrites to the app folder", () => {
-    const route = resolveAccountPath("de", "/de/account/login");
-    assert.equal(route?.canonical, "/de/konto/anmelden");
-    assert.equal(route?.internal, "/de/account/login");
-    assert.equal(resolveAccountPath("uk", "/uk/kabinet/reyestratsiya")?.internal, "/uk/account/register");
     assert.equal(resolveReservationPath("de", "/de/buchung/bestaetigung")?.internal, "/de/reservation/confirmation");
   });
 
   it("switches between languages keeping the page", () => {
-    assert.equal(switchLangHref("/pl/konto/rejestracja", "", "uk"), "/uk/kabinet/reyestratsiya");
-    assert.equal(switchLangHref("/de/konto/anmelden", "", "pl"), "/pl/konto/logowanie");
     assert.equal(switchLangHref("/uk/bronyuvannya", "?pickup=3", "de"), "/de/buchung?pickup=3");
   });
 });

@@ -20,9 +20,9 @@ Dates that go to RentCarSoft should already be strings produced by `formatRentCa
 
 `startPasswordRecovery` posts JSON `{ email }` and resolves on HTTP 204.
 
-`completePasswordRecovery` puts JSON `{ email, password }` and resolves on HTTP 204.
+`completePasswordRecovery` puts JSON `{ email, password, token }` (the code from the e-mail) and resolves on HTTP 204.
 
-`getPasswordRecoveryToken` sends `email` as a query parameter. The return value contains the token so the server can finish the reset. Callers must not log it or send it to the browser.
+The recovery code cannot be read or checked on its own: RentCarSoft checks it in `completePasswordRecovery`, together with the new password (see `quirks.md`).
 
 `getClient` requests the MobiCars field set `1, 2, 4, 5, 7, 9, 44, 46` unless `keyIds` is passed. The payload is not cached.
 

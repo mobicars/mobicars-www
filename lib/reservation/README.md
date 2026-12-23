@@ -163,7 +163,7 @@ Still to decide for the quote and create steps:
 - The name comes from `attributes.name`, because the live API swaps `mark` and `model`.
 - The photo is the gallery's main image (`default`), as on the old site, shown uncropped on white.
 - **Prices on the cards come from the list as sent; nothing is multiplied or divided:**
-  - `totalPrice` is `calculatedPrice`, or `discountedCalculatedPrice` with a promotion. `regularTotalPrice` is the struck-through total.
+  - `totalPrice` is `calculatedPrice`, or `discountedCalculatedPrice` with a promotion. `regularTotalPrice` is the struck-through total, shown only when it is higher: the office also raises prices with a "promotion" (Christmas 2026), and then nothing calls it a promotion: no green, no struck-through price, only the office's own words in red ("ostatnie auta na święta!"), in Polish. The fleet pages leave such a promotion out (`lowersPrice`, `lib/fleet/daily-price.ts`).
   - `dailyPrice` is the list's `dailyPrice`, or, with a promotion, the `promocja` of the `cennik` band the API matched to its own `days` (`Offer.promotion.dailyPrice`).
   - The old site did compute: it picked the band itself with its own day rule and multiplied the daily price by the days (`car-segment.tsx`).
 - The gearbox and category filters match value ids (`14` automatic; `83/85/87/89/182` for small, compact, large, eco, delivery), not translated text.
@@ -204,7 +204,7 @@ Sort options:
 
 - **From `lg`:** a sticky panel on the right (`SummaryPanel`). It shows the place and dates (`TripSummary`, formatted on the server in `search-page.tsx`), then the car: name and class, a "Zmień" button beside the name (like carfree.pl's "Edytuj", from step 2 on), and a large photo. Below come one line per price (the promotional price with the regular one struck through), the total, and the next-step button.
 - **Discount code** (`promo-code.tsx`): checked with `/api/reservation/promo`, then written to the URL with `replaceParam`, not a navigation. The steps read it through `useLiveSearchQuery`, so only the summary quote runs again (as on the old site) and the code shows as active at once; "Rezerwuj" sends it in the search query. The "Weź 4 dni" hint keeps the prices of the last server render until the next one.
-- **Below `lg`:** a bar at the bottom (`MobileSummaryBar`) with the car, the total and the button. It shows only once there is a car and an action.
+- **Below `lg`:** a bar at the bottom (`MobileSummaryBar`): "Szczegóły ceny" and the price in one line, then "Udostępnij" and the full-width button; one line from `sm`. The car is in the details and, on the protection and extras steps, in a card under the heading (`MobileCarCard`). "Szczegóły ceny" also lists the deposit, when there is one. It shows only once there is a car and an action.
 - **Layout:** each step renders its content in `lg:grid-cols-[minmax(0,1fr)_20rem]` with the panel as the second column. The section is `max-w-7xl`.
 - **Container queries:** the class rows switch layout by their column width (`@xl`, `@3xl`), not the window, because the panel takes 20rem.
 
@@ -261,7 +261,7 @@ Monthly rental shows the list's `monthlyPrice` as sent; it has no quote yet.
   - Covered rows ("0 zł", "bezpłatnie") show a green check. Other rows show the value.
   - The chosen package has a green frame, matching its green "Wybrany" button. The recommended one has a blue frame and a blue "Najczęściej wybierany" tab above the column; once chosen, the tab turns green with the frame.
   - The table is a `radiogroup`; each column's button is a `radio`.
-  - "Wybierz" / "Wybrany" (cars and protection) show an empty square / a ticked square (`Square` / `SquareCheck`).
+  - "Wybierz" / "Wybrany" (cars and protection) are the site's round buttons (`buttonClass`): blue without an icon, green with a ✓.
 - **Below `md`: one card per package** (`ProtectionCard`): blue header, large shield, the same rows, price and button. Four columns do not fit a phone.
 
 **Shield:** the addon's `image` from RentCarSoft, the same pictures as the old site's `public/assets/guard_*.png`. It is managed in RentCarSoft, so a new package brings its own picture. Without an image, a lucide `ShieldCheck` is coloured by price rank: bronze, silver, gold.
@@ -286,7 +286,7 @@ Monthly rental has no protection step yet. The old site priced long-term insuran
 1. **Wyjazd za granicę.** Border trip addons (`type` 4) are a single choice: "Bez wyjazdu" (the default) or one zone.
    - The card shows the zone's map (the addon `image` from RentCarSoft: the zone's countries marked), the zone name ("Strefa 1"), the bracketed part of the API name as a note ("limit 400 km/ doba"), the price, and the description with the countries behind the "i" button.
    - "Bez wyjazdu" has no image; a house icon fills the same space so the cards line up.
-   - Each zone card ends with the same "☐ Wybierz" / "☑ Wybrany" button as the protection packages. It is the group's radio, and its click area covers the whole card. The "i" button sits above it.
+   - Each zone card ends with the same "Wybierz" / "✓ Wybrany" button as the protection packages. It is the group's radio, and its click area covers the whole card. The "i" button sits above it.
    - The old site let the customer tick several zones. The API accepts that and charges each one (Strefa 1 + 3 = 750 zł), so a single choice here is deliberate.
 2. **Groups**, as on the old site: "Dla dzieci" (type 2), "W trasie i wypoczynek" (3), "Wygoda" (0, and any type not known yet).
    - **Addons** are yes/no tiles. A green "Dodaj" adds one; once added the button turns into a red "Usuń" with a plain × (no frame, like the ✓ on "Wybrany").
@@ -357,10 +357,11 @@ Checked on 11 November 2026:
 
 `components/reservation/customer-step.tsx` (`step=details`). Texts are in the `details` section of `messages/{lang}.json`: first taken word for word from the old site's Strapi dictionary, then rewritten on 13 November 2026 after the client's feedback and `redesign/copy.md` ("Wyślij rezerwację", errors that say what to do, consents without typos; see "Consents"). German and Ukrainian follow the Polish.
 
-- **Sign-in on the form** (`account-box.tsx`): "Mam już mobikonto" opens e-mail and password right on the step, as on the old site; `loginInPlace` signs in without a redirect and the page refreshes with the account's data (the form remounts, keyed by the account). A signed-in client gets "Wyloguj" (`logoutInPlace`). "Konto z podanymi danymi istnieje" after "Rezerwuj" opens the same box.
+- **Sign-in on every step** (`account-box.tsx`, `booking-account.tsx`), daily and monthly: "Masz już mobikonto?" sits above the summary panel from `lg`, and under the step bar below that: the same card on phones, one line with the button beside the text from `sm`. "Zaloguj się" opens one dialog (`login-dialog-body.tsx`, loaded on demand); the password recovery (e-mail, then the code with the new password) slides inside it and never opens another dialog. `loginInPlace` and `resetPasswordInPlace` sign in without a redirect; the page then refreshes with the account's data and the quotes are asked for again (`useQuote`), since a client can have their own discounts. The choices stay in the URL. Signed in, the box greets the client and offers "Wyloguj" (`logoutInPlace`). "An account with these details exists" opens the same dialog. The details form remounts, keyed by the account's e-mail.
+- **Waiting is visible.** `useBookingNavigation` moves between the steps: the pressed control spins until the next step shows, and further presses are ignored. "Rezerwuj" in the search (`picker.tsx`) and "Kontynuuj" in the resume bar do the same.
 
-- **Summary first.** Odbiór i zwrot, the car, the protection and the extras, each with "Zmień" back to its step; then the quote lines (below `lg`; from `lg` they are in the side panel) and the deposit.
-- **Guest.** "Klient indywidualny" (first and last name) or "Klient firmowy" (company name, NIP, contact person with the KRS/CEIDG note), email, phone, password and its repeat. The booking creates the account, so the password follows the registration rules (8 to 256 characters). "Mam już mobikonto" goes to the login page with `next` set to this URL; `safeReturnPath` accepts canonical reservation URLs, so the client comes back to the same step, now signed in.
+- **No summary of its own** (removed on 22 December 2026): the choices are in the side panel from `lg`, and in "Szczegóły ceny" of the bottom bar below that. Below `lg` the discount code box stands above the form; the deposit is at the end of the form. The booking button is only in the side panel or the bottom bar, not in the form.
+- **Guest.** "Klient indywidualny" (first and last name) or "Klient firmowy" (company name, NIP, contact person with the KRS/CEIDG note), email, phone, password and its repeat. The booking creates the account, so the password follows the registration rules (8 to 256 characters). "Mam już mobikonto" opens the sign-in dialog, so the client stays on the same step.
 - **Signed-in client.** Type, name or company, NIP and email come from the account (`getAccountDetails`) and cannot change, as on the old site; the phone can. A company still gives the contact person.
 - **Everyone.** "Chcę otrzymać fakturę VAT" for individuals (asks for the NIP), the flight number (optional) when the pickup point is an airport, a comment, and the consents. The three document consents are required every time, signed in or not; "Zaznacz wszystkie wymagane zgody" ticks those three. The transfer consent is optional and starts from the account's saved answer.
 - **Checks.** `lib/reservation/customer.ts` validates in the browser first (messages by the fields, focus on the first one) and again on the server. Client keys are as the old site sent them: 1, 2, 5 for a new person; 9, 7, 5 for a new company; 7 for an individual's invoice; 46 contact person; always 4 phone and 47 transfer consent (`"18"` yes, `"17"` no).

@@ -263,6 +263,21 @@ body {
   }
 }
 
+/* The booking's bar on phones: the price, the full-width button and the line saying why it is grey. */
+@media (width < 40rem) {
+  body:has([data-mobile-summary-bar="tall"]):not(:has([data-preview-banner])) {
+    padding-bottom: 9rem;
+  }
+
+  html:has([data-mobile-summary-bar="tall"]) {
+    scroll-padding-bottom: 10rem;
+  }
+
+  body:has([data-mobile-summary-bar="tall"]) [data-preview-banner] {
+    margin-top: 9rem;
+  }
+}
+
 /* Outside production the red preview banner (2.75rem) takes the bottom edge: a bottom bar goes above it, at any width
    (the homepage's resume bar shows on desktops too). */
 body:has([data-preview-banner]) [data-mobile-summary-bar] {

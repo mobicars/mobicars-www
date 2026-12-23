@@ -2,7 +2,6 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { SESSION_COOKIE } from "./paths";
 import {
   decryptSession,
   encryptSession,
@@ -11,6 +10,9 @@ import {
 } from "./token";
 
 export type { Session, SessionMethod } from "./token";
+
+/** Holds the encrypted session. Production uses the `__Host-` prefix: HTTPS only, no Domain, Path=/. */
+const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-mc_session" : "mc_session";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

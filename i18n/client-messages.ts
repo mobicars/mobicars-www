@@ -10,8 +10,6 @@ import { getMessages, type Messages } from "./messages";
  *   widget with its dialogs, the "finish your booking" popup.
  * - `reservation`: added by `app/[lang]/reservation/layout.tsx` for the
  *   booking steps.
- * - `account`: added by `app/[lang]/account/layout.tsx` for the panel and the
- *   sign-in forms.
  *
  * `MessagesProvider` merges a nested scope into its parent's. Server
  * components keep using `getMessages` and see every namespace.
@@ -22,7 +20,6 @@ import { getMessages, type Messages } from "./messages";
 export const CLIENT_MESSAGE_SCOPES = {
   base: ["layout", "search", "dates", "blocks", "booking", "steps", "upsell"],
   reservation: ["cars", "protection", "extras", "summary", "quoteLines", "promo", "details", "account", "auth"],
-  account: ["account", "accountDetails", "auth"],
 } as const satisfies Record<string, readonly (keyof Messages)[]>;
 
 export type ClientMessageScope = keyof typeof CLIENT_MESSAGE_SCOPES;

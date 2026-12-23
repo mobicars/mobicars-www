@@ -33,7 +33,7 @@ Stan na 2026-11-13. Autor: sesja SEO techniczne. Moduł: `mobicars-www/lib/seo/l
 2. **Auta na miesiące (62 URL)**: 308 → strona auta we flocie (tak jest w module). Warunek: strona auta pokazuje cenę „od”/mies. i CTA do rezerwacji długoterminowej (Worker D). Alternatywa: trasa `/pl/wynajem-na-miesiace/[slug]`, jeśli klient chce osobnych landingów long-term.
 3. **Dokumenty** (`/pl/dokumenty/{slug}`, linki z maili i umów do PDF-ów): w module 308 → `/pl/dokumenty`. Zalecam odtworzyć trasę (Route Handler `app/[lang]/dokumenty/[slug]` → 307 do pliku z CMS `regulation`), bo linki w umowach muszą prowadzić do konkretnego PDF.
 4. **Sprzedaż aut** (`/pl/sprzedaz-samochodow/{slug}`, typ `sale`): od 24 listopada 2026 nowa strona ma własne strony ogłoszeń pod tym samym adresem (`app/[lang]/sales/[slug]`, w sitemapie). W module zostaje tylko stary folder `/pl/sale/{slug}` → 308 na `/pl/sprzedaz-samochodow/{slug}`. EN `/en/sale/…` bez reguły (brak strony EN).
-5. **`/panel_klienta`**: stary cel `https://panel.mobicars.pl`; w module → `/pl/konto` (panel w nowym froncie). Potwierdzić, czy panel.mobicars.pl zostaje.
+5. **`/panel_klienta`**: stary cel `https://panel.mobicars.pl`; w module → ten sam panel. Od 22 grudnia 2026 nowy front nie ma stron logowania i rejestracji: `/pl/konto/**`, `/en/account/**`, `/de/konto/**`, `/uk/kabinet/**` też kierują na panel; logowanie zostało tylko w okienku rezerwacji.
 6. **Kody promocyjne** `/pl/kod-promocyjny/{kod}` → `/pl/rezerwacja?promo={kod}` (małe litery jak w starym froncie). Potwierdzić, że rezerwacja przyjmuje kod z URL bez dat.
 7. **Blog, miasta, lokalne (254 URL)**: muszą działać pod tymi samymi URL przed przełączeniem domeny. Jeśli któraś trasa nie zdąży – tymczasowo **302** (nie 308!) na listing (`/pl/blog`, `/pl/lokalna-wypozyczalnia-samochodow`, `/pl/wynajem-na-dni`), żeby nie utrwalić złego celu.
 8. `/en/local-car-rental` (listing EN) zwraca 404 również na starej stronie – bez akcji.
@@ -73,7 +73,7 @@ if (legacy) {
 | `/standardowe-warunki-umowy.pdf` | `/pl/dokumenty` | 308 |
 | `/cennik` | `/pl/wynajem-na-dni` | 308 |
 | `/pl/cennik` | `/pl/wynajem-na-dni` | 308 |
-| `/panel_klienta` | `/pl/konto` | 308 |
+| `/panel_klienta` | `https://panel.mobicars.pl` | 308 |
 | `/samochody-na-sprzedaż` | `/pl/sprzedaz-samochodow` | 308 |
 | `/pl/samochody-na-sprzedaż` | `/pl/sprzedaz-samochodow` | 308 |
 | `/pl/samochody-na-sprzedaz` | `/pl/sprzedaz-samochodow` | 308 |

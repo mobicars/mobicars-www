@@ -47,7 +47,7 @@ describe("client messages", () => {
     assert.ok(namespacesOf("components/reservation/steps.tsx").namespaces.has("steps"));
     assert.ok(namespacesOf("components/reservation/summary.tsx").namespaces.has("quoteLines"));
     assert.ok(namespacesOf("components/reservation/picker.tsx").namespaces.has("search"));
-    assert.ok(namespacesOf("components/auth/login-form.tsx").namespaces.has("auth"));
+    assert.ok(namespacesOf("components/reservation/login-dialog-body.tsx").namespaces.has("auth"));
     assert.equal(scopeOf("app/[lang]/reservation/page.tsx".replace(/^/, `${process.cwd()}/`)), "reservation");
   });
 });

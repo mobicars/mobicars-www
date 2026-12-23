@@ -1,6 +1,6 @@
 # mobicars-www
 
-The new MobiCars site: car rental by the day and by the month, fleet, locations, blog, client panel. Next.js 16 (App Router, React Server Components), Tailwind CSS 4, react-aria-components. Content from Strapi (`../mobicars-cms`), cars, prices and bookings from the RentCarSoft API (`lib/rentcarsoft`). Languages: pl, en, de, uk.
+The new MobiCars site: car rental by the day and by the month, fleet, locations, blog. Next.js 16 (App Router, React Server Components), Tailwind CSS 4, react-aria-components. Content from Strapi (`../mobicars-cms`), cars, prices and bookings from the RentCarSoft API (`lib/rentcarsoft`). Languages: pl, en, de, uk.
 
 ```bash
 npm install

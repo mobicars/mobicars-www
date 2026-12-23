@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { Lang } from "@/i18n/config";
-import { resolveAccountPath, resolveFleetPath, resolveReservationPath } from "@/i18n/routes";
+import { resolveFleetPath, resolveReservationPath } from "@/i18n/routes";
 import { cacheEnabled } from "@/lib/cache";
 
 import { PageRoutesDocument } from "../generated/graphql";
@@ -31,7 +31,7 @@ export async function listPageRoutes(lang: Lang): Promise<PageRoute[]> {
 export function markServedByApp(lang: Lang, routes: PageRoute[]): PageRoute[] {
   return routes.map((route) => {
     const path = pageHref(lang, route.segments);
-    const app = resolveFleetPath(lang, path) ?? resolveReservationPath(lang, path) ?? resolveAccountPath(lang, path);
+    const app = resolveFleetPath(lang, path) ?? resolveReservationPath(lang, path);
     return app ? { ...route, servedByApp: true } : route;
   });
 }

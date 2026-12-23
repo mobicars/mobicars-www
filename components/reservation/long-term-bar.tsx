@@ -20,7 +20,7 @@ const loadOptionList = () => import("@/components/reservation/option-list");
 /** Months and kilometres: the list (React Aria `ListBox`) loads with the dialog's first use, not with the page. */
 const OptionList = lazy(() => loadOptionList().then((module) => ({ default: module.OptionList<number> })));
 
-export function LongTermBar({ places, draft, onChange, invalid, fieldRef }: TermBarProps) {
+export function LongTermBar({ places, draft, onChange, invalid, fieldRef, opening }: TermBarProps) {
   const lang = useLang();
   const texts = useMessages().search;
   const [datesOpen, setDatesOpen] = useState(false);
@@ -71,7 +71,7 @@ export function LongTermBar({ places, draft, onChange, invalid, fieldRef }: Term
               className="border-b-2 @5xl:border-r-2 @5xl:border-b-0"
             />
           </div>
-          <SearchButton />
+          <SearchButton opening={opening} />
         </div>
       </div>
       <StartDateDialog

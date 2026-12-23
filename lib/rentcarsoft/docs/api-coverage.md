@@ -29,7 +29,7 @@ Baseline: RentCarSoft OpenAPI 1.0.12 (reviewed 25 November 2026; previous baseli
 | GET | `/client/{clientId}.json` | implemented | `getClient` |
 | GET | `/client_keys.json` | implemented | `listClientKeys` |
 | POST | `/client/password/recovery.json` | implemented | `startPasswordRecovery` |
-| GET | `/client/password/recovery.json` | implemented | `getPasswordRecoveryToken` |
+| GET | `/client/password/recovery.json` | removed from the live API (HTTP 405, December 2026) | - |
 | PUT | `/client/password/recovery.json` | implemented | `completePasswordRecovery` |
 | GET | `/reservation/{id}.json` | implemented | `getReservation` |
 | GET | `/reservations/{clientId}.json` | implemented | `listClientReservations` |

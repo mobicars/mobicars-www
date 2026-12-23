@@ -11,7 +11,6 @@ type PasswordErrors = {
 };
 
 export type AuthFormsCopy = {
-  tabs: { login: string; register: string };
   phone: {
     country: (name: string, code: string) => string;
     chooseCountry: string;
@@ -31,16 +30,6 @@ export type AuthFormsCopy = {
     unavailable: string;
     saving: string;
   };
-  security: {
-    title: string;
-    intro: string;
-    changeTitle: string;
-    current: string;
-    submit: string;
-    done: string;
-    wrong_current: string;
-    same: string;
-  };
   forgot: {
     title: string;
     intro: string;
@@ -52,23 +41,16 @@ export type AuthFormsCopy = {
     title: string;
     intro: (email: string) => string;
     label: string;
-    next: string;
-    checking: string;
     spam: string;
     notReceived: string;
     resend: string;
     resendIn: (seconds: number) => string;
     resent: string;
     invalid_code: string;
-    no_pending: string;
-    passwordTitle: string;
-    passwordIntro: string;
     submit: string;
     close: string;
-    pendingNotice: string;
-    finish: string;
   };
-  /** Company fields and "Pobierz dane" from the VAT register (registration and booking). */
+  /** Company fields and "Pobierz dane" from the VAT register (booking). */
   company: {
     street: string;
     postalCode: string;
@@ -84,29 +66,9 @@ export type AuthFormsCopy = {
     limit: string;
     error: string;
   };
-  register: {
-    title: string;
-    intro: string;
-    private: string;
-    company: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    companyName: string;
-    vatNumber: string;
-    terms: string;
-    submit: string;
-    haveAccount: string;
-    missing: string;
-    invalid_email: string;
-    invalid_phone: string;
-    invalid_vat: string;
-    exists: string;
-  };
 };
 
-/** Sign-in, registration and password texts from `messages/{lang}.json` (`auth`). */
+/** Password recovery, phone and company field texts from `messages/{lang}.json` (`auth`). */
 export function authFormsCopyOf({ auth }: Messages): AuthFormsCopy {
   return {
     ...auth,

@@ -1,16 +1,16 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, Banknote, Car, MapPin, Package, ShieldCheck } from "lucide-react";
+import { Banknote, ChevronLeft } from "lucide-react";
 import { FieldError, Label, TextArea, TextField as AriaTextField } from "react-aria-components";
 import { toast } from "sonner";
 
+import { ClientTypeTabs } from "@/components/auth/client-type-tabs";
 import { CompanyFields } from "@/components/auth/company-fields";
 import { PasswordField, TextField } from "@/components/auth/fields";
 import { PhoneField } from "@/components/auth/phone-field";
-import { AccountBox } from "@/components/reservation/account-box";
+import { SignedInNote } from "@/components/reservation/account-box";
+import { useBookingAccount } from "@/components/reservation/booking-account";
 import { formatMoney } from "@/components/reservation/format";
 import {
   MobileSummaryBar,
@@ -22,15 +22,15 @@ import {
 } from "@/components/reservation/summary";
 import { PromoCode } from "@/components/reservation/promo-code";
 import { currentHrefWith, restartCarChoice } from "@/components/reservation/url";
+import { useBookingNavigation } from "@/components/reservation/use-booking-navigation";
 import { useQuote } from "@/components/reservation/use-quote";
 import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
 import { RichText } from "@/components/ui/rich-text";
+import { PendingIcon } from "@/components/ui/pending-icon";
 import type { Lang } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
-import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 import { placeReservation, type PlaceReservationState } from "@/lib/reservation/actions";
-import type { ChosenExtra } from "@/lib/reservation/booking";
 import {
   CONSENTS,
   MAX_PASSWORD_LENGTH,
@@ -62,7 +62,8 @@ export type AccountPrefill = {
 const FORM_ID = "customer-form";
 
 /**
- * Last step: the whole reservation to check, then the customer's data and the booking button.
+ * Last step: the customer's data and the booking button. What was chosen is in the side
+ * panel (`SummaryPanel`) or, below `lg`, in the bottom bar's "Szczegóły ceny".
  * A guest books as a new client and sets a password, as on the old site; a
  * signed-in client books as their account (type, name and email fixed, phone
  * editable). The form is checked here first and again by `placeReservation`,
@@ -73,7 +74,6 @@ export function CustomerStep({
   searchQuery: serverSearchQuery,
   car,
   protection,
-  extras,
   addonIds,
   accessories,
   selectionQuery,
@@ -85,8 +85,7 @@ export function CustomerStep({
   lang: Lang;
   searchQuery: string;
   car: OfferCard;
-  protection: { id: number; name: string } | null;
-  extras: ChosenExtra[];
+  protection: { id: number } | null;
   /** Protection and extras, as quoted. */
   addonIds: number[];
   accessories: QuoteAccessory[];
@@ -99,7 +98,7 @@ export function CustomerStep({
   account: AccountPrefill | null;
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
-  const router = useRouter();
+  const { go, going } = useBookingNavigation<"back" | "car">();
   useBookingStep("details", termOfSearchQuery(serverSearchQuery));
   const messages = useMessages();
   const t = messages.details;
@@ -127,14 +126,8 @@ export function CustomerStep({
     transfer: account?.transferConsent ?? false,
   });
   const signedIn = account !== null;
-  const [loginOpen, setLoginOpen] = useState(false);
-  const accountBox = useRef<HTMLDivElement>(null);
-  /** "An account with these details exists": open the sign-in box right here. */
-  function openLogin() {
-    setLoginOpen(true);
-    accountBox.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
-
+  /** Also offered when "an account with these details exists". */
+  const { openLogin } = useBookingAccount();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -172,8 +165,8 @@ export function CustomerStep({
     hint: ready ? undefined : t.waitingForPrice,
   };
   const prices = quotePrices(quote);
-  const goTo = (step: string) => router.push(currentHrefWith({ [QUERY_KEYS.step]: step }), { scroll: false });
-  const backToCars = () => router.push(restartCarChoice(), { scroll: false });
+  const backToExtras = () => go("back", currentHrefWith({ [QUERY_KEYS.step]: "extras" }));
+  const backToCars = () => go("car", restartCarChoice());
   const error = (field: CustomerField, hint?: ReactNode) =>
     errors[field] ? <span className="text-red-700">{fieldError(errors[field])}</span> : hint;
   const required = CONSENTS.filter((consent) => consent.required);
@@ -191,48 +184,33 @@ export function CustomerStep({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="@container flex min-w-0 flex-col gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 tabIndex={-1} data-step-heading className="text-title text-blue-dark outline-none">{t.reviewTitle}</h2>
+          <div>
+            <h2 id="customer-title" tabIndex={-1} data-step-heading className="text-title text-blue-dark outline-none">{t.title}</h2>
+            {signedIn ? null : <p className="mt-1 text-sm text-muted-dark">{t.description}</p>}
+          </div>
           <button
             type="button"
-            onClick={() => goTo("extras")}
+            onClick={backToExtras}
             className="flex cursor-pointer items-center gap-1 text-sm font-semibold text-blue-medium underline-offset-2 hover:underline"
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <PendingIcon icon={ChevronLeft} pending={going === "back"} />
             {t.backToExtras}
           </button>
         </div>
 
-        <Review
-          trip={trip}
-          car={car}
-          protection={protection}
-          extras={extras}
-          quote={quote.quote}
-          onChangeTrip={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          onChangeCar={backToCars}
-          onChangeProtection={() => goTo("protection")}
-          onChangeExtras={() => goTo("extras")}
-        >
-          {/* Below `lg` the side panel (with the code box and prices) is hidden: both go here. */}
-          <div className="flex flex-col gap-4 lg:hidden">
-            <PromoCode searchQuery={searchQuery} />
+        {/* Below `lg` the side panel is hidden: its code box goes here, and the retry when there is no price. */}
+        <div className="rounded-card bg-blue-light p-5 lg:hidden">
+          <PromoCode searchQuery={searchQuery} />
+        </div>
+        {prices.failed ? (
+          <div className="rounded-card bg-white px-5 pb-5 ring-1 ring-line lg:hidden">
             <PriceLines prices={prices} />
           </div>
-        </Review>
+        ) : null}
 
-
-        {/* One card: heading, the sign-in box (its own form) and the booking form; forms cannot nest. */}
+        {/* One card: the signed-in note and the booking form. */}
         <section aria-labelledby="customer-title" className="flex flex-col gap-6 rounded-card bg-white p-5 ring-1 ring-line @xl:p-6">
-          <div>
-            <h2 id="customer-title" className="text-subtitle text-blue-dark">
-              {t.title}
-            </h2>
-            {signedIn ? null : <p className="mt-1 text-sm text-muted-dark">{t.description}</p>}
-          </div>
-
-          <div ref={accountBox}>
-            <AccountBox lang={lang} account={account} open={loginOpen} onOpenChange={setLoginOpen} />
-          </div>
+          {account ? <SignedInNote email={account.email} /> : null}
 
         <form
           id={FORM_ID}
@@ -251,31 +229,14 @@ export function CustomerStep({
           {selectionQuery.acc ? <input type="hidden" name={QUERY_KEYS.accessories} value={selectionQuery.acc} /> : null}
           <input type="hidden" name="total" value={quote.quote?.total ?? ""} />
 
-          <fieldset className="grid grid-cols-2 gap-2" disabled={signedIn}>
-            <legend className="sr-only">{t.customerType}</legend>
-            {(["individual", "company"] as const).map((option) => (
-              <label
-                key={option}
-                className={`flex h-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors has-focus-visible:ring-2 has-focus-visible:ring-blue-light ${
-                  type === option
-                    ? "border-blue-medium bg-blue-light text-blue-dark"
-                    : signedIn
-                      ? "border-muted text-muted-dark opacity-50"
-                      : "cursor-pointer border-muted text-muted-dark hover:text-blue-dark"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="type"
-                  value={option}
-                  checked={type === option}
-                  onChange={() => setType(option)}
-                  className="sr-only"
-                />
-                {t[option]}
-              </label>
-            ))}
-          </fieldset>
+          <ClientTypeTabs
+            legend={t.customerType}
+            name="type"
+            options={(["individual", "company"] as const).map((option) => ({ value: option, label: t[option] }))}
+            value={type}
+            onChange={setType}
+            disabled={signedIn}
+          />
 
           {type === "individual" ? (
             <div className="grid gap-4 @xl:grid-cols-2">
@@ -511,153 +472,35 @@ export function CustomerStep({
             ) : null}
           </fieldset>
 
-          <div className="flex flex-col gap-3 lg:border-t lg:border-muted-light lg:pt-5">
-            {state ? (
-              <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                {t.submitErrors[state.error]}
-                {state.error === "account_exists" ? (
-                  <>
-                    {" "}
-                    <button type="button" onClick={openLogin} className="cursor-pointer font-semibold underline">
-                      {messages.account.login.submit}
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
-            {/* Below `lg` the bottom bar has this button: one booking button per screen. */}
-            <button
-              type="submit"
-              disabled={!ready || pending}
-              className="hidden h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-go-strong px-5 text-base font-bold text-white transition-colors duration-200 ease-out hover:bg-green-dark disabled:cursor-default disabled:bg-muted disabled:text-muted-dark motion-reduce:transition-none lg:flex @xl:ml-auto @xl:w-72"
-            >
-              {action.label}
-              {ready && quote.quote ? <span className="font-semibold">· {formatMoney(lang, quote.quote.total)}</span> : null}
-            </button>
-          </div>
+          {/* The booking button is in the side panel or, below `lg`, in the bottom bar: one per screen. */}
+          {state || quote.quote?.deposit ? (
+            <div className="flex flex-col gap-3">
+              {state ? (
+                <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {t.submitErrors[state.error]}
+                  {state.error === "account_exists" ? (
+                    <>
+                      {" "}
+                      <button type="button" onClick={openLogin} className="cursor-pointer font-semibold underline">
+                        {messages.account.login.submit}
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+              {quote.quote?.deposit ? (
+                <p className="flex items-center gap-2 text-xs text-muted-dark">
+                  <Banknote className="size-4 text-blue-medium" strokeWidth={1.75} aria-hidden />
+                  {t.deposit}: <span className="font-semibold text-blue-dark">{formatMoney(lang, quote.quote.deposit)}</span>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </form>
         </section>
       </div>
-      <SummaryPanel trip={trip} car={car} prices={prices} action={action} onChangeCar={backToCars} searchQuery={searchQuery} />
+      <SummaryPanel trip={trip} car={car} prices={prices} action={action} onChangeCar={backToCars} changingCar={going === "car"} searchQuery={searchQuery} />
       <MobileSummaryBar trip={trip} car={car} prices={prices} action={action} />
-    </div>
-  );
-}
-
-/** Everything chosen so far, each part with a "change" button back to its step. */
-function Review({
-  trip,
-  car,
-  protection,
-  extras,
-  quote,
-  onChangeTrip,
-  onChangeCar,
-  onChangeProtection,
-  onChangeExtras,
-  children,
-}: {
-  trip: TripSummary;
-  car: OfferCard;
-  protection: { name: string } | null;
-  extras: ChosenExtra[];
-  quote: QuoteView | null;
-  onChangeTrip: () => void;
-  onChangeCar: () => void;
-  onChangeProtection: () => void;
-  onChangeExtras: () => void;
-  children: ReactNode;
-}) {
-  const t = useMessages().details;
-  const lang = useLang();
-  return (
-    <section aria-label={t.reviewLabel} className="flex flex-col gap-4 rounded-card bg-white p-5 ring-1 ring-line @xl:p-6">
-      <ReviewRow icon={MapPin} title={t.trip} onChange={onChangeTrip}>
-        <dl className="grid gap-3 @xl:grid-cols-2">
-          <div>
-            <dt className="text-xs text-muted-dark">{t.pickup}</dt>
-            <dd className="font-semibold text-blue-dark">{trip.start}</dd>
-            <dd className="text-sm text-blue-dark/80">{trip.pickup}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-dark">{t.return}</dt>
-            <dd className="font-semibold text-blue-dark">{trip.end}</dd>
-            <dd className="text-sm text-blue-dark/80">{trip.dropoff ?? trip.pickup}</dd>
-          </div>
-        </dl>
-      </ReviewRow>
-      <ReviewRow icon={Car} title={t.car} onChange={onChangeCar}>
-        <div className="flex items-center gap-4">
-          {car.image ? (
-            <span className="relative block h-16 w-28 shrink-0">
-              <Image src={car.image.src} alt="" fill sizes="112px" className="object-contain" />
-            </span>
-          ) : null}
-          <div className="min-w-0">
-            <p className="font-semibold text-blue-dark">{car.name}</p>
-            <p className="text-xs text-muted-dark">{t.orSimilar} · {car.segment}</p>
-          </div>
-        </div>
-      </ReviewRow>
-      <ReviewRow icon={ShieldCheck} title={t.protection} onChange={onChangeProtection}>
-        <p className="text-sm font-semibold text-blue-dark">{protection?.name ?? t.noProtection}</p>
-      </ReviewRow>
-      <ReviewRow icon={Package} title={t.extras} onChange={onChangeExtras}>
-        {extras.length > 0 ? (
-          <ul className="flex flex-col gap-1 text-sm text-blue-dark">
-            {extras.map((extra) => (
-              <li key={extra.id}>
-                {extra.name}
-                {extra.quantity > 1 ? <span className="text-muted-dark"> × {extra.quantity}</span> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-dark">{t.noExtras}</p>
-        )}
-      </ReviewRow>
-      {children}
-      {quote?.deposit ? (
-        <p className="flex items-center gap-2 text-xs text-muted-dark">
-          <Banknote className="size-4 text-blue-medium" strokeWidth={1.75} aria-hidden />
-          {t.deposit}: <span className="font-semibold text-blue-dark">{formatMoney(lang, quote.deposit)}</span>
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-function ReviewRow({
-  icon: Icon,
-  title,
-  onChange,
-  children,
-}: {
-  icon: typeof MapPin;
-  title: string;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  const t = useMessages().details;
-  return (
-    <div className="flex gap-3 border-b border-muted-light pb-4 last-of-type:border-0">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-light text-blue-medium">
-        <Icon className="size-4.5" strokeWidth={1.75} aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <h3 className="text-xs font-bold tracking-wide text-muted-dark uppercase">{title}</h3>
-          <button
-            type="button"
-            onClick={onChange}
-            aria-label={fill(t.changeLabel, { title })}
-            className="shrink-0 cursor-pointer rounded-full border border-blue-dark/20 px-3 py-1 text-xs font-semibold text-blue-dark transition-colors duration-200 ease-out hover:border-blue-medium hover:text-blue-medium motion-reduce:transition-none"
-          >
-            {t.change}
-          </button>
-        </div>
-        {children}
-      </div>
     </div>
   );
 }

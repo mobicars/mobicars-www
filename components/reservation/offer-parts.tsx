@@ -1,12 +1,12 @@
 "use client";
 
-import { BadgePercent, Fuel, Settings2, Square, SquareCheck, Star, Users, type LucideIcon } from "lucide-react";
+import { BadgePercent, Check, Fuel, LoaderCircle, Settings2, Users, type LucideIcon } from "lucide-react";
 
 import Image from "next/image";
 import { createContext, useContext, type ReactNode } from "react";
 
 import { formatDayCount, formatMoney } from "@/components/reservation/format";
-import { ProductBadge } from "@/components/ui/product-card";
+import { buttonClass } from "@/components/ui/button";
 import { intlLocales, type Lang } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
 import { useLang } from "@/i18n/lang-context";
@@ -55,6 +55,12 @@ export function SpecList({ offer, className = "" }: { offer: OfferCard; classNam
   );
 }
 
+/**
+ * True while a choice just made is opening the next step: the chosen button
+ * then spins in place of its tick (`ChooseFace`).
+ */
+export const ChoiceOpeningContext = createContext(false);
+
 /** Choose / chosen, with an empty or a ticked square. */
 export function ChooseButton({
   selected,
@@ -83,16 +89,19 @@ export function ChooseButton({
 
 /** The look of `ChooseButton`, for a control that is not a button (the zone radios). */
 export function chooseClass(selected: boolean): string {
-  return `flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-bold text-white transition-colors duration-200 ease-out motion-reduce:transition-none ${
-    selected ? "bg-go-strong hover:bg-green-dark" : "bg-blue-medium hover:bg-blue-dark"
-  }`;
+  return buttonClass(selected ? "success" : "primary");
 }
 
 export function ChooseFace({ selected }: { selected: boolean }) {
   const { cars } = useMessages();
+  const opening = useContext(ChoiceOpeningContext) && selected;
   return (
     <>
-      {selected ? <SquareCheck className="size-4" aria-hidden /> : <Square className="size-4" aria-hidden />}
+      {opening ? (
+        <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+      ) : selected ? (
+        <Check className="size-4" aria-hidden />
+      ) : null}
       {selected ? cars.chosen : cars.choose}
     </>
   );
@@ -302,13 +311,7 @@ export function CompactOfferCard({
           {offer.image ? (
             <Image src={offer.image.src} alt="" fill sizes="128px" preload={preload} className="object-contain" />
           ) : null}
-          {offer.popular ? (
-            <span className="absolute top-1 left-1">
-              <ProductBadge icon={Star} tone="plain">
-                {cars.popular}
-              </ProductBadge>
-            </span>
-          ) : null}
+          {/* No "Popularny" badge: on a photo this small it covers half the car. */}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="font-semibold leading-snug text-blue-dark">{title}</h3>

@@ -3,6 +3,7 @@
 import type { Ref } from "react";
 import { CircleAlert, Search, type LucideIcon } from "lucide-react";
 
+import { PendingIcon } from "@/components/ui/pending-icon";
 import { useMessages } from "@/i18n/messages-context";
 import type { PickupPlace } from "@/lib/reservation/places";
 import type { SearchDraft, SearchField } from "@/lib/reservation/search";
@@ -77,18 +78,21 @@ export type TermBarProps = {
   invalid: ReadonlySet<SearchField>;
   /** Ref for the button of a field, so the picker can focus the first invalid one. */
   fieldRef: (field: SearchField) => Ref<HTMLButtonElement>;
+  /** The search was sent and its page is on its way. */
+  opening: boolean;
 };
 
-/** Submits the picker form. Sits in the last cell of each bar. */
-export function SearchButton() {
+/** Submits the picker form. Sits in the last cell of each bar. Spins until the results page shows. */
+export function SearchButton({ opening }: { opening: boolean }) {
   const texts = useMessages().search;
   return (
     <div className="bg-blue-medium @lg:col-span-2 @5xl:col-span-1">
       <button
         type="submit"
+        aria-busy={opening || undefined}
         className={`flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 bg-blue-medium px-5 text-sm font-bold text-white outline-none transition-colors duration-200 ease-out hover:bg-blue-dark motion-reduce:transition-none @5xl:h-full @5xl:px-6 ${focusFrame} focus-visible:after:ring-white`}
       >
-        <Search className="size-5" strokeWidth={1.75} aria-hidden />
+        <PendingIcon icon={Search} pending={opening} className="size-5" />
         {texts.submit}
       </button>
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { useBookingAccount } from "@/components/reservation/booking-account";
 import type { QuoteView } from "@/lib/reservation/quote";
 
 export type QuoteState = {
@@ -25,17 +26,19 @@ const RETRY_DELAY_MS = 800;
  * `initial` is the quote the server rendered for its request, so the first
  * paint needs no fetch; if that one failed, the browser asks again itself.
  * A newer request aborts an older one. A network or 5xx error is retried
- * once (a quote is a read); `retry` asks again on demand.
+ * once (a quote is a read); `retry` asks again on demand. Signing in or out
+ * asks again too: a client's own discounts change the price of the same request.
  */
 export function useQuote(
   request: string | null,
   initial: { request: string; quote: QuoteView | null } | null,
 ): QuoteState {
+  const client = useBookingAccount().account?.key ?? "";
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [shown, setShown] = useState<QuoteView | null>(initial?.quote ?? null);
 
-  const key = request === null ? null : `${request}#${attempt}`;
+  const key = request === null ? null : `${request}#${client}#${attempt}`;
   const fromServer =
     request !== null && attempt === 0 && request === initial?.request && initial.quote !== null;
   const current = fromServer

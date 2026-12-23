@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isLang } from "@/i18n/config";
-import { loginPath } from "@/lib/auth/paths";
+import { reservationHref } from "@/i18n/routes";
 import { deleteSession, readSession } from "@/lib/auth/session";
 import {
   CLIENT_BANNED_KEY_ID,
@@ -11,19 +11,16 @@ import {
 } from "@/lib/rentcarsoft";
 
 /**
- * Ends a session the panel cannot serve: no valid cookie, a client that no
+ * `/api/session/end?lang=pl`. Ends a session the booking cannot use: no valid cookie, a client that no
  * longer exists, or a client with “Zakaz wynajmu”. The Data Access Layer
  * redirects here because a Server Component cannot delete cookies.
  *
  * It checks RentCarSoft itself before deleting anything, so a link from
  * another site cannot sign a valid client out.
  */
-export async function GET(
-  request: NextRequest,
-  { params }: RouteContext<"/[lang]/account/session">,
-) {
-  const { lang } = await params;
-  if (!isLang(lang)) {
+export async function GET(request: NextRequest) {
+  const lang = request.nextUrl.searchParams.get("lang");
+  if (!lang || !isLang(lang)) {
     return new NextResponse(null, { status: 404 });
   }
   const to = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
@@ -43,5 +40,5 @@ export async function GET(
   }
 
   await deleteSession();
-  return to(loginPath(lang));
+  return to(reservationHref(lang));
 }

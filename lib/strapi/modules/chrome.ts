@@ -28,8 +28,8 @@ export async function getChrome(lang: Lang): Promise<Chrome> {
  * The site's SEO defaults for the `[lang]` layout's metadata. With the cache on
  * they come from the cached chrome. With the cache off (local and preview, which
  * are `noindex`) every CMS read is request-time, and request-time data in
- * `generateMetadata()` blocks prerendering on routes that are otherwise static
- * (the account pages); `null` there means the layout uses its built-in texts.
+ * `generateMetadata()` blocks prerendering on routes that are otherwise static;
+ * `null` there means the layout uses its built-in texts.
  */
 export async function getSiteSeo(lang: Lang): Promise<Chrome["seo"] | null> {
   return cacheEnabled() ? (await loadCachedChrome(lang)).seo : null;

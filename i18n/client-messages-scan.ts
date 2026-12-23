@@ -23,16 +23,14 @@ const ROOT = join(dirname(new URL(import.meta.url).pathname), "..");
 export const COPY_HOOKS: Record<string, string[]> = {
   useAccountCopy: ["account"],
   useAuthFormsCopy: ["auth"],
-  useDetailsCopy: ["accountDetails"],
 };
 
-export type Scope = "base" | "reservation" | "account";
+export type Scope = "base" | "reservation";
 
 /** Which provider scope an entry file under `app/[lang]` renders in. */
 export function scopeOf(entry: string): Scope {
   const path = relative(join(ROOT, "app", "[lang]"), entry);
   if (path.startsWith("reservation/")) return "reservation";
-  if (path.startsWith("account/")) return "account";
   return "base";
 }
 
@@ -101,7 +99,7 @@ export function scanClientMessages(): {
   needs: Record<Scope, Map<string, Set<string>>>;
   unknown: string[];
 } {
-  const needs: Record<Scope, Map<string, Set<string>>> = { base: new Map(), reservation: new Map(), account: new Map() };
+  const needs: Record<Scope, Map<string, Set<string>>> = { base: new Map(), reservation: new Map() };
   const unknown = new Set<string>();
   const cache = new Map<string, ReturnType<typeof namespacesOf>>();
   for (const entry of walk(join(ROOT, "app", "[lang]"))) {

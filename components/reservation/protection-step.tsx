@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Button, Dialog, Disclosure, DisclosureGroup, DisclosurePanel, GridList, GridListItem, Heading, type Selection } from "react-aria-components";
 import { ChevronDown, ChevronLeft, Check, ShieldCheck } from "lucide-react";
 
@@ -11,12 +10,14 @@ import { DialogActions, DialogHeader, WidgetModal } from "@/components/reservati
 import { formatMoney } from "@/components/reservation/format";
 import { ExtendHintSlot } from "@/components/reservation/nudges";
 import { Upsell } from "@/components/reservation/upsell";
-import { ChooseFace, chooseClass } from "@/components/reservation/offer-parts";
-import { MobileSummaryBar, SummaryPanel, periodLabel, quotePrices, type TripSummary } from "@/components/reservation/summary";
+import { ChoiceOpeningContext, ChooseFace, chooseClass } from "@/components/reservation/offer-parts";
+import { MobileCarCard, MobileSummaryBar, SummaryPanel, periodLabel, quotePrices, type TripSummary } from "@/components/reservation/summary";
+import { useBookingNavigation } from "@/components/reservation/use-booking-navigation";
 import { useQuote } from "@/components/reservation/use-quote";
 import { currentHrefWith, replaceParam, restartCarChoice } from "@/components/reservation/url";
 import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
 import { roundIconClass } from "@/components/ui/surface";
+import { PendingIcon } from "@/components/ui/pending-icon";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 import { termOfSearchQuery, track, useBookingStep } from "@/lib/reservation/analytics";
@@ -61,7 +62,7 @@ export function ProtectionStep({
   extension?: Promise<ExtensionHint | null> | null;
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
-  const router = useRouter();
+  const { go, going } = useBookingNavigation<"choice" | "next" | "back" | "car">();
   useBookingStep("protection", termOfSearchQuery(serverSearchQuery));
   const messages = useMessages();
   const t = messages.protection;
@@ -92,11 +93,14 @@ export function ProtectionStep({
       protection_name: options.find((option) => option.id === id)?.name ?? null,
     });
     setSelectedId(id);
-    router.push(currentHrefWith({ [QUERY_KEYS.step]: "extras", [QUERY_KEYS.protection]: String(id) }), { scroll: false });
+    go("choice", currentHrefWith({ [QUERY_KEYS.step]: "extras", [QUERY_KEYS.protection]: String(id) }));
   }
 
   /** A switch to a cheaper package asks first; any other choice (the same one too) goes on at once. */
   function choose(id: number) {
+    if (going) {
+      return;
+    }
     if (selectedId !== null && id !== selectedId && rank(id) < rank(selectedId)) {
       setDowngradeTo(options.find((option) => option.id === id) ?? null);
       return;
@@ -111,17 +115,19 @@ export function ProtectionStep({
     hint: t.hint,
     onClick: canContinue
       ? () =>
-          router.push(
+          go(
+            "next",
             currentHrefWith({
               [QUERY_KEYS.step]: "extras",
               [QUERY_KEYS.protection]: selectedId === null ? null : String(selectedId),
-            }), { scroll: false }
+            }),
           )
       : undefined,
+    busy: going === "choice" || going === "next",
   };
   // Like the step bar: back to the list with every choice kept in the URL.
-  const backToCarList = () => router.push(currentHrefWith({ [QUERY_KEYS.step]: null }), { scroll: false });
-  const backToCars = () => router.push(restartCarChoice(), { scroll: false });
+  const backToCarList = () => go("back", currentHrefWith({ [QUERY_KEYS.step]: null }));
+  const backToCars = () => go("car", restartCarChoice());
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -135,10 +141,12 @@ export function ProtectionStep({
             onClick={backToCarList}
             className="flex cursor-pointer items-center gap-1 text-sm font-semibold text-blue-medium underline-offset-2 hover:underline"
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <PendingIcon icon={ChevronLeft} pending={going === "back"} />
             {t.backToCar}
           </button>
         </div>
+
+        {car ? <MobileCarCard car={car} onChangeCar={backToCars} changing={going === "car"} className="mb-4" /> : null}
         {protectionDropped ? (
           <p role="status" className="mb-4 rounded-xl bg-blue-light px-4 py-3 text-sm text-blue-dark">
             {t.dropped}
@@ -152,9 +160,11 @@ export function ProtectionStep({
           </p>
         ) : (
           <>
+            <ChoiceOpeningContext value={going === "choice"}>
             <ProtectionTable options={options} period={period} selectedId={selectedId} onChoose={choose} />
             {/* Phones: the packages one under another, the chosen (or recommended) one open. */}
             <ProtectionAccordion options={options} period={period} selectedId={selectedId} onChoose={choose} />
+            </ChoiceOpeningContext>
           </>
         )}
         {/* A bigger car last, under the packages. */}
@@ -166,6 +176,7 @@ export function ProtectionStep({
         prices={quotePrices(quote)}
         action={action}
         onChangeCar={backToCars}
+        changingCar={going === "car"}
         searchQuery={searchQuery}
       />
       <MobileSummaryBar trip={trip} car={car} prices={quotePrices(quote)} action={action} />

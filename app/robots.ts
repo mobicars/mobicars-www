@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
 import { langs } from "@/i18n/config";
-import { accountHref, reservationHref } from "@/i18n/routes";
+import { reservationHref } from "@/i18n/routes";
 import { contentPreview } from "@/lib/cache";
 import { absoluteUrl, siteOrigin } from "@/lib/fleet/seo";
 
@@ -13,14 +13,12 @@ import { absoluteUrl, siteOrigin } from "@/lib/fleet/seo";
  * except:
  *
  * - `/api/`: Route Handlers, nothing to index.
- * - the customer panel (`/pl/konto`, `/en/account`, `/de/konto`, `/uk/kabinet`):
- *   signed-in pages, every one already `noindex, nofollow`.
  * - the reservation flow (`/pl/rezerwacja`, `/en/reservation`, `/de/buchung`,
  *   `/uk/bronyuvannya`): one URL per search, already `noindex`. Blocked so
  *   crawlers do not spend the crawl budget on endless query strings.
  *
  * Each localized root is listed three ways (`$`, `/`, `?`) instead of as a bare
- * prefix, so a CMS page such as `/pl/konto-firmowe` is not caught by `/pl/konto`.
+ * prefix, so a CMS page such as `/pl/rezerwacja-grupowa` is not caught by `/pl/rezerwacja`.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   // Read the environment per request: one build may serve preview and production.
@@ -30,7 +28,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
 
-  const roots = langs.flatMap((lang) => [accountHref(lang), reservationHref(lang)]);
+  const roots = langs.map((lang) => reservationHref(lang));
   return {
     rules: {
       userAgent: "*",

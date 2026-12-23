@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { Car, CircleCheck, Package, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { Car, CircleCheck, LoaderCircle, Package, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 
 import { currentHrefWith } from "@/components/reservation/url";
+import { useBookingNavigation } from "@/components/reservation/use-booking-navigation";
 import { useMessages } from "@/i18n/messages-context";
 import { QUERY_KEYS } from "@/lib/reservation/search";
 
@@ -33,7 +33,7 @@ let shownStep: number | null = null;
  * extras) stay, so going back loses nothing.
  */
 export function ReservationSteps({ current }: { current: number }) {
-  const router = useRouter();
+  const { go, going } = useBookingNavigation<string>();
   const { steps } = useMessages();
   const list = useRef<HTMLOListElement>(null);
 
@@ -68,7 +68,9 @@ export function ReservationSteps({ current }: { current: number }) {
                     : "border-muted-dark/60 text-muted-dark"
               }`}
             >
-              {done ? (
+              {going === id ? (
+                <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden />
+              ) : done ? (
                 <CircleCheck className="size-5" strokeWidth={1.75} aria-hidden />
               ) : (
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -94,7 +96,8 @@ export function ReservationSteps({ current }: { current: number }) {
             {done ? (
               <button
                 type="button"
-                onClick={() => router.push(currentHrefWith({ [QUERY_KEYS.step]: step }), { scroll: false })}
+                onClick={() => go(id, currentHrefWith({ [QUERY_KEYS.step]: step }))}
+                aria-busy={going === id || undefined}
                 className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full md:gap-3 outline-none focus-visible:ring-2 focus-visible:ring-blue-medium focus-visible:ring-offset-2 [&>span:last-child]:underline-offset-2 hover:[&>span:last-child]:underline"
               >
                 <span className="sr-only">{steps.backTo} </span>

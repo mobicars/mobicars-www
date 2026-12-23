@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { LayoutGrid, Rows3, SlidersHorizontal, Star, X, type LucideIcon } from "lucide-react";
 
 import { DialogHeader } from "@/components/reservation/dialog-parts";
 import { PRODUCT_BADGES, PRODUCT_EYEBROW, PRODUCT_PHOTO, PRODUCT_TITLE, ProductBadge } from "@/components/ui/product-card";
 import {
+  ChoiceOpeningContext,
   ChooseButton,
   CompactOfferCard,
   PlaceFeesContext,
@@ -26,6 +26,7 @@ import {
   type SummaryPrices,
   type TripSummary,
 } from "@/components/reservation/summary";
+import { useBookingNavigation } from "@/components/reservation/use-booking-navigation";
 import { useQuote } from "@/components/reservation/use-quote";
 import { currentHrefWith, replaceParam } from "@/components/reservation/url";
 import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
@@ -102,7 +103,7 @@ export function OfferList({
   placeFees?: PlaceFees | null;
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
-  const router = useRouter();
+  const { go, going } = useBookingNavigation<"choice" | "next">();
   useBookingStep("car", term);
   const { cars } = useMessages();
   const [sort, setSort] = useState<Sort>("popular");
@@ -174,6 +175,9 @@ export function OfferList({
 
   /** Choosing a car goes straight to the protection step, for daily and monthly rental alike. */
   function choose(id: number) {
+    if (going) {
+      return;
+    }
     const offer = offers.find((item) => item.id === id);
     track("select_item", {
       item_list_name: term === "long" ? "monthly" : "daily",
@@ -182,7 +186,7 @@ export function OfferList({
         : [],
     });
     setSelectedId(id);
-    router.push(currentHrefWith({ [QUERY_KEYS.offer]: String(id), [QUERY_KEYS.step]: "protection" }), { scroll: false });
+    go("choice", currentHrefWith({ [QUERY_KEYS.offer]: String(id), [QUERY_KEYS.step]: "protection" }));
   }
 
   // Summary prices come from a calculate quote (monthly: with the months and km limit).
@@ -194,10 +198,8 @@ export function OfferList({
     ? undefined
     : {
         label: cars.next,
-        onClick: () =>
-          router.push(currentHrefWith({ [QUERY_KEYS.offer]: String(selected.id), [QUERY_KEYS.step]: "protection" }), {
-            scroll: false,
-          }),
+        onClick: () => go("next", currentHrefWith({ [QUERY_KEYS.offer]: String(selected.id), [QUERY_KEYS.step]: "protection" })),
+        busy: going !== null,
       };
 
   /** Another car of the already chosen class becomes the choice, without leaving the list. */
@@ -215,6 +217,7 @@ export function OfferList({
   }
 
   return (
+    <ChoiceOpeningContext value={going === "choice"}>
     <PlaceFeesContext value={placeFees}>
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
@@ -346,6 +349,7 @@ export function OfferList({
       <MobileSummaryBar trip={trip} car={selected} prices={prices} action={action} />
     </div>
     </PlaceFeesContext>
+    </ChoiceOpeningContext>
   );
 }
 

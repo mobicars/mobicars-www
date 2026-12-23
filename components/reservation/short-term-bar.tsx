@@ -16,7 +16,7 @@ import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 
 /** Daily rental: place, pickup and return date. */
-export function ShortTermBar({ places, draft, onChange, invalid, fieldRef }: TermBarProps) {
+export function ShortTermBar({ places, draft, onChange, invalid, fieldRef, opening }: TermBarProps) {
   const lang = useLang();
   const texts = useMessages().search;
   const [datesOpen, setDatesOpen] = useState(false);
@@ -55,7 +55,7 @@ export function ShortTermBar({ places, draft, onChange, invalid, fieldRef }: Ter
             invalid={invalid.has("end")}
             className="border-b-2 @5xl:border-b-0"
           />
-          <SearchButton />
+          <SearchButton opening={opening} />
         </div>
       </div>
       <ReservationDatesDialog

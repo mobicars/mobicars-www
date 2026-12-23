@@ -1,7 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import {
   CLIENT_BANNED_KEY_ID,
   getClient,
@@ -10,9 +8,7 @@ import {
   RentCarSoftError,
 } from "@/lib/rentcarsoft";
 
-import { formLang, MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "./form";
-import { safeReturnPath } from "./paths";
-import { hasPendingReset } from "./recovery";
+import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "./form";
 import {
   clearFailures,
   isRateLimited,
@@ -23,8 +19,7 @@ import {
 import { createSession, deleteSession } from "./session";
 
 export type LoginState = {
-  /** `reset_pending`: wrong password while a recovery code is outstanding. */
-  error: "invalid" | "reset_pending" | "banned" | "rate_limited" | "unavailable";
+  error: "invalid" | "banned" | "rate_limited" | "unavailable";
   email: string;
 } | null;
 
@@ -37,9 +32,8 @@ async function limitKeys(email: string): Promise<LimitKey[]> {
 }
 
 /**
- * Checks the credentials and opens a session. Shared by the sign-in page
- * (`login`, which then redirects) and the booking form (`loginInPlace`,
- * which stays on the page). Returns the error, or null when signed in.
+ * Checks the credentials and opens a session. Returns the error, or null
+ * when signed in.
  */
 async function signIn(email: string, password: string): Promise<NonNullable<LoginState>["error"] | null> {
   if (
@@ -67,10 +61,6 @@ async function signIn(email: string, password: string): Promise<NonNullable<Logi
         error.code === "invalid_request")
     ) {
       recordFailure(keys);
-      // Recovery started and not finished: send the client back to the code.
-      if (await hasPendingReset(email)) {
-        return "reset_pending";
-      }
       // Same answer for an unknown email and a wrong password.
       return "invalid";
     }
@@ -93,23 +83,10 @@ async function signIn(email: string, password: string): Promise<NonNullable<Logi
   return null;
 }
 
-export async function login(
-  _previous: LoginState,
-  formData: FormData,
-): Promise<LoginState> {
-  const lang = formLang(formData);
-  const email = String(formData.get("email") ?? "").trim();
-  const error = await signIn(email, String(formData.get("password") ?? ""));
-  if (error) {
-    return { error, email };
-  }
-  redirect(safeReturnPath(lang, formData.get("next")));
-}
-
 /**
- * Sign-in inside the booking form ("Mam już mobikonto"), like the old site:
+ * Sign-in on the booking pages ("Masz już mobikonto?"), like the old site:
  * no redirect, so the chosen car and extras stay on screen. The page
- * refreshes itself afterwards to fill in the account's data.
+ * refreshes itself afterwards with the account's data and prices.
  */
 export async function loginInPlace(
   _previous: LoginState,
@@ -120,7 +97,7 @@ export async function loginInPlace(
   return error ? { error, email } : null;
 }
 
-/** Sign-out from the booking form; the page refreshes itself afterwards. */
+/** Sign-out from the booking pages; the page refreshes itself afterwards. */
 export async function logoutInPlace(): Promise<void> {
   await deleteSession();
 }
