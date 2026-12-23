@@ -8,7 +8,7 @@ import type { Cta } from "@/lib/strapi";
 
 /**
  * A CMS button (`elements.cta`): a link in the button look of its variant,
- * with its Lucide icon after the label. External links open in a new tab;
+ * with its Lucide icon before the label. External links open in a new tab;
  * `mailto:` / `tel:` and full URLs are plain links, site paths go through
  * Next's `Link`. A Server Component, so blocks can use it as is.
  */
@@ -25,8 +25,8 @@ export function CtaLink({
   const classes = buttonClass(cta.variant, size, className);
   const content = (
     <>
+      {cta.icon ? <CtaIcon name={cta.icon} className="size-4 shrink-0" /> : null}
       {cta.label}
-      {cta.icon ? <CtaIcon name={cta.icon} /> : null}
     </>
   );
   if (cta.newTab) {
