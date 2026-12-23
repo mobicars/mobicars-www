@@ -14,15 +14,15 @@ import { placeSegments } from "./places";
 export type PlaceLink = { label: string; href: string };
 
 /**
- * Links to the city, airport and local pages of one language, for the footer's
+ * Links to the city and airport pages of one language, for the footer's
  * link groups: only the pages that language has, sorted by label. The label is
  * the page's `shortName` ("Kraków Balice"), else its title. A city page is an
  * airport when its `kind` says so. Empty lists when Strapi fails: the footer
  * then shows no groups, the page still renders.
  */
-export type PlaceLinks = { cities: PlaceLink[]; airports: PlaceLink[]; locals: PlaceLink[] };
+export type PlaceLinks = { cities: PlaceLink[]; airports: PlaceLink[] };
 
-const EMPTY: PlaceLinks = { cities: [], airports: [], locals: [] };
+const EMPTY: PlaceLinks = { cities: [], airports: [] };
 
 export async function listPlaceLinks(lang: Lang): Promise<PlaceLinks> {
   return cacheEnabled() ? loadCachedLinks(lang) : loadLinks(lang);
@@ -30,7 +30,7 @@ export async function listPlaceLinks(lang: Lang): Promise<PlaceLinks> {
 
 async function loadCachedLinks(lang: Lang): Promise<PlaceLinks> {
   "use cache";
-  cacheTag(CACHE_TAGS.all, CACHE_TAGS.type("city"), CACHE_TAGS.type("local-page"));
+  cacheTag(CACHE_TAGS.all, CACHE_TAGS.type("city"));
   try {
     const links = parsePlaceLinks(await strapiRequest(PlaceLinksDocument, { locale: lang, status: contentStatus() }), lang);
     // Explicit: without it the `default` profile (15 min) would set every page's revalidate, as the footer is on each one.
@@ -55,17 +55,15 @@ async function loadLinks(lang: Lang): Promise<PlaceLinks> {
 /** Sorted links; entries without a slug or a label are left out. */
 export function parsePlaceLinks(raw: PlaceLinksQuery, lang: Lang): PlaceLinks {
   const sort = (links: PlaceLink[]) => links.sort((a, b) => a.label.localeCompare(b.label, lang));
-  const link = (kind: "city" | "local", slug: string, label: string): PlaceLink[] =>
-    slug && label ? [{ label, href: pageHref(lang, placeSegments(kind, lang, slug)) }] : [];
+  const link = (slug: string, label: string): PlaceLink[] => (slug && label ? [{ label, href: pageHref(lang, placeSegments("city", lang, slug)) }] : []);
   const cities: PlaceLink[] = [];
   const airports: PlaceLink[] = [];
   for (const city of raw.cities) {
     if (!city) continue;
-    const entry = link("city", city.slug ?? "", (city.shortName || city.title || "").trim());
+    const entry = link(city.slug ?? "", (city.shortName || city.title || "").trim());
     (city.kind === "airport" ? airports : cities).push(...entry);
   }
-  const locals = raw.localPages.flatMap((page) => (page ? link("local", page.slug ?? "", (page.shortName || page.title || "").trim()) : []));
-  return { cities: sort(cities), airports: sort(airports), locals: sort(locals) };
+  return { cities: sort(cities), airports: sort(airports) };
 }
 
 function logFailure(lang: Lang, error: unknown): void {

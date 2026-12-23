@@ -1,4 +1,4 @@
-import { CalendarCheck, Clock, Mail, MapPin, MessageCircle, MessagesSquare, Phone, UserRound } from "lucide-react";
+import { Building2, CalendarCheck, Clock, Mail, MapPin, MessageCircle, Phone, UserRound } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,12 +8,13 @@ import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/ui/section";
 import type { Lang } from "@/i18n/config";
 import { fill, getMessages } from "@/i18n/messages";
-import { formatOpeningHours, getChrome, listPlaceLinks, type Contact, type MenuItem, type NavLink } from "@/lib/strapi";
+import { fleetHref } from "@/i18n/routes";
+import { formatOpeningHours, getChrome, listLatestPosts, listPlaceLinks, type Contact, type MenuItem, type MenuLinks, type NavLink } from "@/lib/strapi";
 
 import { AnnouncementBar } from "./announcement-bar";
 import { LinkGroups } from "./link-groups";
 import { MainNav, type MainNavEntry } from "./main-nav";
-import { BlogPanel, FleetPanel, LinksPanel, LocationsPanel } from "./menu-panels";
+import { BlogPanel, FleetPanel, LinksPanel, MENU_POSTS } from "./menu-panels";
 import { SOCIAL_NAMES, SocialIcon } from "./social-icon";
 import { TopBarScroll } from "./top-bar-scroll";
 
@@ -114,11 +115,15 @@ async function Announcement({ lang }: { lang: Lang }) {
 
 async function HeaderMenu({ lang }: { lang: Lang }) {
   // No "Zarezerwuj" in the header (decided 21 November 2026): the hotline is its one button; the booking starts from the
-  // pages' search. `layout.headerCta` stays in the CMS, unused.
+  // pages' search.
   const { header, contact, topLinks, clientPanelUrl } = await getChrome(lang);
+  // A blog entry with neither links nor a button would open an empty panel in a language without posts: left out there.
+  const bare = (item: MenuItem) => item.submenu === "blog" && item.links.length === 0 && !item.link;
+  const noPosts = header.some(bare) && (await listLatestPosts(lang, MENU_POSTS)).length === 0;
+  const items = noPosts ? header.filter((item) => !bare(item)) : header;
   return (
     <MainNav
-      entries={header.map((item) => toEntry(item, lang))}
+      entries={items.map((item) => toEntry(item, lang))}
       menuFooter={<MenuFooter lang={lang} contact={contact} links={topLinks} panelUrl={clientPanelUrl} />}
       actions={contact ? <HotlineButton lang={lang} contact={contact} /> : null}
     />
@@ -206,12 +211,9 @@ function HotlineButton({ lang, contact }: { lang: Lang; contact: Contact }) {
   );
 }
 
-/** Hotline hours, one line per day range from the CMS rows; the old free text while the rows are empty. */
+/** Hotline hours, one line per day range from the CMS rows; empty without them. */
 function hoursLines(contact: Contact, lang: Lang): string[] {
-  if (contact.hours.length > 0) {
-    return formatOpeningHours(contact.hours, lang, getMessages(lang).layout.hoursClosed);
-  }
-  return contact.openingHours ? [contact.openingHours] : [];
+  return formatOpeningHours(contact.hours, lang, getMessages(lang).layout.hoursClosed);
 }
 
 /** Bottom of the phone menu: the top bar's links (hidden there below `md`), hotline with its hours, the customer's bookings, the language. */
@@ -254,18 +256,21 @@ function MenuFooter({ lang, contact, links, panelUrl }: { lang: Lang; contact: C
   );
 }
 
+/** Where a submenu's own links lead, its button's included. */
+function hrefs(links: MenuLinks, link: NavLink | null = null): string[] {
+  return [...links, link].flatMap((each) => (each && each !== "divider" ? [each.href] : []));
+}
+
 function toEntry(item: MenuItem, lang: Lang): MainNavEntry {
   switch (item.submenu) {
     case "none":
       return { label: item.label, href: item.link.href, newTab: item.link.newTab };
     case "links":
-      return { label: item.label, panel: <LinksPanel links={item.links} /> };
+      return { label: item.label, panel: <LinksPanel links={item.links} />, trail: hrefs(item.links) };
     case "fleet":
-      return { label: item.label, panel: <FleetPanel lang={lang} /> };
-    case "locations":
-      return { label: item.label, panel: <LocationsPanel lang={lang} /> };
+      return { label: item.label, panel: <FleetPanel lang={lang} links={item.links} button={item.link} />, trail: [fleetHref(lang), ...hrefs(item.links, item.link)] };
     case "blog":
-      return { label: item.label, panel: <BlogPanel lang={lang} /> };
+      return { label: item.label, panel: <BlogPanel lang={lang} links={item.links} button={item.link} />, trail: [`/${lang}/blog`, ...hrefs(item.links, item.link)] };
   }
 }
 
@@ -296,95 +301,98 @@ const footerLinkClass =
   "rounded-sm text-sm text-white/80 underline-offset-4 outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white";
 const footerHeadingClass = "text-sm font-bold text-white";
 
+/** One column per link group from the CMS (`footerGroups`, at most 5), so they fill the row: one under another on phones, two side by side on large ones. */
+const FOOTER_COLUMNS = [
+  "",
+  "",
+  "min-[420px]:grid-cols-2",
+  "min-[420px]:grid-cols-2 md:grid-cols-3",
+  "min-[420px]:grid-cols-2 md:grid-cols-4",
+  "min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5",
+];
+
 async function FooterContent({ lang }: { lang: Lang }) {
   const t = getMessages(lang).layout;
   const [{ footer, contact, social }, year, places] = await Promise.all([getChrome(lang), currentYear(), listPlaceLinks(lang)]);
   return (
     <>
-      {/* Every city, airport and local page of this language, built from the CMS (none in a language without them). */}
-      {places.cities.length + places.airports.length + places.locals.length > 0 ? (
-        <div className="border-b border-white/10">
-          <Container className="py-section-sm">
-            <LinkGroups
-              label={t.placeLinks}
-              groups={[
-                { title: t.placeCities, links: places.cities },
-                { title: t.placeAirports, links: places.airports },
-                { title: t.placeLocals, links: places.locals },
-              ]}
-            />
-          </Container>
-        </div>
-      ) : null}
       <Container className="grid gap-12 py-section-sm lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col gap-5">
           <Logo className="h-auto w-40 fill-white" tone="white" label="MobiCars" />
-          {footer.text ? <p className="text-sm text-pretty text-white/80">{footer.text}</p> : null}
+          {contact ? <FooterContact lang={lang} contact={contact} /> : null}
           {social.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h2 className={footerHeadingClass}>{t.followUs}</h2>
-              <ul className="flex flex-wrap gap-2">
-                {social.map((item) => (
-                  <li key={item.platform}>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block rounded-full text-white/85 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <SocialIcon platform={item.platform} />
-                      <span className="sr-only">{SOCIAL_NAMES[item.platform]}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul aria-label={t.followUs} className="flex flex-wrap gap-2">
+              {social.map((item) => (
+                <li key={item.platform}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-full text-white/85 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <SocialIcon platform={item.platform} />
+                    <span className="sr-only">{SOCIAL_NAMES[item.platform]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
-          <LanguageSwitcher lang={lang} variant="footer" />
         </div>
 
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_15rem]">
-          {footer.groups.length > 0 ? (
-            <nav aria-label={t.footerNav} className="grid grid-cols-2 gap-x-6 gap-y-8 xl:grid-cols-4">
-              {footer.groups.map((group) => (
-                <section key={group.title} className="flex flex-col gap-3">
-                  <h2 className={footerHeadingClass}>{group.title}</h2>
-                  <FooterLinks links={group.links} />
-                </section>
-              ))}
-            </nav>
-          ) : null}
-          {contact ? <FooterContact lang={lang} contact={contact} /> : null}
-        </div>
+        {footer.groups.length > 0 ? (
+          <nav aria-label={t.footerNav} className={`grid content-start gap-x-6 gap-y-8 ${FOOTER_COLUMNS[Math.min(footer.groups.length, FOOTER_COLUMNS.length - 1)]}`}>
+            {footer.groups.map((group) => (
+              <section key={group.title} className="flex flex-col gap-3">
+                <h2 className={footerHeadingClass}>{group.title}</h2>
+                <FooterLinks links={group.links} />
+              </section>
+            ))}
+          </nav>
+        ) : null}
       </Container>
 
-      <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-4 py-6 text-xs text-white/70 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-1">
-            <p>
-              © {year} {footer.companyName ?? "MobiCars"}
-            </p>
-            {footer.legalText ? <p className="text-white/60">{footer.legalText}</p> : null}
+      {/* Every city and airport page of this language, built from the CMS (nothing in a language without them). */}
+      <Container>
+        <LinkGroups
+          label={t.placeLinks}
+          groups={[
+            { title: t.placeCities, links: places.cities },
+            { title: t.placeAirports, links: places.airports },
+          ]}
+        />
+      </Container>
+
+      <Container>
+        <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-center text-xs text-white/70 lg:flex-row lg:items-center lg:justify-between lg:text-left">
+          <p>
+            © {year}{" "}
+            <Link href={`/${lang}`} className="rounded-sm font-bold text-white underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white">
+              mobicars<span className="text-[#8cc63f]">.pl</span>
+            </Link>
+            <span className="ml-2.5 inline-block border-l border-white/40 pl-2.5">{t.rightsReserved}</span>
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-end">
+            {footer.legal.length > 0 ? (
+              <nav aria-label={t.legal}>
+                <FooterLinks links={footer.legal} className="flex flex-wrap justify-center gap-x-5 gap-y-2 lg:justify-end" />
+              </nav>
+            ) : null}
+            <LanguageSwitcher lang={lang} variant="footer" />
           </div>
-          {footer.legal.length > 0 ? (
-            <nav aria-label={t.legal}>
-              <FooterLinks links={footer.legal} className="flex flex-wrap gap-x-5 gap-y-2" />
-            </nav>
-          ) : null}
-          {footer.paymentMethods.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="mr-1">{t.payments}</h2>
-              <ul className="flex flex-wrap gap-1.5">
-                {footer.paymentMethods.map((method) => (
-                  <li key={method} className="rounded-md bg-white/10 px-2 py-1 font-semibold text-white">
-                    {t.paymentMethods[method]}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Container>
-      </div>
+        </div>
+        {/* The studio's credit, as on the old site, but quieter: under the bar, in the middle. */}
+        <p className="border-t border-white/10 py-5 text-center text-xs text-white/60">
+          {t.madeBy}{" "}
+          <a
+            href="https://bossko.pl"
+            target="_blank"
+            rel="noopener"
+            className="rounded-sm font-bold text-white/80 underline-offset-4 outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white"
+          >
+            BO<span className="text-[#eab308]">SS</span>KO.pl
+          </a>
+        </p>
+      </Container>
     </>
   );
 }
@@ -392,29 +400,36 @@ async function FooterContent({ lang }: { lang: Lang }) {
 function FooterContact({ lang, contact }: { lang: Lang; contact: Contact }) {
   const t = getMessages(lang).layout;
   const hours = hoursLines(contact, lang);
+  const { company } = contact;
   const iconClass = "mt-0.5 size-4 shrink-0 text-green-light";
   return (
-    <address className="flex flex-col gap-3 text-sm not-italic">
-      <h2 className={footerHeadingClass}>{t.contact}</h2>
+    <address aria-label={t.contact} className="flex flex-col gap-3 text-sm not-italic">
+      {company ? (
+        <p className="flex items-start gap-2 text-white/80">
+          <Building2 className={iconClass} aria-hidden />
+          <span className="flex flex-col">
+            <span>{company.legalName}</span>
+            {/* The names of the Polish registers, the same in every language. */}
+            {company.nip ? <span>NIP {company.nip}</span> : null}
+            {company.regon ? <span>REGON {company.regon}</span> : null}
+            {company.krs ? <span>KRS {company.krs}</span> : null}
+          </span>
+        </p>
+      ) : null}
+      {hours.length > 0 ? (
+        <p className="flex items-start gap-2 text-white/80">
+          <Clock className={iconClass} aria-hidden />
+          <span className="flex flex-col">
+            {hours.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        </p>
+      ) : null}
       <a href={contact.phoneHref} className={`${footerLinkClass} flex items-start gap-2 text-base font-bold text-white`}>
         <Phone className={iconClass} aria-hidden />
         {contact.phone}
       </a>
-      {hours.length > 0 || contact.availabilityNote ? (
-        <p className="flex items-start gap-2 text-white/80">
-          <Clock className={iconClass} aria-hidden />
-          <span className="flex flex-col gap-1">
-            {hours.length > 0 ? (
-              <span className="flex flex-col">
-                {hours.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </span>
-            ) : null}
-            {contact.availabilityNote ? <span className="text-white/65">{contact.availabilityNote}</span> : null}
-          </span>
-        </p>
-      ) : null}
       <a href={`mailto:${contact.email}`} className={`${footerLinkClass} flex items-start gap-2`}>
         <Mail className={iconClass} aria-hidden />
         {contact.email}
@@ -423,12 +438,6 @@ function FooterContact({ lang, contact }: { lang: Lang; contact: Contact }) {
         <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className={`${footerLinkClass} flex items-start gap-2`}>
           <MessageCircle className={iconClass} aria-hidden />
           {t.whatsapp}
-        </a>
-      ) : null}
-      {contact.chatUrl ? (
-        <a href={contact.chatUrl} target="_blank" rel="noopener noreferrer" className={`${footerLinkClass} flex items-start gap-2`}>
-          <MessagesSquare className={iconClass} aria-hidden />
-          {t.chat}
         </a>
       ) : null}
       {contact.address ? (

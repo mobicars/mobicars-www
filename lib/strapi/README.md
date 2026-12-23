@@ -70,7 +70,7 @@ Adding a section type:
 
 | Strapi | Holds |
 | --- | --- |
-| `layout` | `header` (menu entries), `footerGroups`, `footerText`, `legalLinks` |
+| `layout` | `header` (menu entries), `footerGroups`, `legalLinks` |
 | `site` | `seo` (defaults for `app/[lang]/layout.tsx`), `contact`, `social` |
 | `announcement` | The bar above the header: `enabled`, `text`, `variant`, `link`, `startsAt` / `endsAt`, `closable` |
 
@@ -79,10 +79,15 @@ A header entry (`menu.item`) has a `submenu`:
 - `none`: the entry is its `link`; the link's label may stay empty, the entry's `label` is used.
 - `links`: its `links`, picked in Strapi.
 - `fleet`: car classes with their lowest daily price, from RentCarSoft (`lib/fleet`).
-- `locations`: pickup points by city; each opens the booking with that point.
-- `blog`: the three newest posts (`listLatestPosts`) and the CMS `blog` page.
+- `blog`: the four newest posts (`listLatestPosts`).
+
+`fleet` and `blog` may also have `links` (a column on the left, above the panel on phones) and `link` (a button under the panel; it needs its own label). Both are optional; without `link` there is nothing under the panel.
+
+Among the `links` of a submenu, an entry with `linkType` `divider` is a horizontal line. It shows only between two links and is ignored outside the header submenus.
 
 Submenus are rendered on the server and are in the prerendered HTML; `components/layout/main-nav.tsx` only opens and closes them.
+
+The entry the page belongs to is marked (`components/layout/menu-path.ts`): the page is one of its links or lies under one, the fleet for `fleet` and the posts for `blog`. The link to the page itself is marked in the submenu.
 
 The announcement shows when `enabled` and the current time is in `[startsAt, endsAt)`. Because pages are prerendered, the cached chrome lives only until the next start or end, so the bar turns on and off on time without a publish. A closed bar (`closable`) is remembered in the browser until the editor saves a new version.
 

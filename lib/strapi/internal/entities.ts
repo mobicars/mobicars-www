@@ -33,6 +33,9 @@ export type NavLink = {
   newTab: boolean;
 };
 
+/** The links of a header submenu, in the editor's order, with the lines between them. */
+export type MenuLinks = (NavLink | "divider")[];
+
 export type CtaVariant = "primary" | "secondary" | "success";
 
 export type Cta = NavLink & {
@@ -196,10 +199,11 @@ export type Seo = {
 
 /**
  * A header entry: a plain link (`none`), links picked by hand (`links`), or a
- * submenu the site fills from data (`fleet`, `locations`, `blog`).
+ * submenu the site fills from data (`fleet`, `blog`), which may add a column of
+ * `links` and a button (`link`) under it.
  */
 export type MenuItem = { label: string } & (
-  { submenu: "none"; link: NavLink } | { submenu: "links"; links: NavLink[] } | { submenu: "fleet" | "locations" | "blog" }
+  { submenu: "none"; link: NavLink } | { submenu: "links"; links: MenuLinks } | { submenu: "fleet" | "blog"; links: MenuLinks; link: NavLink | null }
 );
 
 export type SocialPlatform = "facebook" | "instagram" | "youtube" | "tiktok" | "linkedin" | "x";
@@ -214,18 +218,11 @@ export type Contact = {
   salesPhoneHref: string;
   salesEmail: string;
   address: string | null;
-  /** Phone line hours, as the editor writes them ("pn–pt 7:00–20:00, …"). */
-  openingHours: string | null;
-  /** Second line under the hours ("Rezerwacje online i e-maile przyjmujemy całą dobę."). */
-  availabilityNote: string | null;
   /** `https://wa.me/48…`; `null` while the channel is not set up. */
   whatsappHref: string | null;
-  /** Chat page (https); `null` while the channel is not set up. */
-  chatUrl: string | null;
   /**
-   * Phone line hours, one row per day range in CMS order; empty while only the
-   * old free-text `openingHours` is filled. `formatOpeningHours` and
-   * `openingHoursSpecification` turn it into text and JSON-LD.
+   * Phone line hours, one row per day range in CMS order. `formatOpeningHours`
+   * and `openingHoursSpecification` turn it into text and JSON-LD.
    */
   hours: OpeningHours[];
   /** Registration data for the footer, the contact page and JSON-LD; `null` without a legal name. */
@@ -235,8 +232,6 @@ export type Contact = {
     regon: string | null;
     krs: string | null;
   } | null;
-  /** Google Maps link to the office (https). */
-  mapUrl: string | null;
 };
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -248,8 +243,6 @@ export type OpeningHours = {
   closes: string | null;
   closed: boolean;
 };
-
-export type PaymentMethod = "blik" | "card" | "transfer" | "tpay" | "viva" | "applePay" | "googlePay";
 
 export type Announcement = {
   /** Changes whenever the editor saves, so a dismissed bar comes back after an edit. */
@@ -265,20 +258,11 @@ export type Chrome = {
   /** `null` when switched off or outside its dates at `now`. */
   announcement: Announcement | null;
   header: MenuItem[];
-  /** The header's "Zarezerwuj" button; `null`: the site's default (the booking search). */
-  headerCta: NavLink | null;
   /** The navy top bar's links after the social icons (FAQ, Blog, O firmie); in the phone menu too. */
   topLinks: NavLink[];
   footer: {
     groups: { title: string; links: NavLink[] }[];
-    text: string | null;
     legal: NavLink[];
-    /** In CMS order, without repeats. */
-    paymentMethods: PaymentMethod[];
-    /** For "© {year} {companyName}"; `null`: the site falls back to "MobiCars". */
-    companyName: string | null;
-    /** Registration details in small print (address, NIP, KRS). */
-    legalText: string | null;
   };
   contact: Contact | null;
   social: { platform: SocialPlatform; url: string }[];
@@ -295,15 +279,10 @@ export type Chrome = {
 export const EMPTY_CHROME: Chrome = {
   announcement: null,
   header: [],
-  headerCta: null,
   topLinks: [],
   footer: {
     groups: [],
-    text: null,
     legal: [],
-    paymentMethods: [],
-    companyName: null,
-    legalText: null,
   },
   contact: null,
   social: [],
@@ -332,6 +311,25 @@ export function parseChrome(raw: ChromeQuery, lang: Lang, routes: readonly PageR
       return resolved ? [resolved] : [];
     });
 
+  // A line only stands between two links: not first, last or twice in a row, also when a link beside it was left out.
+  const menuLinks = (list: readonly (PartLinkFragment | null)[] | null) => {
+    const result: MenuLinks = [];
+    let line = false;
+    for (const link of list ?? []) {
+      // Compared as text: the types come from the CMS the build reads, which may not know `divider` yet.
+      if ((link?.linkType as string | undefined) === "divider") {
+        line = result.length > 0;
+        continue;
+      }
+      const resolved = link ? resolveLink(link, lang, routes) : null;
+      if (resolved) {
+        result.push(...(line ? ["divider" as const] : []), resolved);
+        line = false;
+      }
+    }
+    return result;
+  };
+
   const header = (raw.layout?.header ?? []).flatMap((item): MenuItem[] => {
     if (!item) {
       return [];
@@ -342,10 +340,14 @@ export function parseChrome(raw: ChromeQuery, lang: Lang, routes: readonly PageR
       return link ? [{ label, submenu: "none", link }] : [];
     }
     if (item.submenu === "links") {
-      const resolved = links(item.links);
+      const resolved = menuLinks(item.links);
       return resolved.length > 0 ? [{ label, submenu: "links", links: resolved }] : [];
     }
-    return [{ label, submenu: item.submenu }];
+    // Checked although typed: a CMS older than this build still sends `locations`, which has no panel.
+    if (item.submenu !== "fleet" && item.submenu !== "blog") {
+      return [];
+    }
+    return [{ label, submenu: item.submenu, links: menuLinks(item.links), link: item.link ? resolveLink(item.link, lang, routes) : null }];
   });
 
   const contact = raw.site?.contact;
@@ -362,18 +364,13 @@ export function parseChrome(raw: ChromeQuery, lang: Lang, routes: readonly PageR
           }
         : null,
     header,
-    headerCta: raw.layout?.headerCta ? resolveLink(raw.layout.headerCta, lang, routes) : null,
     topLinks: links(raw.layout?.topLinks ?? null),
     footer: {
       groups: (raw.layout?.footerGroups ?? []).flatMap((group) => {
         const resolved = group ? links(group.links) : [];
         return group && resolved.length > 0 ? [{ title: group.title, links: resolved }] : [];
       }),
-      text: raw.layout?.footerText?.trim() || null,
       legal: links(raw.layout?.legalLinks ?? null),
-      paymentMethods: [...new Set((raw.layout?.paymentMethods ?? []).flatMap((item) => (item ? [item.method] : [])))],
-      companyName: raw.layout?.companyName?.trim() || null,
-      legalText: raw.layout?.legalText?.trim() || null,
     },
     contact: contact
       ? {
@@ -384,10 +381,7 @@ export function parseChrome(raw: ChromeQuery, lang: Lang, routes: readonly PageR
           salesPhoneHref: phoneHref(contact.salesPhone),
           salesEmail: contact.salesEmail.trim(),
           address: contact.address?.trim() || null,
-          openingHours: contact.openingHours?.trim() || null,
-          availabilityNote: contact.availabilityNote?.trim() || null,
           whatsappHref: contact.whatsapp?.trim() ? `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}` : null,
-          chatUrl: httpsUrl(contact.chatUrl),
           hours: parseOpeningHours(contact.hours),
           company: contact.legalName?.trim()
             ? {
@@ -397,7 +391,6 @@ export function parseChrome(raw: ChromeQuery, lang: Lang, routes: readonly PageR
                 krs: contact.krs?.trim() || null,
               }
             : null,
-          mapUrl: httpsUrl(contact.mapUrl),
         }
       : null,
     // One link per platform: the first wins.

@@ -492,6 +492,7 @@ fragment SplitSection on ComponentSectionsSplit {
   id
   splitMedia: media
   splitShowLegend: showLegend
+  mediaText
   splitImage: image {
     ...Media
   }
@@ -506,6 +507,7 @@ fragment SplitSection on ComponentSectionsSplit {
   splitTitle: title
   splitText: lead
   content
+  splitFormKind: formKind
   splitBody: body
   features {
     icon
@@ -518,6 +520,7 @@ fragment SplitSection on ComponentSectionsSplit {
   }
   splitStructuredData: structuredData
   mediaSide
+  mediaWidth
   ctas {
     ...PartCta
   }

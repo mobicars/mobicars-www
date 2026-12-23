@@ -17,21 +17,12 @@ query Chrome($locale: I18NLocaleCode!, $status: PublicationStatus!) {
         ...PartLink
       }
     }
-    headerCta {
-      ...PartLink
-    }
     topLinks {
       ...PartLink
     }
-    footerText
     legalLinks {
       ...PartLink
     }
-    paymentMethods {
-      method
-    }
-    companyName
-    legalText
   }
   announcement(locale: $locale, status: $status) {
     documentId
@@ -56,10 +47,7 @@ query Chrome($locale: I18NLocaleCode!, $status: PublicationStatus!) {
       salesPhone
       salesEmail
       address
-      openingHours
-      availabilityNote
       whatsapp
-      chatUrl
       hours {
         days
         from
@@ -70,7 +58,6 @@ query Chrome($locale: I18NLocaleCode!, $status: PublicationStatus!) {
       nip
       regon
       krs
-      mapUrl
     }
     appStoreUrl
     googlePlayUrl

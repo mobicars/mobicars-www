@@ -760,6 +760,7 @@ type ComponentSectionsSplit {
   ctas(filters: ComponentPartsCtaFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsCta]
   faqs(filters: ComponentPartsFaqItemFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsFaqItem]
   features(filters: ComponentPartsFeatureItemFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsFeatureItem]
+  formKind: ENUM_COMPONENTSECTIONSSPLIT_FORMKIND
   id: ID!
   image: UploadFile
   imageFit: ENUM_COMPONENTSECTIONSSPLIT_IMAGEFIT!
@@ -768,6 +769,8 @@ type ComponentSectionsSplit {
   lead: String
   media: ENUM_COMPONENTSECTIONSSPLIT_MEDIA!
   mediaSide: ENUM_COMPONENTSECTIONSSPLIT_MEDIASIDE!
+  mediaText: String
+  mediaWidth: ENUM_COMPONENTSECTIONSSPLIT_MEDIAWIDTH
   showLegend: Boolean
   spacing: ENUM_COMPONENTSECTIONSSPLIT_SPACING!
   statLabel: String
@@ -1056,16 +1059,12 @@ type ComponentSharedTextWithImage {
 
 type ComponentSiteContact {
   address: String
-  availabilityNote: String
-  chatUrl: String
   email: String!
   hours(filters: ComponentPartsOpeningHoursFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsOpeningHours]
   id: ID!
   krs: String
   legalName: String
-  mapUrl: String
   nip: String
-  openingHours: String
   phone: String!
   regon: String
   salesEmail: String!
@@ -1075,38 +1074,17 @@ type ComponentSiteContact {
 
 input ComponentSiteContactInput {
   address: String
-  availabilityNote: String
-  chatUrl: String
   email: String
   hours: [ComponentPartsOpeningHoursInput]
   id: ID
   krs: String
   legalName: String
-  mapUrl: String
   nip: String
-  openingHours: String
   phone: String
   regon: String
   salesEmail: String
   salesPhone: String
   whatsapp: String
-}
-
-type ComponentSitePaymentMethod {
-  id: ID!
-  method: ENUM_COMPONENTSITEPAYMENTMETHOD_METHOD!
-}
-
-input ComponentSitePaymentMethodFiltersInput {
-  and: [ComponentSitePaymentMethodFiltersInput]
-  method: StringFilterInput
-  not: ComponentSitePaymentMethodFiltersInput
-  or: [ComponentSitePaymentMethodFiltersInput]
-}
-
-input ComponentSitePaymentMethodInput {
-  id: ID
-  method: ENUM_COMPONENTSITEPAYMENTMETHOD_METHOD
 }
 
 type ComponentSiteSocialLink {
@@ -1263,7 +1241,6 @@ enum ENUM_COMPONENTMENUITEM_SUBMENU {
   blog
   fleet
   links
-  locations
   none
 }
 
@@ -1293,6 +1270,7 @@ enum ENUM_COMPONENTPARTSCTA_VARIANT {
 enum ENUM_COMPONENTPARTSLINK_LINKTYPE {
   blog
   customUrl
+  divider
   document
   localPage
   page
@@ -1693,6 +1671,10 @@ enum ENUM_COMPONENTSECTIONSSPLIT_CONTENT {
   text
 }
 
+enum ENUM_COMPONENTSECTIONSSPLIT_FORMKIND {
+  contact
+}
+
 enum ENUM_COMPONENTSECTIONSSPLIT_IMAGEFIT {
   contain
   cover
@@ -1706,11 +1688,18 @@ enum ENUM_COMPONENTSECTIONSSPLIT_IMAGESTYLE {
 enum ENUM_COMPONENTSECTIONSSPLIT_MEDIA {
   image
   map
+  text
 }
 
 enum ENUM_COMPONENTSECTIONSSPLIT_MEDIASIDE {
   end
   start
+}
+
+enum ENUM_COMPONENTSECTIONSSPLIT_MEDIAWIDTH {
+  half
+  quarter
+  third
 }
 
 enum ENUM_COMPONENTSECTIONSSPLIT_SPACING {
@@ -1781,16 +1770,6 @@ enum ENUM_COMPONENTSHAREDTEXT_ALIGNMENT {
   center
   left
   right
-}
-
-enum ENUM_COMPONENTSITEPAYMENTMETHOD_METHOD {
-  applePay
-  blik
-  card
-  googlePay
-  tpay
-  transfer
-  viva
 }
 
 enum ENUM_COMPONENTSITESOCIALLINK_PLATFORM {
@@ -1870,7 +1849,7 @@ type FooterRelationResponseCollection {
   nodes: [Footer!]!
 }
 
-union GenericMorph = Announcement | Blog | CarCollection | City | ComponentMenuGroup | ComponentMenuItem | ComponentPartsBackground | ComponentPartsCard | ComponentPartsCollectionCard | ComponentPartsCta | ComponentPartsFaqGroup | ComponentPartsFaqItem | ComponentPartsFeatureItem | ComponentPartsLink | ComponentPartsOpeningHours | ComponentPartsSeo | ComponentSectionsBlog | ComponentSectionsCarClasses | ComponentSectionsCards | ComponentSectionsCars | ComponentSectionsDivider | ComponentSectionsExtras | ComponentSectionsFaq | ComponentSectionsFeatures | ComponentSectionsForm | ComponentSectionsHero | ComponentSectionsImage | ComponentSectionsMap | ComponentSectionsPromotions | ComponentSectionsReviews | ComponentSectionsSales | ComponentSectionsSocial | ComponentSectionsSplit | ComponentSectionsText | ComponentSectionsVariantLabel | ComponentSharedBasicText | ComponentSharedBlogShow | ComponentSharedBoxes | ComponentSharedButtons | ComponentSharedCard | ComponentSharedCardGroup | ComponentSharedCarsShow | ComponentSharedContact | ComponentSharedCta | ComponentSharedDivider | ComponentSharedFaq | ComponentSharedFaqItem | ComponentSharedHero | ComponentSharedHeroPage | ComponentSharedImage | ComponentSharedLink | ComponentSharedLinkGroup | ComponentSharedMap | ComponentSharedOpinions | ComponentSharedPointDetails | ComponentSharedPromoBox | ComponentSharedPromoShow | ComponentSharedReservationCalc | ComponentSharedSocialMedia | ComponentSharedSocialUrl | ComponentSharedText | ComponentSharedTextHeading | ComponentSharedTextWithImage | ComponentSiteContact | ComponentSitePaymentMethod | ComponentSiteSocialLink | ComponentSystemDictionary | ComponentSystemRedirects | Dictionary | Footer | Global | I18NLocale | Infobar | Layout | LocalPage | Navigation | Page | Rating | Regulation | ReviewWorkflowsWorkflow | ReviewWorkflowsWorkflowStage | Sale | Site | Social | UploadFile | UploadFolder | UsersPermissionsPermission | UsersPermissionsRole | UsersPermissionsUser
+union GenericMorph = Announcement | Blog | CarCollection | City | ComponentMenuGroup | ComponentMenuItem | ComponentPartsBackground | ComponentPartsCard | ComponentPartsCollectionCard | ComponentPartsCta | ComponentPartsFaqGroup | ComponentPartsFaqItem | ComponentPartsFeatureItem | ComponentPartsLink | ComponentPartsOpeningHours | ComponentPartsSeo | ComponentSectionsBlog | ComponentSectionsCarClasses | ComponentSectionsCards | ComponentSectionsCars | ComponentSectionsDivider | ComponentSectionsExtras | ComponentSectionsFaq | ComponentSectionsFeatures | ComponentSectionsForm | ComponentSectionsHero | ComponentSectionsImage | ComponentSectionsMap | ComponentSectionsPromotions | ComponentSectionsReviews | ComponentSectionsSales | ComponentSectionsSocial | ComponentSectionsSplit | ComponentSectionsText | ComponentSectionsVariantLabel | ComponentSharedBasicText | ComponentSharedBlogShow | ComponentSharedBoxes | ComponentSharedButtons | ComponentSharedCard | ComponentSharedCardGroup | ComponentSharedCarsShow | ComponentSharedContact | ComponentSharedCta | ComponentSharedDivider | ComponentSharedFaq | ComponentSharedFaqItem | ComponentSharedHero | ComponentSharedHeroPage | ComponentSharedImage | ComponentSharedLink | ComponentSharedLinkGroup | ComponentSharedMap | ComponentSharedOpinions | ComponentSharedPointDetails | ComponentSharedPromoBox | ComponentSharedPromoShow | ComponentSharedReservationCalc | ComponentSharedSocialMedia | ComponentSharedSocialUrl | ComponentSharedText | ComponentSharedTextHeading | ComponentSharedTextWithImage | ComponentSiteContact | ComponentSiteSocialLink | ComponentSystemDictionary | ComponentSystemRedirects | Dictionary | Footer | Global | I18NLocale | Infobar | Layout | LocalPage | Navigation | Page | Rating | Regulation | ReviewWorkflowsWorkflow | ReviewWorkflowsWorkflowStage | Sale | Site | Social | UploadFile | UploadFolder | UsersPermissionsPermission | UsersPermissionsRole | UsersPermissionsUser
 
 type Global {
   createdAt: DateTime
@@ -2028,33 +2007,23 @@ input JSONFilterInput {
 }
 
 type Layout {
-  companyName: String
   createdAt: DateTime
   documentId: ID!
   footerGroups(filters: ComponentMenuGroupFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentMenuGroup]
-  footerText: String
   header(filters: ComponentMenuItemFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentMenuItem]
-  headerCta: ComponentPartsLink
   legalLinks(filters: ComponentPartsLinkFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsLink]
-  legalText: String
   locale: String
   localizations: [Layout]!
   localizations_connection: LayoutRelationResponseCollection
-  paymentMethods(filters: ComponentSitePaymentMethodFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentSitePaymentMethod]
   publishedAt: DateTime
   topLinks(filters: ComponentPartsLinkFiltersInput, pagination: PaginationArg = {}, sort: [String] = []): [ComponentPartsLink]
   updatedAt: DateTime
 }
 
 input LayoutInput {
-  companyName: String
   footerGroups: [ComponentMenuGroupInput]
-  footerText: String
   header: [ComponentMenuItemInput]
-  headerCta: ComponentPartsLinkInput
   legalLinks: [ComponentPartsLinkInput]
-  legalText: String
-  paymentMethods: [ComponentSitePaymentMethodInput]
   publishedAt: DateTime
   topLinks: [ComponentPartsLinkInput]
 }

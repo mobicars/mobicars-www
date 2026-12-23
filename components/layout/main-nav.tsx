@@ -19,12 +19,15 @@ import {
   type Key,
 } from "react-aria-components";
 
+import { useCurrentPath } from "@/components/layout/current-path";
 import { Logo } from "@/components/layout/logo";
+import { isCurrentPage, isInTrail } from "@/components/layout/menu-path";
 import { useMessages } from "@/i18n/messages-context";
 
 export type MainNavEntry =
   | { label: string; href: string; newTab: boolean }
-  | { label: string; panel: ReactNode };
+  /** `trail`: the pages the entry covers, itself marked on them and on the pages under them. */
+  | { label: string; panel: ReactNode; trail: string[] };
 
 /** Opening and closing the phone menu: a 48px circle, the size a thumb needs (Apple and Google ask for 44–48px). */
 const iconButtonClass =
@@ -33,11 +36,18 @@ const iconButtonClass =
 const itemClass =
   "flex h-10 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-bold text-blue-dark outline-none transition-colors duration-200 ease-out hover:bg-blue-dark/[0.05] data-focus-visible:ring-2 data-focus-visible:ring-blue-medium focus-visible:ring-2 focus-visible:ring-blue-medium motion-reduce:transition-none";
 
+/** The phone menu's own entries: larger than the links inside them. */
+const phoneItemClass = itemClass.replace("text-sm", "text-base").replace("h-10", "h-12");
+
 /**
  * Desktop menu items: tighter until `2xl`, so six items, the actions and the CTA fit at 1280 px in every language.
  * White on the blue row once the top bar has hidden (`scrolled`).
  */
 const desktopItemClass = `${itemClass.replace("px-3", "px-2 2xl:px-3")} scrolled:text-white scrolled:hover:bg-white/10 scrolled:focus-visible:ring-white`;
+
+/** The entry the page belongs to: tinted like the current link in the submenus. */
+const desktopActiveClass = "bg-tint text-blue-medium scrolled:bg-white/15 scrolled:text-white";
+const phoneActiveClass = "bg-tint text-blue-medium";
 
 /**
  * The header menu, on React Aria's disclosure pattern (WAI-ARIA "disclosure
@@ -83,6 +93,9 @@ export function MainNav({
   const [expanded, setExpanded] = useState<Set<Key>>(new Set());
   const [sheet, setSheet] = useState(false);
 
+  const path = useCurrentPath();
+  const isActive = (entry: MainNavEntry) => isInTrail("href" in entry ? [entry.href] : entry.trail, path);
+
   const pathname = usePathname();
   const [shownPath, setShownPath] = useState(pathname);
   if (pathname !== shownPath) {
@@ -116,13 +129,14 @@ export function MainNav({
               {entries.map((entry, index) => (
                 <li key={index}>
                   {"href" in entry ? (
-                    <EntryLink entry={entry} className={desktopItemClass} />
+                    <EntryLink entry={entry} current={isCurrentPage(entry.href, path)} className={`${desktopItemClass} ${isActive(entry) ? desktopActiveClass : ""}`} />
                   ) : (
                     // String ids: React Aria treats `0` as "no id" and makes up its own.
                     <Disclosure id={`entry-${index}`}>
                       {({ isExpanded }) => (
                         <Submenu
                           label={entry.label}
+                          active={isActive(entry)}
                           isExpanded={isExpanded}
                           onClose={() =>
                             setExpanded((keys) => {
@@ -178,12 +192,12 @@ export function MainNav({
                     {entries.map((entry, index) => (
                       <li key={index} className="py-1">
                         {"href" in entry ? (
-                          <EntryLink entry={entry} className={`${itemClass} h-12 w-full text-base`} />
+                          <EntryLink entry={entry} current={isCurrentPage(entry.href, path)} className={`${phoneItemClass} w-full ${isActive(entry) ? phoneActiveClass : ""}`} />
                         ) : (
                           <Disclosure id={`entry-${index}`}>
                             {({ isExpanded }) => (
                               <>
-                                <Button slot="trigger" className={`${itemClass} h-12 w-full justify-between text-base`}>
+                                <Button slot="trigger" aria-current={isActive(entry) ? "true" : undefined} className={`${phoneItemClass} w-full justify-between ${isActive(entry) ? phoneActiveClass : ""}`}>
                                   {entry.label}
                                   <Chevron open={isExpanded} size="size-5" />
                                 </Button>
@@ -220,11 +234,13 @@ export function MainNav({
  */
 function Submenu({
   label,
+  active,
   isExpanded,
   onClose,
   children,
 }: {
   label: string;
+  active: boolean;
   isExpanded: boolean;
   onClose: () => void;
   children: ReactNode;
@@ -246,7 +262,7 @@ function Submenu({
 
   return (
     <div ref={ref} {...keyboardProps}>
-      <Button ref={trigger} slot="trigger" className={desktopItemClass}>
+      <Button ref={trigger} slot="trigger" aria-current={active ? "true" : undefined} className={`${desktopItemClass} ${active ? desktopActiveClass : ""}`}>
         {label}
         <Chevron open={isExpanded} />
       </Button>
@@ -268,7 +284,7 @@ function Chevron({ open, size = "size-4" }: { open: boolean; size?: string }) {
   );
 }
 
-function EntryLink({ entry, className }: { entry: { label: string; href: string; newTab: boolean }; className: string }) {
+function EntryLink({ entry, current, className }: { entry: { label: string; href: string; newTab: boolean }; current: boolean; className: string }) {
   if (entry.newTab) {
     return (
       <a href={entry.href} target="_blank" rel="noopener noreferrer" className={className}>
@@ -277,7 +293,7 @@ function EntryLink({ entry, className }: { entry: { label: string; href: string;
     );
   }
   return (
-    <Link href={entry.href} className={className}>
+    <Link href={entry.href} aria-current={current ? "page" : undefined} className={className}>
       {entry.label}
     </Link>
   );
