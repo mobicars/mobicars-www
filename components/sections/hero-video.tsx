@@ -57,7 +57,7 @@ export function HeroVideo({ desktop, mobile }: { desktop: Clip; mobile: Clip | n
   }, [clip]);
 
   return (
-    <div ref={area} aria-hidden className="pointer-events-none absolute inset-0">
+    <div ref={area} data-hero-video aria-hidden className="pointer-events-none absolute inset-0">
       {clip ? (
         <video
           ref={ref}

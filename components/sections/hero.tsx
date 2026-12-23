@@ -60,7 +60,7 @@ export function Hero({ section, lang, priority, pickupId }: { section: HeroSecti
 
   return (
     <FrameOuter className={frame.outer}>
-      <section className={`relative isolate overflow-hidden bg-blue-dark ${frame.box}`}>
+      <section data-hero className={`relative isolate overflow-hidden bg-blue-dark ${frame.box}`}>
         {section.image ? <Background image={section.image} imageMobile={section.imageMobile} priority={priority} sizes={frameSizes(section.width)} /> : null}
         {section.video ? <HeroVideo desktop={clip(section.video)} mobile={section.videoMobile ? clip(section.videoMobile) : null} /> : null}
         <div aria-hidden className={`absolute inset-0 ${overlay}`} />

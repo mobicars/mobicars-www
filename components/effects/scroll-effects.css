@@ -1,0 +1,29 @@
+/*
+ * The first look of a hero as it scrolls away: its photo and video grow a
+ * little, sink and fade into the navy. The browser runs it from the scroll
+ * position (scroll-driven animations), with no script; one without them, or
+ * a visitor who asked for less motion, sees the photo stand still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-hero] {
+      /* Starts about where the first hero begins, under the full header. Fixed: `--site-header` changes as the top bar hides, and the photo would jump. */
+      view-timeline: --hero block;
+      view-timeline-inset: 7rem 0px;
+    }
+
+    [data-hero] > picture > img,
+    [data-hero] > [data-hero-video] {
+      animation: hero-leave linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+
+    @keyframes hero-leave {
+      to {
+        opacity: 0.5;
+        transform: translateY(1.5rem) scale(1.15);
+      }
+    }
+  }
+}

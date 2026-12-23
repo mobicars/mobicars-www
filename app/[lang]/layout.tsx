@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { notFound } from "next/navigation";
 
+import { ScrollEffects } from "@/components/effects/scroll-effects";
 import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import { PreviewBanner } from "@/components/ui/preview-banner";
 import { intlLocales, isLang, langStaticParams } from "@/i18n/config";
@@ -93,6 +94,7 @@ export default async function RootLayout({
             </div>
             <SiteFooter lang={lang} />
             <PreviewBanner />
+            <ScrollEffects />
           </MessagesProvider>
         </LangProvider>
       </body>
