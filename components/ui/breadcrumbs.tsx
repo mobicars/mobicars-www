@@ -12,11 +12,14 @@ export function Breadcrumbs({
   items,
   label,
   dark = false,
+  oneLine = false,
 }: {
   items: { href: string; label: string }[];
   /** The landmark's name (`fleet.breadcrumbLabel`, `layout.breadcrumbLabel`). */
   label: string;
   dark?: boolean;
+  /** Cuts a long last item (a blog post's title) with an ellipsis, so the path stays on one line. */
+  oneLine?: boolean;
 }) {
   const data = {
     "@context": "https://schema.org",
@@ -30,13 +33,13 @@ export function Breadcrumbs({
   };
   return (
     <nav aria-label={label} className={`text-sm ${dark ? "text-white/70" : "text-muted-dark"}`}>
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className={`flex items-center gap-1 ${oneLine ? "" : "flex-wrap"}`}>
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
-            <li key={item.href} className="flex items-center gap-1">
+            <li key={item.href} className={`flex items-center gap-1 ${oneLine ? (last ? "min-w-0" : "shrink-0") : ""}`}>
               {last ? (
-                <span aria-current="page" className={`font-semibold ${dark ? "text-white" : "text-blue-dark"}`}>
+                <span aria-current="page" className={`font-semibold ${oneLine ? "truncate" : ""} ${dark ? "text-white" : "text-blue-dark"}`}>
                   {item.label}
                 </span>
               ) : (

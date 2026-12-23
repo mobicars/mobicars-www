@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from "react";
+
 import type { Lang } from "@/i18n/config";
 import { sectionEdgeTone, type Section } from "@/lib/strapi";
 
@@ -37,6 +39,8 @@ export function Sections({
   title,
   pickupId,
   titled = false,
+  headingTop = null,
+  underHero = null,
 }: {
   sections: Section[];
   lang: Lang;
@@ -44,19 +48,29 @@ export function Sections({
   pickupId: number | null;
   /** The page shows its own `<h1>` (a blog post's header): no hidden one here. */
   titled?: boolean;
+  /** The highest heading level of a blog post's whole text (`prepareArticle`), for its Text sections without a title. */
+  headingTop?: number | null;
+  /** Right under the first hero: the breadcrumb of a city or local page. */
+  underHero?: ReactNode;
 }) {
   const firstHero = sections.findIndex((section) => section.type === "hero");
   return (
     <>
       {firstHero === -1 && !titled ? <h1 className="sr-only">{title}</h1> : null}
+      {firstHero === -1 ? underHero : null}
       {sections.map((section, index) => {
         switch (section.type) {
           case "hero":
-            return <Hero key={`hero-${section.id}`} section={section} lang={lang} priority={index === firstHero} pickupId={pickupId} />;
+            return (
+              <Fragment key={`hero-${section.id}`}>
+                <Hero section={section} lang={lang} priority={index === firstHero} pickupId={pickupId} />
+                {index === firstHero ? underHero : null}
+              </Fragment>
+            );
           case "features":
             return <Features key={`features-${section.id}`} section={section} />;
           case "text":
-            return <Text key={`text-${section.id}`} section={section} lang={lang} />;
+            return <Text key={`text-${section.id}`} section={section} lang={lang} headingTop={headingTop} />;
           case "faq":
             return <Faq key={`faq-${section.id}`} section={section} lang={lang} />;
           case "cards":

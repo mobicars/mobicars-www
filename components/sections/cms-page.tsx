@@ -1,16 +1,46 @@
 import type { Metadata } from "next";
 
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { Container } from "@/components/ui/section";
 import { intlLocales, langs, type Lang } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { absoluteUrl } from "@/lib/fleet/seo";
-import { getChrome, getPage, listPageRoutes, pageHref, type Media, type Page, type PageRoute } from "@/lib/strapi";
+import { findPageRoute, getChrome, getPage, listPageRoutes, pageHref, type Media, type Page, type PageRoute } from "@/lib/strapi";
 
 import { Sections } from "./sections";
 
+type Crumb = { href: string; label: string };
+
+/** A city's or local page's path from the home page; a local page's goes through the CMS page of its folder, when there is one. */
+export async function placeTrail(lang: Lang, route: PageRoute, page: Page): Promise<Crumb[]> {
+  const parentPath = route.segments.slice(0, -1);
+  const parentRoute = parentPath.length > 0 ? await findPageRoute(lang, parentPath) : null;
+  const parent = parentRoute ? await getPage(lang, parentRoute.documentId) : null;
+  return [
+    { href: `/${lang}`, label: getMessages(lang).layout.breadcrumbHome },
+    ...(parentRoute && parent ? [{ href: pageHref(lang, parentRoute.segments), label: parent.title }] : []),
+    { href: pageHref(lang, route.segments), label: page.title },
+  ];
+}
+
 /** The body of a CMS page: the home page (`app/[lang]/page.tsx`) and every other (`app/[lang]/[...slug]`). */
-export function CmsPage({ page, lang }: { page: Page; lang: Lang }) {
+export function CmsPage({ page, lang, trail }: { page: Page; lang: Lang; trail?: Crumb[] }) {
   return (
     <main className="flex flex-1 flex-col">
-      <Sections sections={page.sections} lang={lang} title={page.title} pickupId={page.pickupId} />
+      <Sections
+        sections={page.sections}
+        lang={lang}
+        title={page.title}
+        pickupId={page.pickupId}
+        underHero={
+          trail ? (
+            <Container className="py-4">
+              {/* Three levels do not fit a phone's line: those wrap. */}
+              <Breadcrumbs oneLine={trail.length === 2} label={getMessages(lang).fleet.breadcrumbLabel} items={trail} />
+            </Container>
+          ) : null
+        }
+      />
     </main>
   );
 }

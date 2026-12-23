@@ -58,9 +58,10 @@ function isArticleText(section: Section): section is TextSection {
 
 /**
  * The sections with an `anchor` on each top-level heading of the article's
- * text, the table of contents and the reading time. The input is left as it is.
+ * text, the table of contents, the reading time and the highest heading level
+ * (`headingTop`), so text cut by an image keeps one heading order. The input is left as it is.
  */
-export function prepareArticle(sections: readonly Section[]): { sections: Section[]; toc: TocEntry[]; minutes: number } {
+export function prepareArticle(sections: readonly Section[]): { sections: Section[]; toc: TocEntry[]; minutes: number; headingTop: number | null } {
   const levels = sections.flatMap((section) =>
     isArticleText(section) ? section.body.flatMap((part) => (part.type === "heading" ? [part.level] : [])) : [],
   );
@@ -80,5 +81,17 @@ export function prepareArticle(sections: readonly Section[]): { sections: Sectio
     });
     return { ...section, body };
   });
-  return { sections: prepared, toc, minutes: Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)) };
+  return { sections: prepared, toc, minutes: Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)), headingTop: top };
+}
+
+/** What reads well in the article's column, beside the side one. */
+const COLUMN_TYPES: ReadonlySet<Section["type"]> = new Set(["text", "image", "faq", "divider"]);
+
+/** The leading sections that fit the article's column, and the rest (from the first cars, cards… on) for the page's width. */
+export function splitArticle(sections: readonly Section[]): { column: Section[]; below: Section[] } {
+  const cut = sections.findIndex((section) => !COLUMN_TYPES.has(section.type));
+  const end = cut === -1 ? sections.length : cut;
+  // The questions' title lines up with the article's headings, not centred as on a full-width page.
+  const column = sections.slice(0, end).map((section): Section => (section.type === "faq" ? { ...section, headerAlign: "start" } : section));
+  return { column, below: sections.slice(end) };
 }

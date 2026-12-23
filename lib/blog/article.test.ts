@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { RichBlock, Section } from "@/lib/strapi";
 
-import { headingSlug, prepareArticle, type Heading } from "./article";
+import { headingSlug, prepareArticle, splitArticle, type Heading } from "./article";
 
 const p = (text: string): RichBlock => ({ type: "paragraph", children: [{ type: "text", text }] });
 const h = (level: 1 | 2 | 3 | 4, text: string): RichBlock => ({ type: "heading", level, children: [{ type: "text", text }] });
@@ -43,5 +43,20 @@ describe("prepareArticle", () => {
     assert.equal(sections[0], titled);
     assert.equal(minutes, 3);
     assert.equal(prepareArticle([text([p("krótko")])]).minutes, 1);
+  });
+});
+
+describe("splitArticle", () => {
+  const of = (...types: string[]) => types.map((type) => ({ type })) as unknown as Section[];
+  const types = (sections: Section[]) => sections.map((section) => section.type);
+
+  it("keeps text, images and questions in the column", () => {
+    const { column, below } = splitArticle(of("text", "image", "text", "faq"));
+    assert.deepEqual([types(column), types(below)], [["text", "image", "text", "faq"], []]);
+  });
+
+  it("gives the page's width to everything from the first cars section on", () => {
+    const { column, below } = splitArticle(of("text", "cars", "text", "faq"));
+    assert.deepEqual([types(column), types(below)], [["text"], ["cars", "text", "faq"]]);
   });
 });

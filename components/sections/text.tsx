@@ -22,13 +22,15 @@ type Blocks = TextSection["body"];
  * opened it stays open. On a dark background the whole text is white.
  * Server markup only.
  */
-export function Text({ section, lang }: { section: TextSection; lang: Lang }) {
+export function Text({ section, lang, headingTop = null }: { section: TextSection; lang: Lang; headingTop?: number | null }) {
   const headingId = `text-${section.id}`;
   const dark = isDarkBackground(section.background);
   const centred = section.align === "center";
   // The body's top heading level sits right under the section title (`<h3>`), or is the `<h2>` without one, whichever
   // heading the editor picked; the rest keep their steps below it. `RichBlocksView` renders level n as `baseLevel + n - 1`.
-  const top = Math.min(...section.body.flatMap((block) => (block.type === "heading" ? [block.level] : [])));
+  // A blog post's text may be cut into several sections: `headingTop` is the level they share.
+  const own = Math.min(...section.body.flatMap((block) => (block.type === "heading" ? [block.level] : [])));
+  const top = headingTop !== null && !section.title ? headingTop : own;
   const baseLevel = (section.title ? 3 : 2) - (Number.isFinite(top) ? top - 1 : 0);
   return (
     <SectionShell background={section.background} spacing={section.spacing} width={section.width} labelledBy={section.title ? headingId : undefined}>

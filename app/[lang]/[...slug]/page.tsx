@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { CmsPage, cmsPageMetadata, type PageSource } from "@/components/sections/cms-page";
+import { CmsPage, cmsPageMetadata, placeTrail, type PageSource } from "@/components/sections/cms-page";
 import { isLang, type Lang } from "@/i18n/config";
 import {
   findPageRoute,
@@ -75,7 +75,9 @@ export default async function CmsRoute({ params }: Props) {
   if (canonical !== pageHref(lang, slug.map(decodeURIComponent))) {
     permanentRedirect(canonical);
   }
-  return <CmsPage page={found.page} lang={lang} />;
+  // Only places have a source of their own; CMS pages open with their hero alone.
+  const trail = found.source ? await placeTrail(lang, found.route, found.page) : undefined;
+  return <CmsPage page={found.page} lang={lang} trail={trail} />;
 }
 
 /** A CMS page first, then a city or local page at that path; `null` for a 404. */
