@@ -2,7 +2,7 @@ import { normalizeTaxId } from "./tax-id";
 
 /**
  * "Pobierz dane" next to a NIP: the company name and address from the
- * Ministry of Finance VAT register ("Biała lista", wl-api.mf.gov.pl).
+ * Ministry of Finance VAT register ("Biała lista", wykazpodatnikowvat.mf.gov.pl).
  *
  * - Called from the browser: no key, open CORS, and the daily limit (about
  *   100 searches) counts per client IP, so there is no proxy (user's decision).
@@ -11,7 +11,8 @@ import { normalizeTaxId } from "./tax-id";
  * - The NIP is never logged or sent to analytics.
  */
 
-const API = "https://wl-api.mf.gov.pl/api/search/nip";
+// The Ministry moved the service here on 15 October 2026; the old host (wl-api) was gone after 1 December 2026.
+const API = "https://wykazpodatnikowvat.mf.gov.pl/api/search/nip";
 const TIMEOUT_MS = 5000;
 
 export type RegistryAddress = { street: string; postalCode: string; city: string };

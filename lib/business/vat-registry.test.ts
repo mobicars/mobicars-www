@@ -95,7 +95,7 @@ describe("lookupTaxId", () => {
     const now = new Date("2026-11-13T23:30:00Z");
     await lookupTaxId("526-025-09-95", fetchOnce, now);
     await lookupTaxId("5260250995", fetchOnce, now);
-    assert.deepEqual(urls, ["https://wl-api.mf.gov.pl/api/search/nip/5260250995?date=2026-11-14"]);
+    assert.deepEqual(urls, ["https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/5260250995?date=2026-11-14"]);
   });
 
   it("forgets failures so a later click tries again", async () => {
