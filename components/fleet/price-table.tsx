@@ -52,7 +52,7 @@ export function PriceTable({
                 {bandLabel(lang, band, t)}
               </th>
               <td className="px-4 py-3 text-right whitespace-nowrap">
-                {band.promotionalPrice !== null ? (
+                {band.promotionalPrice !== null && (band.price === null || band.promotionalPrice < band.price) ? (
                   <>
                     <span className="sr-only">{t.regularPrice}: </span>
                     <s className="mr-2 text-xs text-muted-dark">{formatPrice(lang, band.price)}</s>
@@ -60,7 +60,7 @@ export function PriceTable({
                     <span className="font-bold text-green-dark">{formatPrice(lang, band.promotionalPrice)}</span>
                   </>
                 ) : (
-                  <span className="font-bold text-blue-dark">{formatPrice(lang, band.price)}</span>
+                  <span className="font-bold text-blue-dark">{formatPrice(lang, band.promotionalPrice ?? band.price)}</span>
                 )}
               </td>
             </tr>

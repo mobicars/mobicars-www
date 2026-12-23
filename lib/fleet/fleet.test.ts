@@ -188,6 +188,16 @@ describe("daily from price", () => {
     assert.equal(warsawTime("soon"), null);
   });
 
+  it("never calls a raised price promotional", async () => {
+    const { dailyFrom, lowersPrice } = await import("./daily-price");
+    const raised = [{ from: 1, to: null, price: 139, promotionalPrice: 236.3 }];
+    assert.equal(lowersPrice(raised), false);
+    assert.deepEqual(dailyFrom(raised), { price: 236.3, fromDays: 1, oneDay: 236.3, promotional: false });
+    assert.equal(lowersPrice(bands), true);
+    assert.equal(lowersPrice([...bands, ...raised]), false);
+    assert.equal(lowersPrice([{ from: 1, to: null, price: 139, promotionalPrice: null }]), false);
+  });
+
   it("counts a promotional price only while the promotion runs", async () => {
     const { bandsAt, dailyFrom } = await import("./daily-price");
     const during = Date.UTC(2026, 10, 13, 12);

@@ -1,6 +1,6 @@
 import type { Offer } from "@/lib/rentcarsoft";
 
-import { bandsAt } from "./daily-price";
+import { bandsAt, lowersPrice } from "./daily-price";
 
 /** One band of a class's price list while a promotion runs: the regular and the promotional price per day. */
 export type PromotionBand = { from: number | null; to: number | null; price: number; promotionalPrice: number };
@@ -37,7 +37,12 @@ export function promotionClasses(offers: readonly Offer[], now: number): Promoti
       known.carIds.push(offer.id);
       continue;
     }
-    const bands = bandsAt(offer.priceList?.bands ?? [], offer.promotion, now).flatMap((band) =>
+    const current = bandsAt(offer.priceList?.bands ?? [], offer.promotion, now);
+    // A "promotion" that raises a price is none.
+    if (!lowersPrice(current)) {
+      continue;
+    }
+    const bands = current.flatMap((band) =>
       band.price !== null && band.promotionalPrice !== null && band.promotionalPrice < band.price
         ? [{ from: band.from, to: band.to, price: band.price, promotionalPrice: band.promotionalPrice }]
         : [],

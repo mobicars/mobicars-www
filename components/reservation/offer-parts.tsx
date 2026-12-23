@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgePercent, Check, Fuel, LoaderCircle, Settings2, Users, type LucideIcon } from "lucide-react";
+import { BadgePercent, Check, Flame, Fuel, LoaderCircle, Settings2, Users, type LucideIcon } from "lucide-react";
 
 import Image from "next/image";
 import { createContext, useContext, type ReactNode } from "react";
@@ -127,6 +127,15 @@ function Spec({ icon: Icon, value, label }: { icon: LucideIcon; value: string | 
   );
 }
 
+/**
+ * The promotion lowers this price. The office also uses RentCarSoft promotions to
+ * raise prices (Christmas 2026: 497 zł → 708,90 zł): such a price is never called a
+ * promotion, nor green, nor next to a lower one struck through (`RaisedPriceLine`).
+ */
+function isCheaper(offer: OfferCard): boolean {
+  return offer.regularTotalPrice !== null && offer.totalPrice !== null && offer.regularTotalPrice > offer.totalPrice;
+}
+
 /** VAT rate used to show the net monthly price, as on the old site. */
 const VAT = 1.23;
 
@@ -158,14 +167,14 @@ export function Price({ offer, term }: { offer: OfferCard; term: ReservationTerm
   }
   return (
     <div className="min-w-0">
-      {offer.regularTotalPrice !== null ? (
+      {offer.regularTotalPrice !== null && isCheaper(offer) ? (
         <p className="text-xs text-muted-dark">
           <span className="sr-only">{cars.regularPrice} </span>
           <s>{formatMoney(lang, withFees(offer.regularTotalPrice, fees))}</s>
         </p>
       ) : null}
-      <p className={`text-xl font-bold whitespace-nowrap ${offer.promotion ? "text-green-medium" : "text-blue-dark"}`}>
-        {offer.promotion ? <span className="sr-only">{cars.promoPrice} </span> : null}
+      <p className={`text-xl font-bold whitespace-nowrap ${isCheaper(offer) ? "text-green-medium" : "text-blue-dark"}`}>
+        {isCheaper(offer) ? <span className="sr-only">{cars.promoPrice} </span> : null}
         {formatMoney(lang, withFees(offer.totalPrice, fees))}
         <DaysSuffix days={offer.days} />
       </p>
@@ -202,6 +211,9 @@ export function PromotionLine({
   if (!offer.promotion) {
     return null;
   }
+  if (!isCheaper(offer)) {
+    return <RaisedPriceLine name={offer.promotion.name} divider={divider} className={className} />;
+  }
   const endsAt = promotionEnd(lang, offer.promotion.endsAt);
   const percent = discountPercent(offer);
   // RentCarSoft names promotions in Polish only, whatever `lang` asks for
@@ -223,6 +235,27 @@ export function PromotionLine({
           <span className="block whitespace-nowrap text-muted-dark">{fill(cars.promotionUntil, { date: endsAt })}</span>
         ) : null}
       </span>
+    </p>
+  );
+}
+
+/**
+ * In a promotion's place when it raises the price: only the office's own words, in red ("ostatnie auta na święta!").
+ * Nothing in other languages (RentCarSoft has the name in Polish only) or when the name itself speaks of a discount.
+ */
+function RaisedPriceLine({ name, divider, className }: { name: string | null; divider: boolean; className: string }) {
+  const lang = useLang();
+  if (lang !== "pl" || !name || /promo|rabat|zniżk|obniżk|taniej|okazj|%/i.test(name)) {
+    return null;
+  }
+  return (
+    <p
+      className={`flex items-start gap-1.5 text-xs leading-snug font-bold text-red-700 ${
+        divider ? "border-t border-muted-light pt-3" : ""
+      } ${className}`}
+    >
+      <Flame className="mt-px size-4 shrink-0" aria-hidden />
+      <span className="min-w-0">{name}</span>
     </p>
   );
 }
@@ -329,13 +362,13 @@ export function CompactOfferCard({
         ) : (
           <div className="flex min-w-0 flex-col items-start gap-1">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              {term === "short" && offer.regularTotalPrice !== null ? (
+              {term === "short" && offer.regularTotalPrice !== null && isCheaper(offer) ? (
                 <s className="text-xxs text-muted-dark">
                   <span className="sr-only">{cars.regularPrice} </span>
                   {formatMoney(lang, withFees(offer.regularTotalPrice, fees))}
                 </s>
               ) : null}
-              <span className={`text-lg font-bold whitespace-nowrap ${term === "short" && offer.promotion ? "text-green-medium" : "text-blue-dark"}`}>
+              <span className={`text-lg font-bold whitespace-nowrap ${term === "short" && isCheaper(offer) ? "text-green-medium" : "text-blue-dark"}`}>
                 {formatMoney(lang, price)}
                 {term === "long" ? <span className="text-xs font-semibold"> {cars.perMonth}</span> : <DaysSuffix days={offer.days} />}
               </span>

@@ -413,7 +413,7 @@ function PackagePrice({ option, period }: { option: ProtectionOption; period: st
   return (
     <div className="flex flex-col items-center text-center">
       <p className="flex flex-wrap items-baseline justify-center gap-x-1.5">
-        {option.regularTotalPrice ? <s className="text-sm text-muted-dark">{formatMoney(lang, option.regularTotalPrice)}</s> : null}
+        {option.regularTotalPrice && option.regularTotalPrice > total ? <s className="text-sm text-muted-dark">{formatMoney(lang, option.regularTotalPrice)}</s> : null}
         <span className="text-2xl font-bold text-blue-medium">{formatMoney(lang, total)}</span>
       </p>
       <p className="text-xs font-semibold text-muted-dark">

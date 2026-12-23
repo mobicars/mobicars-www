@@ -11,7 +11,7 @@ import { reservationConfig } from "@/lib/reservation/config";
 import { OFFER_CATEGORIES, type OfferCategory } from "@/lib/reservation/offers";
 import { toRentCarSoftDateTime } from "@/lib/reservation/search";
 
-import { bandsAt, dailyFrom, nextPriceChange, type DailyFrom } from "./daily-price";
+import { bandsAt, dailyFrom, lowersPrice, nextPriceChange, type DailyFrom } from "./daily-price";
 import { monthlyPricesFrom, type MonthlyFrom } from "./price-from";
 import { promotionClasses, type PromotionClass } from "./promotions";
 import { isBlankHtml, sanitizeDescription } from "./sanitize";
@@ -76,7 +76,7 @@ export type FleetCard = {
   monthlyTerms: Omit<MonthlyFrom, "price"> | null;
   /** Only a real deposit; 0 is `null`. */
   deposit: number | null;
-  /** A promotion of the car's class runs now. */
+  /** A promotion of the car's class runs now and lowers its price (`lowersPrice`). */
   promotion: boolean;
   /** When that promotion ends (RentCarSoft date), only while it runs. */
   promotionEndsAt: string | null;
@@ -419,8 +419,8 @@ function toCard(offer: Offer, monthly: MonthlyFrom | null, now: number): FleetCa
     monthlyFrom: monthly?.price ?? null,
     monthlyTerms: monthly ? { months: monthly.months, kmPerMonth: monthly.kmPerMonth } : null,
     deposit: (offer.priceList?.deposit ?? offer.deposit) || null,
-    promotion: bands.some((band) => band.promotionalPrice !== null),
-    promotionEndsAt: bands.some((band) => band.promotionalPrice !== null) ? (offer.promotion?.endsAt ?? null) : null,
+    promotion: lowersPrice(bands),
+    promotionEndsAt: lowersPrice(bands) ? (offer.promotion?.endsAt ?? null) : null,
     rentable: offer.rentable,
     popular: offer.isPopular,
     shortTerm: offer.shortTerm,

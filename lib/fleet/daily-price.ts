@@ -18,7 +18,7 @@ export type DailyFrom = {
   fromDays: number;
   /** Price per day for a one-day rental; `null` when the class has no such band. */
   oneDay: number | null;
-  /** `price` is a promotional price running now. */
+  /** `price` is a promotional price running now, lower than the regular one. */
   promotional: boolean;
 };
 
@@ -75,6 +75,15 @@ export function nextPriceChange(promotions: (PromotionWindow | null)[], now: num
   return next;
 }
 
+/**
+ * The running promotion is a real one: it lowers a price and raises none. The office also uses RentCarSoft
+ * promotions to raise prices (Christmas 2026); those prices count, but nothing may call them a promotion.
+ */
+export function lowersPrice(bands: readonly OfferPriceBand[]): boolean {
+  const changed = bands.flatMap((band) => (band.price !== null && band.promotionalPrice !== null ? [band.promotionalPrice - band.price] : []));
+  return changed.some((change) => change < 0) && changed.every((change) => change <= 0);
+}
+
 /** The bands as a customer can book them now: a promotional price only while its promotion runs. */
 export function bandsAt(bands: OfferPriceBand[], promotion: PromotionWindow | null, now: number): OfferPriceBand[] {
   const active = promotionActive(promotion, now);
@@ -94,7 +103,7 @@ export function dailyFrom(bands: OfferPriceBand[]): DailyFrom | null {
       oneDay = price;
     }
     if (!best || price < best.price || (price === best.price && fromDays < best.fromDays)) {
-      best = { price, fromDays, oneDay: null, promotional: band.promotionalPrice !== null };
+      best = { price, fromDays, oneDay: null, promotional: band.promotionalPrice !== null && band.price !== null && band.promotionalPrice < band.price };
     }
   }
   return best ? { ...best, oneDay } : null;
