@@ -393,7 +393,40 @@
     "promotionUntil": "przy odbiorze do {date}",
     "promotionDiscount": "−{percent}%",
     "placeFees": "w tym opłaty za wydanie i zwrot {amount}",
-    "placeFeesAddress": "w tym podstawienie pod adres {amount}"
+    "placeFeesAddress": "w tym podstawienie pod adres {amount}",
+    "details": "Szczegóły",
+    "backToList": "Wróć do listy aut"
+  },
+  "vehicle": {
+    "readMore": "Czytaj dalej",
+    "includedTitle": "Wszystko w jednej racie",
+    "includedLead": "W stałej miesięcznej racie masz pełny pakiet usług i ochrony.",
+    "items": [
+      {
+        "title": "Samochód zastępczy w ciągu 24 h",
+        "text": "Przy awarii lub planowym przeglądzie dostajesz bezpłatne auto zastępcze."
+      },
+      {
+        "title": "Przeglądy i serwis okresowy",
+        "text": "Obowiązkowe przeglądy oraz wymiana oleju, filtrów i płynów są w cenie."
+      },
+      {
+        "title": "Naprawy i usuwanie awarii",
+        "text": "Naprawy mechaniczne i elektroniczne wynikające z normalnej eksploatacji są po naszej stronie."
+      },
+      {
+        "title": "Opony i wymiana sezonowa",
+        "text": "Letnie i zimowe z wymianą oraz przechowaniem albo dobre opony całoroczne – zależnie od modelu."
+      },
+      {
+        "title": "Assistance 24/7",
+        "text": "Pomoc drogowa w Polsce i za granicą: holowanie, wsparcie po kolizji lub awarii i organizacja dalszej podróży."
+      },
+      {
+        "title": "Ubezpieczenie i ochrona",
+        "text": "Rata obejmuje OC, AC, NNW i assistance. Zakres ochrony i udział własny zależą od wybranego pakietu."
+      }
+    ]
   },
   "steps": {
     "label": "Etapy rezerwacji",
@@ -743,6 +776,7 @@
       "pickupTitle": "Odbiór auta MobiCars: {car}",
       "returnTitle": "Zwrot auta MobiCars: {car}",
       "description": "{car} lub podobny. Numer rezerwacji: {id}. Infolinia MobiCars: +48 881 328 328.",
+      "descriptionLong": "{car}. Numer rezerwacji: {id}. Infolinia MobiCars: +48 881 328 328.",
       "hint": "Odbiór i zwrot trafią do Twojego kalendarza (Google, Apple, Outlook)."
     },
     "lead": "Dziękujemy! Sprawdzamy dostępność auta. Potwierdzenie wyślemy na {email}: w godzinach pracy biura do 2 godzin, poza nimi do 24 godzin.",

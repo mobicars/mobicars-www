@@ -23,7 +23,7 @@ const STEPS: { id: "car" | "protection" | "extras" | "details"; icon: LucideIcon
  * The step shown last in this page visit. A full load starts at `null`, so a
  * refresh or a shared link stays where the browser put it.
  */
-let shownStep: number | null = null;
+let shownStep: string | null = null;
 
 /**
  * Booking progress above the step content, like the old site: an icon per
@@ -32,7 +32,14 @@ let shownStep: number | null = null;
  * done is a button back to it; the choices in the URL (car, protection,
  * extras) stay, so going back loses nothing.
  */
-export function ReservationSteps({ current }: { current: number }) {
+export function ReservationSteps({
+  current,
+  screen = "",
+}: {
+  current: number;
+  /** Tells two screens of one step apart (the monthly car list and the car). */
+  screen?: string;
+}) {
   const { go, going } = useBookingNavigation<string>();
   const { steps } = useMessages();
   const list = useRef<HTMLOListElement>(null);
@@ -42,14 +49,15 @@ export function ReservationSteps({ current }: { current: number }) {
   // heading (`data-step-heading`, `tabIndex={-1}`), or to this list on the car
   // step, so keyboard and screen reader users do not fall back to <body>.
   useEffect(() => {
-    if (shownStep !== null && shownStep !== current) {
+    const shown = `${current}${screen}`;
+    if (shownStep !== null && shownStep !== shown) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       list.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
       const heading = document.querySelector<HTMLElement>("[data-step-heading]");
       (heading ?? list.current)?.focus({ preventScroll: true });
     }
-    shownStep = current;
-  }, [current]);
+    shownStep = shown;
+  }, [current, screen]);
 
   return (
     <ol ref={list} tabIndex={-1} aria-label={steps.label} className="mb-8 flex w-full scroll-mt-4 items-center outline-none">

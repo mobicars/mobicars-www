@@ -393,7 +393,40 @@
     "promotionUntil": "bei Abholung bis {date}",
     "promotionDiscount": "−{percent}%",
     "placeFees": "inkl. Übergabe- und Rückgabegebühren {amount}",
-    "placeFeesAddress": "inkl. Zustellung an die Adresse {amount}"
+    "placeFeesAddress": "inkl. Zustellung an die Adresse {amount}",
+    "details": "Details",
+    "backToList": "Zurück zur Autoliste"
+  },
+  "vehicle": {
+    "readMore": "Weiterlesen",
+    "includedTitle": "Alles in einer Monatsrate",
+    "includedLead": "In der festen Monatsrate ist ein komplettes Service- und Schutzpaket enthalten.",
+    "items": [
+      {
+        "title": "Ersatzwagen innerhalb von 24 Stunden",
+        "text": "Bei einer Panne oder einer geplanten Inspektion bekommen Sie kostenlos einen Ersatzwagen."
+      },
+      {
+        "title": "Inspektionen und Wartung",
+        "text": "Vorgeschriebene Prüfungen sowie der Wechsel von Öl, Filtern und Flüssigkeiten sind im Preis enthalten."
+      },
+      {
+        "title": "Reparaturen und Pannen",
+        "text": "Mechanische und elektronische Reparaturen durch normale Nutzung übernehmen wir."
+      },
+      {
+        "title": "Reifen und saisonaler Wechsel",
+        "text": "Sommer- und Winterreifen mit Wechsel und Einlagerung oder gute Ganzjahresreifen – je nach Modell."
+      },
+      {
+        "title": "Assistance 24/7",
+        "text": "Pannenhilfe in Polen und im Ausland: Abschleppen, Hilfe nach Unfall oder Panne und Organisation der Weiterreise."
+      },
+      {
+        "title": "Versicherung und Schutz",
+        "text": "Die Rate umfasst Haftpflicht (OC), Kasko (AC), Unfallversicherung (NNW) und Assistance. Umfang und Selbstbeteiligung hängen vom gewählten Paket ab."
+      }
+    ]
   },
   "steps": {
     "label": "Buchungsschritte",
@@ -743,6 +776,7 @@
       "pickupTitle": "MobiCars-Abholung: {car}",
       "returnTitle": "MobiCars-Rückgabe: {car}",
       "description": "{car} oder ähnlich. Buchungsnummer: {id}. MobiCars-Hotline: +48 881 328 328.",
+      "descriptionLong": "{car}. Buchungsnummer: {id}. MobiCars-Hotline: +48 881 328 328.",
       "hint": "Abholung und Rückgabe werden in Ihren Kalender eingetragen (Google, Apple, Outlook)."
     },
     "lead": "Vielen Dank! Wir prüfen die Verfügbarkeit des Autos. Die Bestätigung senden wir an {email}: während der Bürozeiten innerhalb von 2 Stunden, außerhalb der Bürozeiten innerhalb von 24 Stunden.",

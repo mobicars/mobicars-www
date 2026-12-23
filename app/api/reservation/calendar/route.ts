@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   const t = getMessages(lang).confirmation.calendar;
   const values = { car: receipt.car.name, id: receipt.id ?? "—" };
-  const description = fill(t.description, values);
+  const description = fill(receipt.term === "long" ? t.descriptionLong : t.description, values);
   const uid = `${receipt.id ?? receipt.at.pickup.replace(/\D/g, "")}@mobicars.pl`;
   const ics = toIcs(
     [

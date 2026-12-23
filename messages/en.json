@@ -393,7 +393,40 @@
     "promotionUntil": "for pickup by {date}",
     "promotionDiscount": "−{percent}%",
     "placeFees": "incl. pickup and return fees {amount}",
-    "placeFeesAddress": "incl. delivery to address {amount}"
+    "placeFeesAddress": "incl. delivery to address {amount}",
+    "details": "Details",
+    "backToList": "Back to the car list"
+  },
+  "vehicle": {
+    "readMore": "Read more",
+    "includedTitle": "Everything in one monthly rate",
+    "includedLead": "One fixed monthly rate covers a full package of services and protection.",
+    "items": [
+      {
+        "title": "Replacement car within 24 hours",
+        "text": "If the car breaks down or goes in for a scheduled service, you get a free replacement car."
+      },
+      {
+        "title": "Inspections and regular servicing",
+        "text": "Mandatory inspections and changes of oil, filters and fluids are included."
+      },
+      {
+        "title": "Repairs and breakdowns",
+        "text": "Mechanical and electronic repairs that come from normal use are on us."
+      },
+      {
+        "title": "Tyres and seasonal change",
+        "text": "Summer and winter tyres with changing and storage, or quality all-season tyres, depending on the model."
+      },
+      {
+        "title": "Assistance 24/7",
+        "text": "Roadside help in Poland and abroad: towing, support after a collision or breakdown, and arranging your onward journey."
+      },
+      {
+        "title": "Insurance and protection",
+        "text": "The rate includes third-party (OC), comprehensive (AC) and accident (NNW) insurance and assistance. The cover and your excess depend on the package you choose."
+      }
+    ]
   },
   "steps": {
     "label": "Booking steps",
@@ -743,6 +776,7 @@
       "pickupTitle": "MobiCars car pickup: {car}",
       "returnTitle": "MobiCars car return: {car}",
       "description": "{car} or similar. Booking number: {id}. MobiCars phone: +48 881 328 328.",
+      "descriptionLong": "{car}. Booking number: {id}. MobiCars phone: +48 881 328 328.",
       "hint": "Adds the pickup and the return to your calendar (Google, Apple, Outlook)."
     },
     "lead": "Thank you! We're checking the car's availability. We'll email {email}: within 2 hours during office hours, within 24 hours outside them.",

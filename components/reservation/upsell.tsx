@@ -127,7 +127,7 @@ function UpsellCard({
         <div className="min-w-0">
           <p className={`mb-0.5 ${PRODUCT_EYEBROW}`}>{car.segment}</p>
           <h4 className={PRODUCT_TITLE}>{car.name}</h4>
-          <p className="text-xxs text-muted-dark">{messages.cars.orSimilar}</p>
+          {option.unit === "month" ? null : <p className="text-xxs text-muted-dark">{messages.cars.orSimilar}</p>}
         </div>
         <p className="shrink-0 text-right text-green-dark">
           <span className="block text-xl font-bold tracking-tight tabular-nums">+{formatMoney(lang, option.increase)}</span>

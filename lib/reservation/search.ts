@@ -72,7 +72,7 @@ export const QUERY_KEYS = {
   offer: "offer",
   /** Daily list layout: absent for classes, `cars` for one card per car. */
   view: "view",
-  /** Booking step after the search: absent for the car list, then `protection`, `extras`. */
+  /** Booking step after the search: absent for the car list, then `vehicle` (monthly only), `protection`, `extras`, `details`. */
   step: "step",
   /** Chosen insurance addon id. */
   protection: "protection",

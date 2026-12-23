@@ -162,7 +162,8 @@ function CarBlock({ car, onChangeCar, changing }: { car: OfferCard; onChangeCar?
       ) : null}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-blue-dark">{car.name}</p>
-        <p className="text-xs text-muted-dark">{fill(t.orSimilar, { segment: car.segment })}</p>
+        {/* A monthly price: this very car is booked, not its class. */}
+        <p className="text-xs text-muted-dark">{car.monthlyPrice !== null ? car.segment : fill(t.orSimilar, { segment: car.segment })}</p>
         {onChangeCar ? (
           <button
             type="button"

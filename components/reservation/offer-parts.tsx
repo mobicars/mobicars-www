@@ -87,6 +87,21 @@ export function ChooseButton({
   );
 }
 
+/**
+ * Monthly list, in place of "Wybierz": opens the car's own step, where "Dalej" chooses it, as on the old site.
+ */
+export function DetailsButton({ name, selected, onClick, className = "" }: { name: string; selected: boolean; onClick: () => void; className?: string }) {
+  const { cars } = useMessages();
+  const opening = useContext(ChoiceOpeningContext) && selected;
+  return (
+    <button type="button" onClick={onClick} aria-busy={opening || undefined} className={`${buttonClass("primary")} ${className}`}>
+      {opening ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+      {cars.details}
+      <span className="sr-only"> {name}</span>
+    </button>
+  );
+}
+
 /** The look of `ChooseButton`, for a control that is not a button (the zone radios). */
 export function chooseClass(selected: boolean): string {
   return buttonClass(selected ? "success" : "primary");
@@ -377,7 +392,11 @@ export function CompactOfferCard({
             {offer.deposit ? <p className="text-xxs text-muted-dark">{fill(cars.deposit, { amount: formatMoney(lang, offer.deposit) })}</p> : null}
           </div>
         )}
-        <ChooseButton selected={selected} onClick={onChoose} />
+        {term === "long" ? (
+          <DetailsButton name={offer.name} selected={selected} onClick={onChoose} />
+        ) : (
+          <ChooseButton selected={selected} onClick={onChoose} />
+        )}
       </div>
     </article>
   );

@@ -10,6 +10,7 @@ import { PRODUCT_BADGES, PRODUCT_EYEBROW, PRODUCT_PHOTO, PRODUCT_TITLE, ProductB
 import {
   ChoiceOpeningContext,
   ChooseButton,
+  DetailsButton,
   CompactOfferCard,
   PlaceFeesContext,
   Price,
@@ -173,7 +174,7 @@ export function OfferList({
     </>
   );
 
-  /** Choosing a car goes straight to the protection step, for daily and monthly rental alike. */
+  /** Daily: choosing a car goes straight to the protection step. Monthly: "Szczegóły" opens the car first. */
   function choose(id: number) {
     if (going) {
       return;
@@ -186,7 +187,7 @@ export function OfferList({
         : [],
     });
     setSelectedId(id);
-    go("choice", currentHrefWith({ [QUERY_KEYS.offer]: String(id), [QUERY_KEYS.step]: "protection" }));
+    go("choice", currentHrefWith({ [QUERY_KEYS.offer]: String(id), [QUERY_KEYS.step]: term === "long" ? "vehicle" : "protection" }));
   }
 
   // Summary prices come from a calculate quote (monthly: with the months and km limit).
@@ -319,7 +320,8 @@ export function OfferList({
                   offer={offer}
                   term={term}
                   title={offer.name}
-                  subtitle={`${cars.orSimilar} · ${offer.segment}`}
+                  // Monthly rental books this very car, not its class.
+                  subtitle={term === "long" ? offer.segment : `${cars.orSimilar} · ${offer.segment}`}
                   selected={offer.id === selectedId}
                   onChoose={() => choose(offer.id)}
                   preload={index === 0}
@@ -524,7 +526,7 @@ function OfferTile({
         <div>
           <p className={`mb-0.5 ${PRODUCT_EYEBROW}`}>{offer.segment}</p>
           <h3 className={PRODUCT_TITLE}>{offer.name}</h3>
-          <p className="text-xxs text-muted-dark">{cars.orSimilar}</p>
+          {term === "short" ? <p className="text-xxs text-muted-dark">{cars.orSimilar}</p> : null}
         </div>
         <SpecList offer={offer} />
         {/* Stacked: a four-digit total with "/ 14 dni" leaves no room for the button beside it. */}
@@ -534,7 +536,11 @@ function OfferTile({
           <div className="border-t border-muted-light pt-3">
             <Price offer={offer} term={term} />
           </div>
-          <ChooseButton selected={selected} onClick={onChoose} className="w-full" />
+          {term === "long" ? (
+            <DetailsButton name={offer.name} selected={selected} onClick={onChoose} className="w-full" />
+          ) : (
+            <ChooseButton selected={selected} onClick={onChoose} className="w-full" />
+          )}
         </div>
       </div>
     </article>

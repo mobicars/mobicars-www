@@ -30,7 +30,7 @@ const LIST_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 64, 71, 72, 73, 74, 75, 131];
 /** The list keys plus everything the car page shows, its SEO texts and both descriptions. */
 const DETAIL_KEYS = [
   ...LIST_KEYS,
-  10, 11, 16, 17, 20, 21, 22, 67, 77, 79, 80, 128, 129, 130, 133,
+  10, 11, 16, 17, 20, 21, 22, 67, 77, 79, 80, 127, 128, 129, 130, 133, 134,
 ];
 
 /** Value id of "Automatyczna" on the transmission key (13 is "Manualna"). */
@@ -120,6 +120,8 @@ export type FleetCar = FleetCard & {
   equipment: string[];
   /** Sanitized HTML, or `null` when there is no text in the page's language. */
   description: string | null;
+  /** The text for monthly rental, shown on the car step of a monthly booking. */
+  longTermDescription: string | null;
   priceBands: FleetPriceBand[];
   promotionInfo: { name: string | null; endsAt: string | null } | null;
   metaTitle: string | null;
@@ -270,6 +272,7 @@ export function partialFleetCar(card: FleetCard): FleetCar {
     features: [],
     equipment: [],
     description: null,
+    longTermDescription: null,
     priceBands: [],
     promotionInfo: null,
     metaTitle: null,
@@ -453,6 +456,9 @@ function toCar(offer: Offer, lang: Lang, polish: Offer | null, monthly: MonthlyF
   // English pages fall back to the legacy English field (key 133).
   const html = translated("description") ?? (lang === "en" ? text(offer, "descriptionEn") : null);
   const description = html ? sanitizeDescription(html) : null;
+  // Monthly rental has its own text, in Polish (key 127) and English (134) only.
+  const longTermHtml = lang === "pl" ? text(offer, "longTermDescription") : lang === "en" ? text(offer, "longTermDescriptionEn") : null;
+  const longTermDescription = longTermHtml ? sanitizeDescription(longTermHtml) : null;
 
   // As on the old site: the photos marked "cover" in RentCarSoft, without the default
   // studio shot (the cards' photo) and the unmarked ones; the studio shot only for a car with none.
@@ -480,6 +486,7 @@ function toCar(offer: Offer, lang: Lang, polish: Offer | null, monthly: MonthlyF
     }),
     equipment: offer.details,
     description: description && !isBlankHtml(description) ? description : null,
+    longTermDescription: longTermDescription && !isBlankHtml(longTermDescription) ? longTermDescription : null,
     priceBands: bandsAt(offer.priceList?.bands ?? [], offer.promotion, now).flatMap((band) =>
       band.price === null ? [] : [{ ...band, price: band.price }],
     ),

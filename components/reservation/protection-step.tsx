@@ -125,8 +125,9 @@ export function ProtectionStep({
       : undefined,
     busy: going === "choice" || going === "next",
   };
-  // Like the step bar: back to the list with every choice kept in the URL.
-  const backToCarList = () => go("back", currentHrefWith({ [QUERY_KEYS.step]: null }));
+  // Every choice stays in the URL. Monthly rental goes back to the car's own step, daily to the list.
+  const backToCarList = () =>
+    go("back", currentHrefWith({ [QUERY_KEYS.step]: termOfSearchQuery(serverSearchQuery) === "long" ? "vehicle" : null }));
   const backToCars = () => go("car", restartCarChoice());
 
   return (

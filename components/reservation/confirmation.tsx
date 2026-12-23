@@ -98,7 +98,9 @@ export async function ReservationConfirmation({ lang }: { lang: Lang }) {
               ) : null}
               <div className="min-w-0">
                 <p className="text-lg font-semibold text-blue-dark">{receipt.car.name}</p>
-                <p className="text-xs text-muted-dark">{d.orSimilar} · {receipt.car.segment}</p>
+                <p className="text-xs text-muted-dark">
+                  {receipt.term === "long" ? receipt.car.segment : `${d.orSimilar} · ${receipt.car.segment}`}
+                </p>
               </div>
             </div>
           </Row>

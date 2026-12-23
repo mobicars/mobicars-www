@@ -132,7 +132,7 @@ Product decision (11 November 2026): the list shows every car of the pickup poin
 
 Why:
 
-- The customer books a class, not a specific car. Every card says "… lub podobny", and in the checked data every car in a segment had the same price.
+- Daily rental: the customer books a class, not a specific car. Every card says "… lub podobny", and in the checked data every car in a segment had the same price.
 - The team confirms the booking after checking the fleet. The daily page says so above the list ("Rezerwujesz klasę auta, a dostępność potwierdzimy e-mailem"). The last step no longer repeats it, nor the payment note (removed 24 November 2026).
 - If the shown car is booked, the team gives a similar one. Hiding it would also hide whole classes the team can still serve.
 - The old site worked the same way. It sent no availability flag and filtered nothing.
@@ -190,6 +190,8 @@ Sort options:
   - Filters apply to cars, so a segment with no matching car disappears. Sorting runs on cars before grouping, so each segment takes the place of its cheapest (or first) car.
   - Grouping uses `segmentId`, falling back to the segment name.
 - **Monthly: a grid of car tiles.** The old long-term list was flat as well.
+- **Monthly: "Szczegóły" instead of "Wybierz".** As on the old site the list opens the car first (`step=vehicle`, `vehicle-step.tsx` and `vehicle-info.tsx`): photos, specs, equipment, the car's text for monthly rental (keys 127 / 134; German and Ukrainian show the general one) and what the rate includes (`vehicle` in the messages). "Dalej" goes on to protection, whose "Wróć do samochodu" comes back here. The step bar still says "Samochód". Daily rental has no such step, and "Rezerwuj" on a car's own page skips it.
+- **Monthly: no "lub podobny".** The customer books that very car (client's rule, 23 December 2026), so the list, the summary, the upsell, the thank-you page and the calendar entry name the car and its class only. The list still shows cars RentCarSoft marks as booked for the dates (`available: false`): kept on purpose, decided 23 December 2026.
 - Shared card pieces (specs, price, choose button) are in `offer-parts.tsx`.
 
 ## Steps and summary
@@ -319,7 +321,7 @@ At the bottom of the protection step, under the packages, cars from dearer class
 4. **Another class, one car per class:** free for the dates (`available`), a popular one first.
 5. **Order:** the smallest increases first, at most `UPSELL_COUNT` (4), trimmed to full rows of two.
 
-**Card:** photo, name, "lub podobny · class", gearbox, fuel and seats.
+**Card:** photo, name, "lub podobny · class" (monthly: the class alone), gearbox, fuel and seats.
 
 - **Price:** "+X zł / doba" and "+Y zł za cały wynajem".
 - These differences are the only numbers the site derives itself: the difference between the two cars' API daily and period prices.

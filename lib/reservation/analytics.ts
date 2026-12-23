@@ -22,7 +22,7 @@ import type { ReservationTerm } from "@/lib/reservation/search";
  * `generate_lead`, not `purchase`: the team still confirms the booking and
  * nothing is paid yet. Mark it as a key event in GA4.
  */
-export type BookingStep = "car" | "protection" | "extras" | "details" | "confirmation";
+export type BookingStep = "car" | "vehicle" | "protection" | "extras" | "details" | "confirmation";
 
 type DataLayerEvent = { event: string } & Record<string, unknown>;
 

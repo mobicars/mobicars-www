@@ -20,6 +20,8 @@ import { SearchProblem } from "@/components/reservation/search-problem";
 import { earliestPickup, pickupTimeCheck } from "@/components/reservation/schedule";
 import { ReservationSteps } from "@/components/reservation/steps";
 import type { TripSummary } from "@/components/reservation/summary";
+import { VehicleInfo } from "@/components/reservation/vehicle-info";
+import { VehicleStep } from "@/components/reservation/vehicle-step";
 import { compactTrip, tripSummary, type CompactTrip } from "@/components/reservation/trip";
 import { buttonClass } from "@/components/ui/button";
 import type { Lang } from "@/i18n/config";
@@ -61,9 +63,9 @@ import {
   type ReservationTerm,
 } from "@/lib/reservation/search";
 
-type BookingStep = "car" | "protection" | "extras" | "details";
+type BookingStep = "car" | "vehicle" | "protection" | "extras" | "details";
 
-const BOOKING_STEPS: readonly BookingStep[] = ["protection", "extras", "details"];
+const BOOKING_STEPS: readonly BookingStep[] = ["vehicle", "protection", "extras", "details"];
 
 /**
  * Body of a reservation page. Each rental term has its own page and URL
@@ -170,7 +172,8 @@ async function SearchSection({
   // The later steps need a chosen car; daily and monthly rental share them.
   const stepParam = query[QUERY_KEYS.step];
   const step: BookingStep =
-    selected && BOOKING_STEPS.includes(stepParam as BookingStep)
+    // Only monthly rental shows the car on a step of its own.
+    selected && BOOKING_STEPS.includes(stepParam as BookingStep) && !(stepParam === "vehicle" && term === "short")
       ? (stepParam as BookingStep)
       : "car";
   const single = (key: string) => {
@@ -275,13 +278,13 @@ async function Offers({
   // Awaited only when the last step renders; a failure that is never awaited must not go unhandled.
   account?.catch(() => null);
   const carQuote =
-    step === "car" && selected !== null
+    (step === "car" || step === "vehicle") && selected !== null
       ? serverQuote(lang, search, searchQuery, selected, [])
       : null;
   // The summary quote for the choices in the URL, started now rather than after
   // the offers and extras it is checked against; used when the check keeps them all.
   const earlyQuote =
-    step !== "car" && selected !== null
+    step !== "car" && step !== "vehicle" && selected !== null
       ? startQuote(
           lang,
           search,
@@ -304,6 +307,24 @@ async function Offers({
   }
 
   const car = step !== "car" ? offers.find((offer) => offer.id === selected) : undefined;
+  if (car && step === "vehicle") {
+    return (
+      <>
+        <ReservationSteps current={0} screen="vehicle" />
+        <AccountBox variant="row" className="mb-6 lg:hidden" />
+        <VehicleStep
+          key={`${car.id}|${searchQuery}`}
+          lang={lang}
+          searchQuery={searchQuery}
+          car={car}
+          initialQuote={carQuote ? await carQuote : null}
+          trip={trip}
+        >
+          <VehicleInfo lang={lang} offer={car} />
+        </VehicleStep>
+      </>
+    );
+  }
   if (car) {
     // The protection and extras steps start over for another car or search; not
     // for a discount code, so the code box keeps its message when it drops one.
