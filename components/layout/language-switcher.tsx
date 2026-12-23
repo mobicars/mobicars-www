@@ -9,6 +9,7 @@ import { DialogHeader, WidgetModal } from "@/components/reservation/dialog-parts
 import { languages, type Lang } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
 import { useMessages } from "@/i18n/messages-context";
+import { track } from "@/lib/analytics/track";
 import { switchLangHref } from "@/i18n/routes";
 import de from "@/public/assets/flags/de.svg";
 import en from "@/public/assets/flags/en.svg";
@@ -51,6 +52,7 @@ export function LanguageSwitcher({ lang, variant = "header" }: { lang: Lang; var
     if (target === lang) {
       return;
     }
+    track("change_language", { from: lang, to: target });
     // Read at the click, not with `usePathname`: that hook would make every page
     // with an unknown param (e.g. a reservation id) fail to prerender.
     const href = alternateHref(target, window.location.search) ?? switchLangHref(window.location.pathname, window.location.search, target);

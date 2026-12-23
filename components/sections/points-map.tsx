@@ -4,6 +4,8 @@ import { MapPinned, Phone, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
+import { track } from "@/lib/analytics/track";
+
 import { KINDS, type MapKind } from "./map-kinds";
 
 export type MapPoint = {
@@ -277,6 +279,7 @@ export function PointsMap({
   }
 
   function open(point: MapPoint) {
+    track("click_map", { point_name: point.name, point_kind: point.kind });
     focusPopup.current = true;
     select(point.id);
   }

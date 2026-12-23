@@ -47,6 +47,7 @@ import { upsellOptions } from "@/lib/reservation/upsell";
 import { quoteQuery, type QuoteAccessory, type QuoteView } from "@/lib/reservation/quote";
 import {
   droppedChoices,
+  kidsIds,
   sanitizeSelection,
   selectedAccessories,
   selectedAddonIds,
@@ -371,6 +372,7 @@ async function Offers({
               addonIds={addonIds}
               accessories={selectedAccessories(selection)}
               selectionQuery={selectionToQuery(selection)}
+              kids={kidsIds(extrasView)}
               initialQuote={quote}
               trip={trip}
               airport={places.find((place) => place.id === search.pickup.id)?.airport ?? false}

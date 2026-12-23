@@ -7,6 +7,7 @@ import { BadgePercent, LoaderCircle, X } from "lucide-react";
 import { replaceParam } from "@/components/reservation/url";
 import { buttonClass, quietDangerClass } from "@/components/ui/button";
 import { useMessages } from "@/i18n/messages-context";
+import { track } from "@/lib/analytics/track";
 import { QUERY_KEYS } from "@/lib/reservation/search";
 
 /**
@@ -41,6 +42,7 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
     const controller = new AbortController();
     check(applied, start, controller.signal).then((result) => {
       if (result === "invalid") {
+        track("promo_error", { reason: "invalid", source: "link" });
         setError(t.invalid);
         setOpen(true);
         replaceParam(QUERY_KEYS.promo, null);
@@ -64,10 +66,13 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
     const result = await check(typed, start);
     setChecking(false);
     if (result === "valid") {
+      track("promo_apply", { coupon: typed });
       setOpen(false);
       setCode("");
       go(typed);
     } else {
+      // Not the text itself: anything may be typed there.
+      track("promo_error", { reason: result, source: "form" });
       setError(result === "rate_limited" ? t.rateLimited : result === "failed" ? t.failed : t.invalid);
     }
   }
@@ -85,7 +90,10 @@ export function PromoCode({ searchQuery }: { searchQuery: string }) {
           </span>
           <button
             type="button"
-            onClick={() => go(null)}
+            onClick={() => {
+              track("promo_remove", { coupon: applied });
+              go(null);
+            }}
             className={quietDangerClass("h-8 px-2.5 text-xs")}
           >
             <X className="size-3.5" aria-hidden />

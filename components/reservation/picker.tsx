@@ -24,6 +24,8 @@ import { useClientOnlyValue } from "@/components/reservation/use-client-only-val
 import type { Lang } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
 import type { Messages } from "@/i18n/messages";
+import { track } from "@/lib/analytics/track";
+import { bookingParams } from "@/lib/reservation/analytics";
 import { useMessages } from "@/i18n/messages-context";
 import { reservationHref } from "@/i18n/routes";
 import { reservationConfig } from "@/lib/reservation/config";
@@ -145,6 +147,18 @@ export function ReservationPicker({
     ...(lockedTerm ? { term: lockedTerm } : {}),
   };
 
+  /** The search as it was asked for; place names come from RentCarSoft, never the customer's own address. */
+  function trackSearch(search: ReservationSearch, trigger: "new" | "car" | "change" | "restart") {
+    const name = (id: number) => places.find((place) => place.id === id)?.name ?? null;
+    track("search_cars", {
+      trigger,
+      ...bookingParams(searchToQuery(search).toString()),
+      pickup_name: name(search.pickup.id),
+      dropoff_name: name((search.dropoff ?? search.pickup).id),
+      car_id: offerId === undefined ? null : String(offerId),
+    });
+  }
+
   function change(patch: Partial<SearchDraft>) {
     setEdits((current) => ({ ...current, ...patch }));
     if (live) {
@@ -153,6 +167,7 @@ export function ReservationPicker({
       // new time first (`PickupTimeGuard`). A time picked in the dialog respects the lead time.
       const result = validateSearch({ ...draft, ...patch }, { places, earliestStart: earliestPickup() });
       if (result.ok) {
+        trackSearch(result.search, "change");
         startUpdate(() => router.replace(searchHref(result.search, KEPT_ON_CHANGE), { scroll: false }));
       }
     }
@@ -175,6 +190,7 @@ export function ReservationPicker({
     }
     const result = validateSearch(draft, { places, earliestStart: earliestPickup() });
     if (!result.ok) {
+      track("search_error", { term: draft.term, fields: result.issues.map((issue) => `${issue.field}:${issue.code}`).join(",") });
       setInvalid(new Set(result.issues.map((issue) => issue.field)));
       setIssues(result.issues);
       fields.current[result.issues[0].field]?.focus();
@@ -186,6 +202,7 @@ export function ReservationPicker({
       setRestartOpen(true);
       return;
     }
+    trackSearch(result.search, offerId === undefined ? "new" : "car");
     startOpening(() => router.push(searchHref(result.search, [], offerId)));
   }
 
@@ -194,6 +211,7 @@ export function ReservationPicker({
     const result = validateSearch(draft, { places, earliestStart: earliestPickup() });
     setRestartOpen(false);
     if (result.ok) {
+      trackSearch(result.search, "restart");
       startOpening(() => router.push(searchHref(result.search, KEPT_ON_RESTART)));
     }
   }

@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { SiteEvents } from "@/components/analytics/site-events";
 import { ScrollEffects } from "@/components/effects/scroll-effects";
 import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import { PreviewBanner } from "@/components/ui/preview-banner";
@@ -79,6 +82,7 @@ export default async function RootLayout({
   return (
     <html lang={lang} className={`${poppins.variable} h-full antialiased`}>
       <body className={`${poppins.className} flex min-h-full flex-col`}>
+        <GoogleTagManager />
         <LangProvider lang={lang}>
           <MessagesProvider messages={clientMessages(lang, "base")}>
             <a
@@ -95,6 +99,10 @@ export default async function RootLayout({
             <SiteFooter lang={lang} />
             <PreviewBanner />
             <ScrollEffects />
+            {/* It reads the address, which a prerendered page does not know. */}
+            <Suspense fallback={null}>
+              <SiteEvents />
+            </Suspense>
           </MessagesProvider>
         </LangProvider>
       </body>

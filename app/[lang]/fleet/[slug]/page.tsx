@@ -13,6 +13,7 @@ import { FleetCard, type FleetTexts } from "@/components/fleet/fleet-card";
 import { PriceTable } from "@/components/fleet/price-table";
 import { CarsCarousel } from "@/components/sections/cars";
 import { cardSizes } from "@/components/sections/image-sizes";
+import { TrackView } from "@/components/analytics/track-view";
 import { BookCarButton } from "@/components/fleet/book-car-button";
 import { StickyBookBar } from "@/components/fleet/sticky-book-bar";
 import { buttonClass } from "@/components/ui/button";
@@ -140,8 +141,27 @@ async function CarDetails({ lang, car }: { lang: Lang; car: FleetCar }) {
   // A car rented only by the day or only by the month books on that term alone.
   const term = car.shortTerm && !car.longTerm ? "short" : car.longTerm && !car.shortTerm ? "long" : undefined;
 
+  const price = car.dailyFrom ?? car.monthlyFrom;
+
   return (
     <>
+      <TrackView
+        event="view_item"
+        ecommerce={{
+          currency: "PLN",
+          items: [
+            {
+              item_id: String(car.id),
+              item_name: car.name,
+              item_category: car.segment,
+              item_variant: car.dailyFrom === null ? "long" : "short",
+              // The "from" price of one day (or month), as shown: no dates are chosen here.
+              ...(price === null ? {} : { price }),
+              quantity: 1,
+            },
+          ],
+        }}
+      />
       <Container className="grid gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:py-10">
         <div className="flex min-w-0 flex-col gap-6">
           <Breadcrumbs

@@ -10,7 +10,8 @@ import { useLiveSearchQuery } from "@/components/reservation/use-search-query";
 import { useQuote } from "@/components/reservation/use-quote";
 import { PendingIcon } from "@/components/ui/pending-icon";
 import { useMessages } from "@/i18n/messages-context";
-import { termOfSearchQuery, useBookingStep } from "@/lib/reservation/analytics";
+import { trackEcommerce } from "@/lib/analytics/track";
+import { CURRENCY, offerItem, termOfSearchQuery, useBookingStep } from "@/lib/reservation/analytics";
 import type { OfferCard } from "@/lib/reservation/offers";
 import { quoteQuery, type QuoteView } from "@/lib/reservation/quote";
 import { QUERY_KEYS } from "@/lib/reservation/search";
@@ -38,7 +39,10 @@ export function VehicleStep({
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
   const { go, going } = useBookingNavigation<"next" | "back">();
-  useBookingStep("vehicle", termOfSearchQuery(serverSearchQuery));
+  useBookingStep("vehicle", serverSearchQuery, car, () => {
+    const item = offerItem(car, termOfSearchQuery(serverSearchQuery));
+    trackEcommerce("view_item", { currency: CURRENCY, value: item.price, items: [item] });
+  });
   const { cars } = useMessages();
   const prices = quotePrices(useQuote(quoteQuery(lang, searchQuery, car.id, []), initialQuote));
   const action = {

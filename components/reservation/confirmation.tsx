@@ -36,11 +36,13 @@ export async function ReservationConfirmation({ lang }: { lang: Lang }) {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-3 py-10 sm:px-6">
       <ClearSearch />
       <BookingSentEvent
-        bookingKey={receipt.id ? String(receipt.id) : `${receipt.car.name}-${receipt.total}`}
-        total={receipt.total}
+        bookingKey={receipt.id ? String(receipt.id) : `${receipt.car.name}-${receipt.at?.pickup ?? receipt.trip.start}-${receipt.total}`}
         term={receipt.term}
+        car={{ name: receipt.car.name, segment: receipt.car.segment }}
+        quote={{ lines: receipt.lines, monthly: receipt.monthly, total: receipt.total }}
         protection={receipt.protection}
-        extrasCount={receipt.extras.length}
+        newClient={!receipt.signedIn}
+        details={receipt.analytics ?? null}
       />
       <header className="flex flex-col items-center gap-3 text-center">
         <span className="flex size-16 items-center justify-center rounded-full bg-green-light text-green-medium">
@@ -157,6 +159,7 @@ export async function ReservationConfirmation({ lang }: { lang: Lang }) {
         <div className="flex flex-col items-center gap-1.5 text-center">
           <a
             href={`/api/reservation/calendar?lang=${lang}`}
+            data-track="add_to_calendar"
             download
             className={buttonClass("success", "md", "px-6")}
           >
@@ -171,7 +174,7 @@ export async function ReservationConfirmation({ lang }: { lang: Lang }) {
       <div className={`flex flex-col justify-center gap-3 sm:flex-row ${clientPanelUrl ? "-mt-3" : ""}`}>
         {clientPanelUrl ? (
           // The external client panel (CMS `site.clientPanelUrl`).
-          <a href={clientPanelUrl} className={buttonClass("primary", "md", "px-6")}>
+          <a href={clientPanelUrl} data-track="click_client_panel" className={buttonClass("primary", "md", "px-6")}>
             {receipt.signedIn ? t.myReservations : t.loginToPanel}
           </a>
         ) : null}

@@ -42,7 +42,8 @@ import {
   type CustomerField,
   type CustomerType,
 } from "@/lib/reservation/customer";
-import { termOfSearchQuery, useBookingStep } from "@/lib/reservation/analytics";
+import { track, trackEcommerce } from "@/lib/analytics/track";
+import { CURRENCY, bookingParams, choiceParams, placeFees, quoteItems, termOfSearchQuery, useBookingStep } from "@/lib/reservation/analytics";
 import type { OfferCard } from "@/lib/reservation/offers";
 import { quoteQuery, type QuoteAccessory, type QuoteView } from "@/lib/reservation/quote";
 import { QUERY_KEYS } from "@/lib/reservation/search";
@@ -77,6 +78,7 @@ export function CustomerStep({
   addonIds,
   accessories,
   selectionQuery,
+  kids,
   initialQuote,
   trip,
   airport,
@@ -91,6 +93,8 @@ export function CustomerStep({
   accessories: QuoteAccessory[];
   /** `zone`, `extras` and `acc` as they stand in the URL. */
   selectionQuery: { zone: string | null; extras: string | null; acc: string | null };
+  /** Ids of the children's extras, for analytics. */
+  kids: number[];
   initialQuote: { request: string; quote: QuoteView | null };
   trip: TripSummary;
   /** Pickup at an airport: asks for the flight number. */
@@ -99,15 +103,42 @@ export function CustomerStep({
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
   const { go, going } = useBookingNavigation<"back" | "car">();
-  useBookingStep("details", termOfSearchQuery(serverSearchQuery));
   const messages = useMessages();
   const t = messages.details;
   const fieldError = (code: CustomerError) => fill(t.errors[code], { count: MIN_PASSWORD_LENGTH });
   const quote = useQuote(quoteQuery(lang, searchQuery, car.id, addonIds, accessories), initialQuote);
   const [errors, setErrors] = useState<Partial<Record<CustomerField, CustomerError>>>({});
+  /** The booking as it stands, without anything about the person. */
+  function trackCheckout(event: string, params: Record<string, unknown> = {}) {
+    const zone = Number(selectionQuery.zone) || null;
+    trackEcommerce(
+      event,
+      {
+        currency: CURRENCY,
+        value: quote.quote?.total,
+        coupon: new URLSearchParams(searchQuery).get(QUERY_KEYS.promo) ?? undefined,
+        items: quoteItems(car, termOfSearchQuery(searchQuery), quote.quote ?? { lines: [] }),
+      },
+      {
+        ...bookingParams(searchQuery),
+        ...choiceParams({
+          protectionId: protection?.id ?? null,
+          zone,
+          addons: addonIds.filter((id) => id !== protection?.id && id !== zone),
+          accessories,
+          kids,
+        }),
+        place_fees: placeFees(quote.quote ?? { lines: [] }),
+        logged_in: account !== null,
+        ...params,
+      },
+    );
+  }
+  useBookingStep("details", serverSearchQuery, car, () => trackCheckout("begin_checkout"));
   const [state, dispatch, pending] = useActionState<PlaceReservationState, FormData>(async (previous, data) => {
     const result = await placeReservation(previous, data);
     if (result) {
+      track("booking_error", { reason: result.error, fields: Object.keys(result.fields ?? {}).join(",") || null });
       toast.error(t.submitErrors[result.error]);
       setErrors(result.fields ?? {});
       if (result.error === "price") {
@@ -136,12 +167,14 @@ export function CustomerStep({
     const found = validateCustomer(customerFromForm(data, account?.type ?? null), { signedIn, airport });
     setErrors(found);
     if (Object.keys(found).length > 0) {
+      track("booking_form_error", { fields: Object.keys(found).join(",") });
       toast.error(t.submitErrors.invalid);
       // After the fields re-render with `aria-invalid`.
       window.setTimeout(() => form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(), 0);
       return;
     }
     // Dispatched by hand, not through `action=`, so React does not reset the fields.
+    trackCheckout("booking_submit", { customer_type: type });
     startTransition(() => dispatch(data));
   }
 

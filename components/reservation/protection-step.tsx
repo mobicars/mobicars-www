@@ -20,7 +20,8 @@ import { roundIconClass } from "@/components/ui/surface";
 import { PendingIcon } from "@/components/ui/pending-icon";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
-import { termOfSearchQuery, track, useBookingStep } from "@/lib/reservation/analytics";
+import { track } from "@/lib/analytics/track";
+import { termOfSearchQuery, useBookingStep } from "@/lib/reservation/analytics";
 import type { ExtensionHint } from "@/lib/reservation/extend";
 import type { OfferCard } from "@/lib/reservation/offers";
 import { rowValue, type ProtectionOption, type ProtectionTier } from "@/lib/reservation/protection";
@@ -63,7 +64,7 @@ export function ProtectionStep({
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
   const { go, going } = useBookingNavigation<"choice" | "next" | "back" | "car">();
-  useBookingStep("protection", termOfSearchQuery(serverSearchQuery));
+  useBookingStep("protection", serverSearchQuery, car);
   const messages = useMessages();
   const t = messages.protection;
   const [selectedId, setSelectedId] = useState<number | null>(initialProtection);
@@ -88,9 +89,14 @@ export function ProtectionStep({
 
   /** Choosing a package moves on to the extras, like "Wybierz" on the car list. */
   function apply(id: number) {
+    const option = options.find((item) => item.id === id);
     track("select_protection", {
       protection_id: id,
-      protection_name: options.find((option) => option.id === id)?.name ?? null,
+      protection_name: option?.name ?? null,
+      // For the whole rental, unless RentCarSoft sent only the price of one day (or month).
+      protection_price: option ? (option.oneTime ? option.price : (option.totalPrice ?? option.price)) : null,
+      previous_protection_id: selectedId,
+      change: selectedId === null ? "first" : id === selectedId ? "same" : rank(id) < rank(selectedId) ? "downgrade" : "upgrade",
     });
     setSelectedId(id);
     go("choice", currentHrefWith({ [QUERY_KEYS.step]: "extras", [QUERY_KEYS.protection]: String(id) }));
@@ -169,7 +175,7 @@ export function ProtectionStep({
           </>
         )}
         {/* A bigger car last, under the packages. */}
-        <Upsell options={upsell} className="mt-8" />
+        <Upsell options={upsell} current={car} step="protection" className="mt-8" />
       </section>
       <SummaryPanel
         trip={trip}

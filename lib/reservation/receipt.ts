@@ -4,6 +4,7 @@ import { EncryptJWT, jwtDecrypt } from "jose";
 import { cookies } from "next/headers";
 
 import type { TripSummary } from "@/components/reservation/summary";
+import type { ReceiptAnalytics } from "@/lib/reservation/analytics";
 import type { MonthlyQuote, QuoteLineView } from "@/lib/reservation/quote";
 import type { ReservationTerm } from "@/lib/reservation/search";
 
@@ -36,7 +37,10 @@ export type BookingReceipt = {
   /** Monthly rental: the per-month and one-time parts, shown like the summary. */
   monthly?: MonthlyQuote;
   deposit: number | null;
+  /** What the booking was, for the analytics event of the thank-you page. Ids and the search, nothing about the person. */
+  analytics?: ReceiptAnalytics;
 };
+
 
 const COOKIE =
   process.env.NODE_ENV === "production" ? "__Host-mc_booking" : "mc_booking";

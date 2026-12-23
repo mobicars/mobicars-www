@@ -20,6 +20,7 @@ import { fill } from "@/i18n/fill";
 import type { Lang } from "@/i18n/config";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
+import { track } from "@/lib/analytics/track";
 import type { OfferCard } from "@/lib/reservation/offers";
 import type { MonthlyQuote, QuoteLineView } from "@/lib/reservation/quote";
 
@@ -130,7 +131,10 @@ export function SummaryPanel({ trip, car, prices, action, onChangeCar, changingC
             <PromoCode searchQuery={searchQuery} />
           </div>
         ) : null}
-        {car && prices ? <PriceSummary car={car} prices={prices} onDetails={() => setDetails(true)} /> : null}
+        {car && prices ? <PriceSummary car={car} prices={prices} onDetails={() => {
+            track("price_details_open");
+            setDetails(true);
+          }} /> : null}
 
         {action ? <ActionButton action={action} disabled={disabled} busy={loading} className="w-full" /> : null}
       </div>
@@ -419,7 +423,10 @@ export function MobileSummaryBar({
         <div className="flex min-h-7 flex-1 items-center justify-between gap-3">
           {canShowDetails ? (
             <Button
-              onPress={() => setDetails(true)}
+              onPress={() => {
+            track("price_details_open");
+            setDetails(true);
+          }}
               className="shrink-0 cursor-pointer rounded text-sm font-semibold whitespace-nowrap text-blue-medium underline underline-offset-4 outline-none data-focus-visible:ring-2 data-focus-visible:ring-blue-medium"
             >
               {t.priceDetails}

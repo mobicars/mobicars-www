@@ -5,6 +5,7 @@ import { Button, Disclosure, DisclosureGroup, DisclosurePanel, Heading } from "r
 import { ChevronDown } from "lucide-react";
 
 import { roundIconClass } from "@/components/ui/surface";
+import { track } from "@/lib/analytics/track";
 
 /**
  * The questions of an FAQ block, on React Aria's disclosure (WAI-ARIA
@@ -29,6 +30,7 @@ export function FaqList({
         <Disclosure
           key={item.id ?? index}
           id={item.id ?? `q${index}`}
+          onExpandedChange={(open) => (open ? track("faq_open", { question: item.question.slice(0, 100) }) : undefined)}
           className={
             flat
               ? `rounded-card ${flat.surface}`

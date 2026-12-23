@@ -9,6 +9,7 @@ import { WidgetModal } from "@/components/reservation/dialog-parts";
 import { DialogLoading } from "@/components/reservation/lazy-dialog";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
+import { placementOf, track } from "@/lib/analytics/track";
 import type { ReservationTerm } from "@/lib/reservation/search";
 
 const loadDialog = () => import("@/components/fleet/book-car-dialog");
@@ -51,7 +52,12 @@ export function BookCarButton({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} onPointerEnter={preload} onFocus={preload} className={className}>
+      <button type="button" 
+        onClick={(event) => {
+          track("book_click", { car_id: String(offerId), car_name: name, placement: placementOf(event.currentTarget) });
+          setOpen(true);
+        }}
+        onPointerEnter={preload} onFocus={preload} className={className}>
         <CalendarDays className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
         {texts.submit}
         {/* Every card has one: screen readers hear which car ("Rezerwuj Toyota Aygo"). */}

@@ -39,7 +39,8 @@ import type { Lang } from "@/i18n/config";
 import { useMessages } from "@/i18n/messages-context";
 import type { Messages } from "@/i18n/messages";
 import { plural } from "@/i18n/plural";
-import { track, useBookingStep } from "@/lib/reservation/analytics";
+import { track, trackEcommerce } from "@/lib/analytics/track";
+import { CURRENCY, bookingParams, listName, offerItem, trackOfferList, useBookingStep } from "@/lib/reservation/analytics";
 import { OFFER_CATEGORIES, type OfferCard, type OfferCategory, type PlaceFees } from "@/lib/reservation/offers";
 import { quoteQuery, type QuoteView } from "@/lib/reservation/quote";
 import { QUERY_KEYS, type ReservationTerm } from "@/lib/reservation/search";
@@ -105,7 +106,7 @@ export function OfferList({
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
   const { go, going } = useBookingNavigation<"choice" | "next">();
-  useBookingStep("car", term);
+  useBookingStep("car", serverSearchQuery, null, () => trackOfferList(offers, term));
   const { cars } = useMessages();
   const [sort, setSort] = useState<Sort>("popular");
   const [view, setView] = useState<OfferView>(initialView);
@@ -149,7 +150,22 @@ export function OfferList({
   const segments = term === "short" && view === "classes" ? groupBySegment(visible) : null;
 
   const activeFilters = Number(gearbox !== null) + Number(category !== null);
+  /** One filter, sort or layout change; `null` is a filter switched off. */
+  const filtered = (filter: string, value: string | null) => track("filter_cars", { filter, value, list: listName(term) });
+  function changeGearbox(next: Gearbox | null) {
+    filtered("gearbox", next);
+    setGearbox(next);
+  }
+  function changeCategory(next: OfferCategory | null) {
+    filtered("category", next);
+    setCategory(next);
+  }
+  function changeSort(next: Sort) {
+    filtered("sort", next);
+    setSort(next);
+  }
   function clearFilters() {
+    filtered("all", null);
     setGearbox(null);
     setCategory(null);
   }
@@ -161,14 +177,14 @@ export function OfferList({
         label={cars.gearbox}
         options={GEARBOXES.map((id) => ({ id, label: cars.gearboxes[id] }))}
         value={gearbox}
-        onChange={setGearbox}
+        onChange={changeGearbox}
       />
       {offeredCategories.length > 0 ? (
         <FilterRow
           label={cars.category}
           options={offeredCategories.map((option) => ({ id: option.id, label: cars.categories[option.id] }))}
           value={category}
-          onChange={setCategory}
+          onChange={changeCategory}
         />
       ) : null}
     </>
@@ -180,12 +196,13 @@ export function OfferList({
       return;
     }
     const offer = offers.find((item) => item.id === id);
-    track("select_item", {
-      item_list_name: term === "long" ? "monthly" : "daily",
-      items: offer
-        ? [{ item_id: String(offer.id), item_name: offer.name, item_category: offer.segment, price: priceOf(offer, term) }]
-        : [],
-    });
+    if (offer) {
+      trackEcommerce(
+        "select_item",
+        { item_list_name: listName(term), currency: CURRENCY, items: [offerItem(offer, term, visible.indexOf(offer) + 1)] },
+        { ...bookingParams(searchQuery), car_available: offer.available },
+      );
+    }
     setSelectedId(id);
     go("choice", currentHrefWith({ [QUERY_KEYS.offer]: String(id), [QUERY_KEYS.step]: term === "long" ? "vehicle" : "protection" }));
   }
@@ -213,6 +230,7 @@ export function OfferList({
   const sortOptions = SORTS.map((id) => ({ id, label: cars.sorts[id] }));
 
   function changeView(next: OfferView) {
+    filtered("view", next);
     setView(next);
     replaceParam(QUERY_KEYS.view, next === "cars" ? "cars" : null);
   }
@@ -261,7 +279,7 @@ export function OfferList({
           label={cars.sort}
           options={sortOptions}
           value={sort}
-          onChange={(next) => (next ? setSort(next) : undefined)}
+          onChange={(next) => (next ? changeSort(next) : undefined)}
           required
         />
         {filterRows}
@@ -283,7 +301,7 @@ export function OfferList({
           {term === "short" ? (
             <Segmented label={cars.view} options={viewOptions} value={view} onChange={changeView} />
           ) : null}
-          <Segmented label={cars.sort} options={sortOptions} value={sort} onChange={setSort} />
+          <Segmented label={cars.sort} options={sortOptions} value={sort} onChange={changeSort} />
         </div>
       </div>
       {visible.length === 0 ? (

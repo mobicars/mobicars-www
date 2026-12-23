@@ -14,6 +14,7 @@ import type { Lang } from "@/i18n/config";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 import { switchLangHref } from "@/i18n/routes";
+import { track } from "@/lib/analytics/track";
 import { clearBookingDraft, loadBookingDraft, type BookingDraft } from "@/lib/reservation/storage";
 
 /** Once a session: a closed bar stays closed on the next page of the visit. */
@@ -47,6 +48,7 @@ export function ResumeBookingBar() {
       const found = stillBookable();
       if (found) {
         markSeen();
+        track("resume_booking_view", { car_name: found.car });
         setDraft(found);
       }
     };
@@ -79,7 +81,10 @@ export function ResumeBookingBar() {
           </p>
         </div>
         <Button
-          onPress={() => setDraft(null)}
+          onPress={() => {
+            track("resume_booking_close", { car_name: draft.car });
+            setDraft(null);
+          }}
           aria-label={messages.layout.closeAnnouncement}
           className="-mr-2 grid size-10 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-dark outline-none hover:bg-surface hover:text-blue-dark data-focus-visible:ring-2 data-focus-visible:ring-blue-medium sm:order-last sm:self-center"
         >
@@ -89,6 +94,7 @@ export function ResumeBookingBar() {
         <div className="flex w-full gap-2 sm:w-auto">
           <Button
             onPress={() => {
+              track("resume_booking_decline", { car_name: draft.car });
               clearBookingDraft();
               setDraft(null);
             }}
@@ -97,7 +103,13 @@ export function ResumeBookingBar() {
             {t.decline}
           </Button>
           <Button
-            onPress={() => (opening ? undefined : startOpening(() => router.push(inLang(draft.href, lang))))}
+            onPress={() => {
+              if (opening) {
+                return;
+              }
+              track("resume_booking_continue", { car_name: draft.car });
+              startOpening(() => router.push(inLang(draft.href, lang)));
+            }}
             aria-busy={opening || undefined}
             className={buttonClass("success", "md", "flex-1 sm:flex-none")}
           >

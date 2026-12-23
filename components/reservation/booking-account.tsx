@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { WidgetModal } from "@/components/reservation/dialog-parts";
 import { DialogLoading, useIdlePreload } from "@/components/reservation/lazy-dialog";
+import { track } from "@/lib/analytics/track";
 import { logoutInPlace } from "@/lib/auth/actions";
 
 const loadLoginDialog = () => import("@/components/reservation/login-dialog-body");
@@ -64,10 +65,14 @@ export function BookingAccountProvider({
       value={{
         account,
         updating,
-        openLogin: () => setOpen(true),
+        openLogin: () => {
+          track("login_open");
+          setOpen(true);
+        },
         logout: () =>
           startUpdate(async () => {
             await logoutInPlace();
+            track("logout");
             router.refresh();
           }),
       }}

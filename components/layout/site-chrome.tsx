@@ -91,7 +91,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         </div>
       </div>
       <Container className="flex h-16 items-center gap-1 sm:gap-2 lg:h-20">
-        <Link href={`/${lang}`} aria-label={t.home} className="mr-auto shrink-0 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-blue-medium xl:mr-1 2xl:mr-6">
+        <Link href={`/${lang}`} aria-label={t.home} data-track="click_logo" className="mr-auto shrink-0 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-blue-medium xl:mr-1 2xl:mr-6">
           <Logo className="h-6 w-auto fill-blue-medium transition-[fill] duration-300 min-[360px]:h-7 sm:h-8 lg:h-10 scrolled:fill-white" taglineClassName="scrolled:fill-white" label="MobiCars" />
         </Link>
         <Suspense fallback={<div className="hidden flex-1 xl:block" />}>
@@ -141,7 +141,7 @@ async function PanelLink({ lang }: { lang: Lang }) {
     return null;
   }
   return (
-    <a href={clientPanelUrl} className={TOP_BAR_PILL}>
+    <a href={clientPanelUrl} data-track="click_client_panel" className={TOP_BAR_PILL}>
       <UserRound className="size-3.5 shrink-0" aria-hidden />
       {getMessages(lang).layout.login}
     </a>
@@ -246,7 +246,7 @@ function MenuFooter({ lang, contact, links, panelUrl }: { lang: Lang; contact: C
         </a>
       ) : null}
       {panelUrl ? (
-        <a href={panelUrl} className={rowClass}>
+        <a href={panelUrl} data-track="click_client_panel" className={rowClass}>
           <CalendarCheck className="size-5 shrink-0 text-blue-medium" aria-hidden />
           {t.myReservations}
         </a>

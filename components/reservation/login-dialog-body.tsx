@@ -18,6 +18,7 @@ import { useAccountCopy } from "@/i18n/account";
 import { useAuthFormsCopy } from "@/i18n/auth-forms";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
+import { track } from "@/lib/analytics/track";
 import { loginInPlace, type LoginState } from "@/lib/auth/actions";
 
 const VIEWS = ["login", "forgot", "reset"] as const;
@@ -40,6 +41,7 @@ export function LoginDialogBody({ onSignedIn }: { onSignedIn: () => void }) {
   const [blocked, setBlocked] = useState(false);
 
   function askForCode(address: string) {
+    track("password_reset_request");
     setRecovery((current) => ({ email: address, run: (current?.run ?? 0) + 1 }));
     setView("reset");
   }
@@ -47,7 +49,10 @@ export function LoginDialogBody({ onSignedIn }: { onSignedIn: () => void }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(async (previous, data) => {
     setBlocked(false);
     const result = await loginInPlace(previous, data);
-    if (!result) {
+    if (result) {
+      track("login_error", { reason: result.error });
+    } else {
+      track("login", { method: "password" });
       onSignedIn();
     }
     return result;
@@ -127,7 +132,9 @@ export function LoginDialogBody({ onSignedIn }: { onSignedIn: () => void }) {
                 titleId={titleId("reset")}
                 focusCode={false}
                 onDone={(signedIn) => {
+                  track("password_reset");
                   if (signedIn) {
+                    track("login", { method: "password_reset" });
                     onSignedIn();
                   } else {
                     setBlocked(true);

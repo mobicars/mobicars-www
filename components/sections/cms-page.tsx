@@ -26,7 +26,8 @@ export async function placeTrail(lang: Lang, route: PageRoute, page: Page): Prom
 /** The body of a CMS page: the home page (`app/[lang]/page.tsx`) and every other (`app/[lang]/[...slug]`). */
 export function CmsPage({ page, lang, trail }: { page: Page; lang: Lang; trail?: Crumb[] }) {
   return (
-    <main className="flex flex-1 flex-col">
+    // A page with a pickup point is a city or local rental page (ADR 0005).
+    <main data-page-type={page.pickupId ? "local" : undefined} className="flex flex-1 flex-col">
       <Sections
         sections={page.sections}
         lang={lang}

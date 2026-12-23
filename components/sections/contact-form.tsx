@@ -8,6 +8,7 @@ import { PhoneFieldWithTexts, type PhoneTexts } from "@/components/ui/phone-inpu
 import { buttonClass } from "@/components/ui/button";
 import type { Lang } from "@/i18n/config";
 import type { ContactCopy } from "@/i18n/contact-form";
+import { track } from "@/lib/analytics/track";
 import { sendContactForm, type ContactFormState } from "@/lib/contact/actions";
 import type { ContactFormField } from "@/lib/contact/form";
 
@@ -55,6 +56,14 @@ export function ContactForm({
   const successRef = useRef<HTMLDivElement>(null);
   const errors = new Set(state.status === "invalid" ? state.errors : []);
   const card = `rounded-card bg-white p-5 text-blue-dark sm:p-8 ${framed ? "ring-1 ring-line" : ""}`;
+
+  useEffect(() => {
+    if (state.status === "sent") {
+      track("contact_form_submit");
+    } else if (state.status !== "idle") {
+      track("contact_form_error", { reason: state.status, fields: state.status === "invalid" ? state.errors.join(",") : null });
+    }
+  }, [state]);
 
   useEffect(() => {
     if (state.status === "invalid") {

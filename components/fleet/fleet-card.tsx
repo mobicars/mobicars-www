@@ -95,6 +95,9 @@ export function FleetCard({
             <Heading className={`leading-snug font-bold text-blue-dark text-balance ${compact ? "text-base sm:text-lg" : "text-lg"}`}>
               <Link
                 href={fleetHref(lang, car.slug)}
+                data-track="click_car_details"
+                data-track-car-id={car.id}
+                data-track-car-name={car.name}
                 className="outline-none after:absolute after:inset-0 after:content-['']"
               >
                 {car.name}

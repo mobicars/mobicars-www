@@ -31,20 +31,20 @@ export function CtaLink({
   );
   if (cta.newTab) {
     return (
-      <a href={cta.href} target="_blank" rel="noopener noreferrer" className={classes}>
+      <a href={cta.href} target="_blank" rel="noopener noreferrer" className={classes} data-track="click_button">
         {content}
       </a>
     );
   }
   if (/^(https?:|mailto:|tel:)/i.test(cta.href)) {
     return (
-      <a href={cta.href} className={classes}>
+      <a href={cta.href} className={classes} data-track="click_button">
         {content}
       </a>
     );
   }
   return (
-    <Link href={cta.href} className={classes}>
+    <Link href={cta.href} className={classes} data-track="click_button">
       {content}
     </Link>
   );

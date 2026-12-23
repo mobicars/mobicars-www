@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, use, useState, useTransition, type ReactNode } from "react";
+import { Suspense, use, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Check, LoaderCircle, ShieldCheck } from "lucide-react";
 
+import { useSeen } from "@/components/analytics/use-seen";
 import { ConfirmQuestion } from "@/components/reservation/dialog-parts";
 import { formatDayCount, formatMoney } from "@/components/reservation/format";
 import { currentHrefWith } from "@/components/reservation/url";
@@ -11,6 +12,7 @@ import { buttonClass } from "@/components/ui/button";
 import { fill } from "@/i18n/fill";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
+import { track, type EventParams } from "@/lib/analytics/track";
 import type { ExtensionHint } from "@/lib/reservation/extend";
 import { rowValue, type ProtectionOption } from "@/lib/reservation/protection";
 import { QUERY_KEYS } from "@/lib/reservation/search";
@@ -78,7 +80,7 @@ function ExtendHintPlaceholder({ currentDays, className }: { currentDays: number
   const stand: ExtensionHint = { addDays: 1, days: currentDays + 1, dailyBefore: 125.1, dailyAfter: 95.2, end: "", extraCost: 25.5 };
   return (
     <div aria-hidden inert className={`animate-pulse motion-reduce:animate-none [&_aside>*]:invisible ${className ?? ""}`.trim()}>
-      <ExtendHint hint={stand} currentDays={currentDays} />
+      <ExtendHint hint={stand} currentDays={currentDays} placeholder />
     </div>
   );
 }
@@ -88,17 +90,20 @@ function isThenable(value: unknown): value is Promise<ExtensionHint | null> {
 }
 
 /** "Weź 4 dni zamiast 3": the next price band is a day or two away (see `extensionHint`). */
-export function ExtendHint({ hint, currentDays }: { hint: ExtensionHint; currentDays: number }) {
+export function ExtendHint({ hint, currentDays, placeholder = false }: { hint: ExtensionHint; currentDays: number; placeholder?: boolean }) {
   const t = useMessages().booking.extend;
   const lang = useLang();
   const days = formatDayCount(lang, hint.days);
+  const about: EventParams = { upsell_type: "longer_rental", from_days: currentDays, to_days: hint.days, price_difference: hint.extraCost, price_unit: "rental" };
 
   return (
     <NudgeCard
+      about={placeholder ? null : about}
       icon={<CalendarPlus className="size-6" strokeWidth={1.75} aria-hidden />}
       title={fill(t.title, { days, current: formatDayCount(lang, currentDays) })}
       action={
         <NudgeAction
+          about={about}
           label={fill(t.button, { days })}
           pendingLabel={t.extending}
           question={fill(t.confirmTitle, { days })}
@@ -128,13 +133,25 @@ export function ProtectionUpgrade({ from, to }: { from: ProtectionOption; to: Pr
     (row) => row.covered && !from.rows.some((other) => other.key === row.key && other.covered),
   );
   const difference = Math.round(((to.price ?? 0) - (from.price ?? 0)) * 100) / 100;
+  // The difference is per day (or month) here, as the card shows it.
+  const about: EventParams = {
+    upsell_type: "protection",
+    from_id: from.id,
+    from_name: from.name,
+    to_id: to.id,
+    to_name: to.name,
+    price_difference: difference,
+    price_unit: to.unit,
+  };
 
   return (
     <NudgeCard
+      about={about}
       icon={<ShieldCheck className="size-6" strokeWidth={1.75} aria-hidden />}
       title={fill(t.title, { name: to.name })}
       action={
         <NudgeAction
+          about={about}
           label={fill(t.button, { name: to.name })}
           pendingLabel={t.changing}
           question={fill(t.confirmTitle, { name: to.name })}
@@ -163,12 +180,15 @@ export function ProtectionUpgrade({ from, to }: { from: ProtectionOption; to: Pr
 
 /** The card's button: asks `question`, then moves to `href()` (read on confirm, so it keeps the latest URL). */
 function NudgeAction({
+  about,
   label,
   pendingLabel,
   question,
   confirmLabel,
   href,
 }: {
+  /** The offer, for analytics. */
+  about: EventParams;
   label: string;
   pendingLabel: string;
   question: string;
@@ -185,7 +205,10 @@ function NudgeAction({
       <button
         type="button"
         disabled={pending}
-        onClick={() => setAsking(true)}
+        onClick={() => {
+          track("upsell_open", about);
+          setAsking(true);
+        }}
         className={buttonClass("success", "md", "w-full sm:w-auto")}
       >
         {pending ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
@@ -195,8 +218,12 @@ function NudgeAction({
         open={asking}
         title={question}
         confirmLabel={confirmLabel}
-        onCancel={() => setAsking(false)}
+        onCancel={() => {
+          track("upsell_dismiss", about);
+          setAsking(false);
+        }}
         onConfirm={() => {
+          track("upsell_accept", about);
           setAsking(false);
           startTransition(() => router.replace(href(), { scroll: false }));
         }}
@@ -206,18 +233,27 @@ function NudgeAction({
 }
 
 function NudgeCard({
+  about,
   icon,
   title,
   action,
   children,
 }: {
+  /** The offer, for analytics; `null` for a stand-in that nobody sees. */
+  about: EventParams | null;
   icon: ReactNode;
   title: string;
   action: ReactNode;
   children: ReactNode;
 }) {
+  const card = useRef<HTMLElement>(null);
+  useSeen(card, () => {
+    if (about) {
+      track("upsell_view", about);
+    }
+  });
   return (
-    <aside className="flex flex-col gap-4 rounded-card border border-green-medium/40 bg-green-light/40 p-4 sm:flex-row sm:items-center sm:p-5">
+    <aside ref={card} className="flex flex-col gap-4 rounded-card border border-green-medium/40 bg-green-light/40 p-4 sm:flex-row sm:items-center sm:p-5">
       <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-green-medium">
         {icon}
       </span>

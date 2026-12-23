@@ -30,7 +30,8 @@ import {
   type ExtrasSelection,
   type ExtrasView,
 } from "@/lib/reservation/extras";
-import { termOfSearchQuery, trackExtrasChange, useBookingStep } from "@/lib/reservation/analytics";
+import { track } from "@/lib/analytics/track";
+import { trackExtrasChange, useBookingStep } from "@/lib/reservation/analytics";
 import type { ExtensionHint } from "@/lib/reservation/extend";
 import type { OfferCard } from "@/lib/reservation/offers";
 import type { ProtectionOption } from "@/lib/reservation/protection";
@@ -79,7 +80,7 @@ export function ExtrasStep({
 }) {
   const searchQuery = useLiveSearchQuery(serverSearchQuery);
   const { go, going } = useBookingNavigation<"next" | "back" | "car">();
-  useBookingStep("extras", termOfSearchQuery(serverSearchQuery));
+  useBookingStep("extras", serverSearchQuery, car);
   const t = useMessages().extras;
   const [selection, setSelection] = useState(initialSelection);
   const quote = useQuote(
@@ -159,7 +160,7 @@ export function ExtrasStep({
         {upgrade ? <ProtectionUpgrade from={upgrade.from} to={upgrade.to} /> : null}
 
         {view.zones.length > 0 ? (
-          <Revealed icon={Globe} question={t.borderAsk} action={t.borderShow} chosen={selection.zone !== null}>
+          <Revealed section="border" icon={Globe} question={t.borderAsk} action={t.borderShow} chosen={selection.zone !== null}>
             <BorderZones zones={view.zones} value={selection.zone} onChange={(zone) => update({ ...selection, zone })} />
           </Revealed>
         ) : null}
@@ -221,7 +222,7 @@ export function ExtrasStep({
           );
           const chosen = toggles.some((id) => selection.addons.includes(id)) || counted.some((id) => selection.accessories.has(id));
           return group.id === "kids" ? (
-            <Revealed key={group.id} icon={Baby} question={t.kidsAsk} action={t.kidsShow} chosen={chosen}>
+            <Revealed key={group.id} section="kids" icon={Baby} question={t.kidsAsk} action={t.kidsShow} chosen={chosen}>
               {section}
             </Revealed>
           ) : (
@@ -237,7 +238,7 @@ export function ExtrasStep({
 
         {/* Under all the extras: a longer rental, then a bigger car. */}
         {extension ? <ExtendHintSlot hint={extension} currentDays={car.days} /> : null}
-        <Upsell options={upsell} />
+        <Upsell options={upsell} current={car} step="extras" />
       </section>
       <SummaryPanel trip={trip} car={car} prices={prices} action={action} onChangeCar={backToCars} changingCar={going === "car"} searchQuery={searchQuery} />
       <MobileSummaryBar trip={trip} car={car} prices={prices} action={action} />
@@ -255,12 +256,15 @@ export function ExtrasStep({
  * it appears.
  */
 function Revealed({
+  section,
   icon: Icon,
   question,
   action,
   chosen,
   children,
 }: {
+  /** For analytics: which question got a yes. */
+  section: "border" | "kids";
   icon: LucideIcon;
   question: string;
   action: string;
@@ -272,6 +276,7 @@ function Revealed({
   const open = shown || chosen;
 
   function show() {
+    track("extras_section_open", { section });
     setShown(true);
     requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("h3")?.focus());
   }

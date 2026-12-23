@@ -94,6 +94,11 @@ function groupOf(type: number | null): ExtraGroupId {
   return GROUPS.find((group) => group.type === type)?.id ?? "other";
 }
 
+/** The children's extras (seats, boosters), for analytics: "travels with children". */
+export function kidsIds(view: ExtrasView): number[] {
+  return view.groups.find((group) => group.id === "kids")?.items.map((item) => item.id) ?? [];
+}
+
 /** Keeps only choices the view offers; quantities are clamped to 1–`MAX_QUANTITY`. */
 export function sanitizeSelection(selection: ExtrasSelection, view: ExtrasView): ExtrasSelection {
   const toggles = new Set(view.groups.flatMap((group) => group.items.filter((item) => item.kind === "toggle").map((item) => item.id)));

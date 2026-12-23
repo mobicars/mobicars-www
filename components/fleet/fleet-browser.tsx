@@ -11,6 +11,7 @@ import { ShowMore } from "@/components/ui/show-more";
 import { BottomSheet } from "@/components/ui/sheet";
 import type { Lang } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
+import { track } from "@/lib/analytics/track";
 import { collectionCars } from "@/lib/fleet/car-collection";
 import type { FleetCard as FleetCardData } from "@/lib/fleet/cars";
 import { countLabel } from "@/lib/fleet/format";
@@ -92,10 +93,14 @@ export function FleetBrowser({
   );
 
   function update(patch: Partial<FleetFilters>) {
+    for (const [filter, value] of Object.entries(patch)) {
+      track("filter_cars", { filter, value: value === null ? null : String(value), list: "fleet" });
+    }
     writeFilters({ ...filters, ...patch });
   }
 
   function clear() {
+    track("filter_cars", { filter: "all", value: null, list: "fleet" });
     writeFilters({ category: null, gearbox: null, fuel: null, seats: null, collection: null, sort: filters.sort });
   }
 

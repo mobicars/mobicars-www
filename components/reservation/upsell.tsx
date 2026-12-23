@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Fuel, LoaderCircle, Settings2, Users } from "lucide-react";
 
+import { useSeen } from "@/components/analytics/use-seen";
 import { ConfirmQuestion } from "@/components/reservation/dialog-parts";
 import { formatMoney } from "@/components/reservation/format";
 import { ChooseButton } from "@/components/reservation/offer-parts";
@@ -15,6 +16,8 @@ import { fill } from "@/i18n/fill";
 import { useLang } from "@/i18n/lang-context";
 import { useMessages } from "@/i18n/messages-context";
 import { plural } from "@/i18n/plural";
+import { track } from "@/lib/analytics/track";
+import type { OfferCard } from "@/lib/reservation/offers";
 import { QUERY_KEYS } from "@/lib/reservation/search";
 import type { UpsellOption } from "@/lib/reservation/upsell";
 
@@ -24,23 +27,52 @@ import type { UpsellOption } from "@/lib/reservation/upsell";
  * Picking one asks first; then the car changes and the step starts over with
  * the new class's packages.
  */
-export function Upsell({ options, className = "" }: { options: UpsellOption[]; className?: string }) {
+export function Upsell({
+  options,
+  current,
+  step,
+  className = "",
+}: {
+  options: UpsellOption[];
+  /** The car chosen now, for analytics. */
+  current: OfferCard;
+  step: "protection" | "extras";
+  className?: string;
+}) {
   const router = useRouter();
   const t = useMessages().upsell;
   const [pending, startTransition] = useTransition();
   const [confirm, setConfirm] = useState<UpsellOption | null>(null);
 
+  const list = useRef<HTMLElement>(null);
+  const about = { upsell_type: "car", step, from_id: String(current.id), from_name: current.name };
+  const to = (option: UpsellOption) => ({
+    ...about,
+    to_id: String(option.car.id),
+    to_name: option.car.name,
+    to_category: option.car.segment,
+    price_difference: option.totalIncrease,
+    price_unit: "rental",
+  });
+  useSeen(list, () => track("upsell_view", { ...about, options_count: options.length }));
+
   if (options.length === 0) {
     return null;
   }
 
+  function ask(option: UpsellOption) {
+    track("upsell_open", to(option));
+    setConfirm(option);
+  }
+
   function switchCar(option: UpsellOption) {
+    track("upsell_accept", to(option));
     setConfirm(null);
     startTransition(() => router.push(currentHrefWith({ [QUERY_KEYS.offer]: String(option.car.id) }), { scroll: false }));
   }
 
   return (
-    <section aria-labelledby="upsell-title" aria-busy={pending} className={className}>
+    <section ref={list} aria-labelledby="upsell-title" aria-busy={pending} className={className}>
       <div className="mb-3 flex items-center gap-2">
         <h3 id="upsell-title" className="text-lg font-semibold text-blue-dark">
           {t.title}
@@ -67,18 +99,23 @@ export function Upsell({ options, className = "" }: { options: UpsellOption[]; c
               option={option}
               wide={false}
               disabled={pending}
-              onChoose={() => setConfirm(option)}
+              onChoose={() => ask(option)}
             />
           ))}
         </Slider>
       ) : (
-        <UpsellCard option={options[0]} wide disabled={pending} onChoose={() => setConfirm(options[0])} />
+        <UpsellCard option={options[0]} wide disabled={pending} onChoose={() => ask(options[0])} />
       )}
       <ConfirmQuestion
         open={confirm !== null}
         title={t.confirmTitle}
         confirmLabel={t.confirmCar}
-        onCancel={() => setConfirm(null)}
+        onCancel={() => {
+          if (confirm) {
+            track("upsell_dismiss", to(confirm));
+          }
+          setConfirm(null);
+        }}
         onConfirm={() => confirm && switchCar(confirm)}
       />
     </section>

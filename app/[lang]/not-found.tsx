@@ -28,7 +28,7 @@ export default async function NotFound() {
 
 function CmsNotFound({ page, lang }: { page: Page; lang: Lang }) {
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-page-type="not_found" className="flex flex-1 flex-col">
       {/* React hoists it into <head>: a not-found page has no metadata of its own. */}
       <title>{page.seo.title ?? `${page.title} | MobiCars`}</title>
       <Sections sections={page.sections} lang={lang} title={page.title} pickupId={null} />
@@ -39,7 +39,7 @@ function CmsNotFound({ page, lang }: { page: Page; lang: Lang }) {
 function BuiltInNotFound({ lang }: { lang: Lang }) {
   const t = systemCopy(lang).notFound;
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-page-type="not_found" className="flex flex-1 flex-col">
       {/* React hoists it into <head>: a not-found page has no metadata of its own. */}
       <title>{t.metaTitle}</title>
       <Section tone="surface" className="flex-1">

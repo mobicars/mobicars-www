@@ -34,6 +34,7 @@ import {
 } from "@/lib/reservation/customer";
 import {
   droppedChoices,
+  kidsIds,
   sanitizeSelection,
   selectedAccessories,
   selectedAddonIds,
@@ -47,8 +48,10 @@ import {
   QUERY_KEYS,
   draftFromQuery,
   rentalPeriod,
+  searchToQuery,
   toRentCarSoftDateTime,
   validateSearch,
+  type ReservationSearch,
 } from "@/lib/reservation/search";
 
 export type PlaceReservationError =
@@ -226,6 +229,18 @@ export async function placeReservation(
       total: quote.total,
       monthly: quote.monthly,
       deposit: quote.deposit,
+      analytics: {
+        search: analyticsSearch(search, promo),
+        carId: car.id,
+        pickup: places.find((place) => place.id === search.pickup.id)?.name ?? null,
+        dropoff: places.find((place) => place.id === dropoff.id)?.name ?? null,
+        protectionId: protection?.id ?? null,
+        zone: selection.zone,
+        addons: selection.addons,
+        accessories,
+        kids: kidsIds(extrasView).filter((id) => selection.addons.includes(id) || selection.accessories.has(id)),
+        company: customer.type === "company",
+      },
     };
   } catch (error) {
     const code = error instanceof RentCarSoftError ? error.code : "unexpected";
@@ -235,6 +250,20 @@ export async function placeReservation(
 
   await saveReceipt(receipt);
   redirect(reservationDoneHref(lang));
+}
+
+/** The search for the analytics event: a customer's own address becomes a plain "yes, an address". */
+function analyticsSearch(search: ReservationSearch, promo: string | null): string {
+  const query = searchToQuery(search);
+  for (const key of [QUERY_KEYS.pickupAddress, QUERY_KEYS.dropoffAddress]) {
+    if (query.has(key)) {
+      query.set(key, "1");
+    }
+  }
+  if (promo) {
+    query.set(QUERY_KEYS.promo, promo);
+  }
+  return query.toString();
 }
 
 /** The signed-in client's session id and account details; `null` for a guest. */

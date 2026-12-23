@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { IconTooltip } from "@/components/ui/tooltip";
 import { fill } from "@/i18n/fill";
+import { track } from "@/lib/analytics/track";
 import { useMessages } from "@/i18n/messages-context";
 
 /**
@@ -21,6 +22,7 @@ export function ShareBooking({ car, variant }: { car: string; variant: "text" | 
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "MobiCars", text: fill(t.shareText, { car }), url });
+        track("share", { method: "share_sheet", content_type: "booking", car_name: car });
       } catch {
         // Closed the share sheet; nothing to say.
       }
@@ -28,6 +30,7 @@ export function ShareBooking({ car, variant }: { car: string; variant: "text" | 
     }
     try {
       await navigator.clipboard.writeText(url);
+      track("share", { method: "copy_link", content_type: "booking", car_name: car });
       toast.success(t.linkCopied);
     } catch {
       toast.error(t.copyFailed);
